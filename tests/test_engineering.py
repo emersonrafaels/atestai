@@ -82,7 +82,7 @@ class QuoteSession:
     def system(self, task):
         return task
 
-    def ask(self, task, parts, output, system=None, max_tokens=None):
+    def ask(self, task, parts, output, system=None, max_tokens=None, meta=None):
         self.text = parts[0].text
         return QuoteReview(
             items=[

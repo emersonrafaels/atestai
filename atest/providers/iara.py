@@ -813,8 +813,26 @@ class IaraProvider(Provider):
         message = _get(choice, "message")
         finish = _get(choice, "finish_reason")
         if finish == "length":
+            # Quanto o modelo gerou de fato: bem menos que o pedido indica que a IARA/backend limita a saída abaixo
+            # do max_tokens (aí não adianta pedir mais; só dividir o pedido ou trocar o modelo).
+            produced = (
+                _get(_get(resp, "usage"), "completion_tokens", 0) or 0
+            )
+            clamped = 0 < produced < 0.9 * req.max_tokens
+            event(
+                "iara_truncated",
+                logging.WARNING if clamped else logging.INFO,
+                task=req.task,
+                model=model,
+                backend=backend,
+                max_tokens=req.max_tokens,
+                completion_tokens=produced,
+                clamped=clamped,
+            )
             raise ProviderError(
-                f"[{req.task}] resposta cortada por max_tokens ({req.max_tokens})",
+                f"[{req.task}] resposta cortada por max_tokens ({req.max_tokens}"
+                + (f"; o modelo gerou {produced}" if produced else "")
+                + ")",
                 truncated=True,
             )
         if refusal := _get(message, "refusal"):

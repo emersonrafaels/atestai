@@ -67,10 +67,35 @@ const FINDINGS = {
     label: "Serviço pedido no chamado sem item no orçamento",
     how: "Para cada serviço pedido (escopo ou descrição da solução), o modelo diz que itens o executam. Sem item: apontamento. Coberto só em parte conta metade e vira observação. Mão de obra, visita e deslocamento não contam como serviço.",
   },
+  possible_duplicate_ticket: {
+    v: "scope", area: "scope", sev: "high", phase: 1, extent: "whole", review: true, amount: "—", who: "mix",
+    label: "Possível chamado duplicado na mesma agência",
+    how: "Antes do orçamento, a regra separa os chamados da mesma agência (abertos até 60 dias antes ou depois, ou ainda abertos; até 12) e o modelo diz a chance de cada um ser o mesmo problema. A partir de 70%: apontamento e análise detalhada. Entre 40% e 69%: aparece no parecer como relacionado, sem descontar.",
+  },
+  cause_miscategorized: {
+    v: "scope", area: "scope", sev: "high", phase: 1, extent: "whole", review: true, absorbs: ["inconsistent_scope", "miscategorized_ticket"], amount: "—", who: "mix",
+    label: "Vandalismo ou desastre natural com categoria ou sintoma errados",
+    how: "Com todas as evidências (escopo, fotos, documentos, respostas do relatório), o modelo diz a causa do problema. Se for vandalismo ou desastre natural e o chamado não estiver aberto assim (ou o contrário), a regra aponta e manda para análise detalhada: essas causas têm tratamento próprio (B.O., seguro, verba).",
+  },
+  miscategorized_ticket: {
+    v: "scope", area: "scope", sev: "medium", phase: 1, extent: "whole", caveats: true, absorbs: ["inconsistent_scope"], amount: "—", who: "ai",
+    label: "Categoria ou sintoma não correspondem ao problema",
+    how: "O modelo diz que a categoria ou o sintoma escolhidos não servem para o problema que as evidências mostram e sugere os certos (só códigos do cadastro). Não muda o serviço, mas precisa ser corrigido: no máximo aprovar com ressalvas.",
+  },
   service_before_approval: {
     v: "scope", area: "docs", sev: "high", phase: 1, extent: "whole", moment: "quote", amount: "—", who: "mix",
     label: "Serviço executado antes da aprovação do orçamento",
     how: "Só na aprovação do orçamento: um documento anexado afirma com verbo no passado que o serviço já foi feito (“foi instalada”, termo assinado), com data até o envio.",
+  },
+  solution_incoherent: {
+    v: "quote", area: "quote", sev: "high", phase: 1, extent: "whole", returns: true, amount: "—", who: "ai",
+    label: "Solução não resolve o problema relatado",
+    how: "Olhando o conjunto (descrição da solução, itens do orçamento e o que fotos e documentos mostram), o modelo diz que a solução trata outra coisa (ex.: disjuntor desarmando → troca de lâmpadas). Devolve: o fornecedor revê a solução ou a justifica.",
+  },
+  solution_partially_coherent: {
+    v: "quote", area: "quote", sev: "medium", phase: 1, extent: "whole", caveats: true, amount: "—", who: "ai",
+    label: "Solução resolve só parte do problema relatado",
+    how: "A solução trata só parte ou só o efeito (ex.: infiltração → só pintura, sem tratar a origem da água). No máximo aprovar com ressalvas.",
   },
   out_of_scope_item: {
     v: "quote", area: "quote", sev: "high", phase: 1, extent: "value", returns: true, amount: "item inteiro", who: "ai",
@@ -107,6 +132,16 @@ const FINDINGS = {
     label: "Preço acima do valor de mercado apresentado em documento",
     how: "O modelo lê o preço num print de anúncio ou cotação anexado e liga ao item; a regra aponta acima de mercado + 25%. Não repete o que a LPU já pegou.",
   },
+  similar_lpu_item: {
+    v: "quote", area: "quote", sev: "low", phase: 1, extent: "items", caveats: true, amount: "excedente", who: "mix",
+    label: "Item Não LPU com similar na LPU",
+    how: "Para item marcado como fora da LPU, o modelo indica o item da LPU que cumpre a mesma função (ex.: parede removível → parede de drywall), ligando pela função e não por palavra parecida. A regra compara o preço com o do similar quando a unidade bate. No máximo aprovar com ressalvas: o fornecedor orça pelo item da tabela ou justifica.",
+  },
+  price_not_comparable: {
+    v: "quote", area: "quote", sev: "low", phase: 1, extent: "items", caveats: true, amount: "—", who: "rule",
+    label: "Preço sem referência para comparar",
+    how: "Regra: item fora da LPU, sem item similar na LPU e sem preço de mercado em documento. Não há com o que comparar o preço, então não aprova direto: no máximo aprovar com ressalvas.",
+  },
   quantity_above_photos: {
     v: "quote", area: "photos", sev: "medium", phase: 1, extent: "value", amount: "excedente", who: "mix",
     label: "Quantidade cobrada acima do que as fotos mostram",
@@ -126,6 +161,11 @@ const FINDINGS = {
     v: "photos", area: "photos", sev: "high", phase: 1, extent: "photos", amount: "—", who: "ai",
     label: "Foto não corresponde ao escopo",
     how: "O modelo de visão diz que uma foto legível mostra outro ambiente, equipamento ou local.",
+  },
+  report_answer_contradicted: {
+    v: "photos", area: "photos", sev: "high", phase: 1, extent: "photos", amount: "—", who: "ai",
+    label: "Resposta do relatório contradita pela foto",
+    how: "Em relatório em PDF no formato checklist (comum na SISR: pergunta, resposta Sim/Não e a foto que a demonstra), as fotos são extraídas do PDF com a pergunta ao lado. O modelo confere se a imagem demonstra a resposta marcada (ex.: “Câmera reposicionada para o caixa? Sim” e a foto mostra o estacionamento).",
   },
   missing_after_photo: {
     v: "photos", area: "photos", sev: "high", phase: 1, extent: "whole", moment: "execution", absorbs: ["photo_mismatch"], amount: "—", who: "ai",
@@ -190,7 +230,7 @@ const STEPS = [
   },
   {
     t: "Checklist mínimo", stage: "Etapa 0 · triagem", who: ["rule", "ai"], code: "atest/checklist.py · config/checklists.toml",
-    what: "Confere se chegaram as evidências obrigatórias para aquele tipo de serviço e momento. A planilha é lida por <b>regra</b>. Cada foto ou documento é <b>identificado pela IA</b> (o que é, se é antes ou depois, se dá para ler). A decisão completo/incompleto é <b>regra</b>.",
+    what: "Confere se chegaram as evidências obrigatórias para aquele tipo de serviço e momento. A planilha é lida por <b>regra</b>. As fotos de dentro de <b>relatórios em PDF</b> (formato checklist da SISR) são extraídas e entram como fotos soltas, com a pergunta e a resposta ao lado. Cada foto ou documento é <b>identificado pela IA</b> (o que é, se é antes ou depois, se dá para ler), em lotes de até 20 anexos. A decisão completo/incompleto é <b>regra</b>.",
     input: ["Anexos do chamado", "Regras do checklist por esteira × categoria × tipo de manutenção × momento"],
     output: ["Lista de requisitos atendidos e faltantes", "Se faltar algo: devolução automática com mensagem ao fornecedor, <b>sem score</b>"],
     example: "Troca de 12 luminárias (00523310) sem foto do depois, sem foto das luminárias retiradas e sem termo assinado: devolvido no checklist, nem chega à pessoa analista.",
@@ -203,15 +243,22 @@ const STEPS = [
     example: "“Verificar porta. Urgente.” (00533402) é vago: qual porta? qual defeito? Vira apontamento alto e reduz a confiança.",
   },
   {
+    t: "Chamados da agência", stage: "Possível duplicidade", who: ["rule", "ai"], code: "atest/related.py · tarefa related_tickets",
+    what: "A <b>regra</b> separa os outros chamados da <b>mesma agência</b> (mesmo código; sem código, mesmo nome): os abertos até 60 dias antes ou depois deste e os que seguem abertos, até 12. A <b>IA</b> lê os escopos e diz a chance de cada um ser o mesmo problema. A <b>régua</b> decide: a partir de 70%, <b>possível chamado duplicado</b>, que leva à análise detalhada; entre 40% e 69%, aparece no parecer como relacionado, sem descontar.",
+    input: ["Chamado e leitura do escopo", "Chamados da mesma agência na janela de datas ou ainda abertos"],
+    output: ["Chance de cada chamado ser o mesmo problema", "Apontamento possível: possível chamado duplicado"],
+    example: "Exemplo ilustrativo: a agência abre dois chamados para a mesma infiltração no teto da sala de autoatendimento, com 10 dias de diferença e categorias diferentes: o segundo vai para análise detalhada com o número do primeiro.",
+  },
+  {
     t: "Orçamento", stage: "Validação 2 · peso 40", who: ["ai", "rule"], code: "atest/quote.py · tarefa quote_review",
-    what: "Com o olhar de engenheiro, a IA confere duas coisas: <b>serviço a serviço</b>, se cada serviço pedido tem item que o executa (sem item = falta do fornecedor); e <b>item a item</b>, se o que foi cobrado tem relação com o pedido (aderente, fora do escopo, a justificar), a quantidade máxima plausível e o código equivalente na <b>LPU</b>. As <b>regras</b> comparam preço com a LPU, procuram duplicidade, conferem planilha × chamado e calculam o <b>valor em questão</b>.",
+    what: "Com o olhar de engenheiro, a IA confere duas coisas: <b>serviço a serviço</b>, se cada serviço pedido tem item que o executa (sem item = falta do fornecedor); e <b>item a item</b>, se o que foi cobrado tem relação com o pedido (aderente, fora do escopo, a justificar), a quantidade máxima plausível e o código equivalente na <b>LPU</b>. Para item <b>Não LPU</b>, a IA indica o item da LPU que faz a mesma função (o <b>similar</b>). As <b>regras</b> comparam preço com a LPU (ou com o similar), procuram duplicidade, conferem planilha × chamado e calculam o <b>valor em questão</b>; item sem nenhuma referência de preço leva no máximo a aprovar com ressalvas.",
     input: ["Itens da planilha", "Leitura do escopo e lista de serviços pedidos", "LPU da esteira (SETA ou SISR)"],
     output: ["Cobertura de cada serviço pedido", "Cada item classificado, com motivo", "Apontamentos de orçamento e valor em questão (R$ e %)"],
     example: "Caso 04159084 (aprovação do orçamento): o chamado pede proteger o quadro, organizar a fiação e desativar uma medição; o orçamento só traz a chapa de acrílico. Dois de três serviços sem item: devolver ao fornecedor.",
   },
   {
     t: "Fotos", stage: "Validação 3 · peso 40", who: ["ai", "rule"], code: "atest/photos.py · tarefa photos",
-    what: "A IA olha <b>foto a foto</b> (onde foi tirada, o que mostra, antes ou depois, se é legível, se corresponde ao escopo), <b>conta</b> nas fotos os itens físicos cobrados (peças, luminárias, área) e diz se o resultado está comprovado: <b>sim</b>, <b>em parte</b>, <b>não</b> ou <b>não dá para confirmar</b>. As <b>regras de integridade</b> conferem a data da foto (EXIF) e se ela é cópia de foto de outro chamado (hash perceptual). Se o modelo falhar, tenta de novo e, com muitas fotos, em lotes de 6; sem leitura, o chamado segue com redutor de confiança.",
+    what: "A IA olha <b>foto a foto</b> (onde foi tirada, o que mostra, antes ou depois, se é legível, se corresponde ao escopo), <b>conta</b> nas fotos os itens físicos cobrados (peças, luminárias, área) e diz se o resultado está comprovado: <b>sim</b>, <b>em parte</b>, <b>não</b> ou <b>não dá para confirmar</b>. As <b>regras de integridade</b> conferem a data da foto (EXIF) e se ela é cópia de foto de outro chamado (hash perceptual). Fotos extraídas de relatório em PDF são conferidas contra a resposta marcada ao lado. Com muitas fotos, a análise vai em lotes de até 20 desde o início; lote que falha é refeito em lotes menores. Sem leitura, o chamado segue com redutor de confiança.",
     input: ["Fotos do chamado", "Leitura do escopo e itens do orçamento", "Índice de fotos de chamados anteriores"],
     output: ["Leitura de cada foto e contagem por item", "Apontamentos de fotos e de integridade"],
     example: "Caso 04164650 (piso quebrado): as fotos somam 9 peças, cerca de 3,2 m², contra 4,6 m² cobrados em demolição, piso e rejunte: quantidade acima do que as fotos mostram.",
@@ -224,6 +271,13 @@ const STEPS = [
     example: "Em 04159084, o fornecedor anexou um print de anúncio com o preço da chapa: o item 1 foi cobrado acima do valor de mercado mais a tolerância de 25%.",
   },
   {
+    t: "Categoria e solução", stage: "Coerência · com todas as evidências", who: ["ai", "rule"], code: "atest/coherence.py · tarefa coherence",
+    what: "Com <b>tudo</b> o que as etapas anteriores leram (escopo, orçamento, fotos, documentos e respostas de relatório), a <b>IA</b> responde duas perguntas de engenheiro: a <b>categoria e o sintoma</b> servem para o problema que as evidências mostram, e qual é a <b>causa</b> (vandalismo, desastre natural, desgaste ou falha)? A <b>solução</b> proposta ou feita trata a causa: sim, em parte ou não? A <b>régua</b> decide o peso de cada resposta.",
+    input: ["Resumo do chamado e leituras de escopo, orçamento, fotos e documentos", "Categorias e sintomas do cadastro"],
+    output: ["Causa, categoria e sintoma sugeridos, solução × problema", "Apontamentos possíveis: causa especial errada (análise detalhada), categoria ou sintoma errados (ressalva), solução que não resolve (devolve) ou resolve só parte (ressalva)"],
+    example: "Exemplo ilustrativo: câmera com a lente estilhaçada e o suporte arrancado, aberta como “Sem imagem”: a causa é vandalismo, que tem tratamento próprio (B.O., seguro). Vai para análise detalhada com o sintoma sugerido.",
+  },
+  {
     t: "Score", stage: "Régua", who: ["rule"], code: "atest/score.py · atest/scoring.py · config/rubric.toml",
     what: "A <b>régua</b> transforma os apontamentos em nota por validação, score de 0 a 100, nível de confiança e recomendação. <b>O modelo não dá nota.</b> O desconto é <b>proporcional</b> ao que o problema atinge (1 foto ruim em 6 pesa menos que 6 em 6), o valor em questão <b>limita</b> a nota de Orçamento e faltas do fornecedor <b>devolvem</b> o chamado qualquer que seja a nota.",
     input: ["Todos os apontamentos", "O que foi enviado (fotos, itens, documentos, serviços pedidos, valor)", "Régua da esteira (pesos 20/40/40, severidades, faixas 85/70)"],
@@ -232,14 +286,14 @@ const STEPS = [
   },
   {
     t: "Parecer", stage: "Redação", who: ["ai"], code: "atest/assessment.py · tarefa assessment",
-    what: "A IA <b>redige</b> o parecer como o engenheiro que aprova o orçamento explicaria: recomendação, motivo principal, o <b>racional técnico</b> (cobertura de cada serviço, contagem nas fotos, preço × referência) e a mensagem ao fornecedor. Ela não muda a decisão. Se a redação falhar, um texto por regra é usado: o parecer nunca deixa de sair.",
+    what: "A IA <b>redige</b> o parecer como o engenheiro que aprova o orçamento explicaria. A primeira frase repete a recomendação da régua com as mesmas palavras (“Recomendo aprovar com ressalvas: …”), depois vêm o motivo principal, o <b>racional técnico</b> (cobertura de cada serviço, contagem nas fotos, preço × referência) e a mensagem ao fornecedor. Ela não muda a decisão. Se a redação falhar, um texto por regra é usado: o parecer nunca deixa de sair.",
     input: ["Resultado da régua, apontamentos, observações e racional técnico das etapas"],
     output: ["Resumo (3 a 4 frases)", "Mensagem ao fornecedor (uma ação por apontamento)"],
     example: "“Recomendo devolver ao fornecedor: o orçamento tem só a chapa de acrílico (item 1) e não traz item para organizar a fiação do quadro nem para desativar a medição, ambos pedidos no chamado.” (04159084)",
   },
   {
     t: "Pessoa analista", stage: "Depois da análise", who: ["human"], code: "panel/ · atest/api.py · tabelas feedbacks e finding_feedbacks",
-    what: "Modo <b>copiloto</b>: no painel, a pessoa analista vê o parecer, a <b>conta do score explicada</b> e a evidência de cada apontamento, e decide. Pode <b>aceitar</b>, <b>ajustar</b> ou <b>discordar</b> do parecer e marcar cada apontamento como <b>procedente ou improcedente</b>; o painel refaz a conta sem o apontamento descartado. Tudo fica gravado e vira dado rotulado para a próxima validação.",
+    what: "Modo <b>copiloto</b>: no painel, a pessoa analista abre o parecer em <b>Resumo</b> (o essencial para decidir) ou <b>Completo</b> (cada evidência, na ordem do fluxo), vê <b>o que o engenheiro conferiu</b> (cobertura, quantidade, preço e fotos, cada um com o resultado e um atalho para a evidência), a <b>conta do score explicada</b> e a evidência de cada apontamento, e decide. Pode <b>aceitar</b>, <b>ajustar</b> ou <b>discordar</b> do parecer e marcar cada apontamento como <b>procedente ou improcedente</b>; o painel refaz a conta sem o apontamento descartado. Tudo fica gravado e vira dado rotulado para a próxima validação.",
     input: ["Parecer com evidências"],
     output: ["Decisão final", "Feedback do parecer e de cada apontamento"],
     example: "Em 04159084, a pessoa analista marcou os dois apontamentos (serviço sem item e preço acima do mercado) como procedentes.",
@@ -563,7 +617,9 @@ function flagBadges(f) {
   if (f.lock) out.push('<span class="flag lock">trava</span>');
   if (f.returns) out.push('<span class="flag ret">devolve</span>');
   if (f.reducer) out.push('<span class="flag red">reduz confiança</span>');
-  if (f.absorbs) out.push('<span class="flag abs">absorve “foto não corresponde”</span>');
+  if (f.review) out.push('<span class="flag rev">análise detalhada</span>');
+  if (f.caveats) out.push('<span class="flag cav">no máximo com ressalvas</span>');
+  if (f.absorbs) out.push(`<span class="flag abs">absorve ${f.absorbs.map((a) => `“${lower(FINDINGS[a].label)}”`).join(" e ")}</span>`);
   if (f.moment === "execution") out.push('<span class="flag mom">só execução</span>');
   if (f.moment === "quote") out.push('<span class="flag mom">só aprovação do orçamento</span>');
   if (f.phase === 2) out.push('<span class="flag ph">fase 2</span>');
@@ -660,10 +716,15 @@ function compute({ selected, phase, moment, checklistOk, extraReducers }) {
   const reducerLabel = (k) => (FINDINGS[k] ? lower(FINDINGS[k].label) : EXTRA_REDUCERS[k]);
   const lock = entries.find((e) => FINDINGS[e.kind].lock);
   const gaps = [...new Set(entries.filter((e) => FINDINGS[e.kind].returns && !absorbed.has(e.kind)).map((e) => lower(FINDINGS[e.kind].label)))];
+  const review = entries.find((e) => FINDINGS[e.kind].review && !absorbed.has(e.kind));
+  const caveats = [...new Set(entries.filter((e) => FINDINGS[e.kind].caveats && !absorbed.has(e.kind)).map((e) => lower(FINDINGS[e.kind].label)))];
   let reco, reason;
   if (lock) {
     reco = "return_locked";
     reason = `Trava de integridade: ${lower(FINDINGS[lock.kind].label)}. Devolver qualquer que seja a nota.`;
+  } else if (review) {
+    reco = "detailed_review";
+    reason = `Conferir antes de seguir: ${lower(FINDINGS[review.kind].label)}.`;
   } else if (gaps.length) {
     reco = "return_to_supplier";
     reason = `O fornecedor precisa ajustar: ${gaps.join("; ")}.`;
@@ -678,6 +739,9 @@ function compute({ selected, phase, moment, checklistOk, extraReducers }) {
     if (reco === "approve" && amountPct > APPROVE_PCT) {
       reco = "approve_with_caveats";
       reason = `Score ${score}, mas ${pyRound(amountPct)}% do orçamento está em questão (acima de ${APPROVE_PCT}%)`;
+    } else if (reco === "approve" && caveats.length) {
+      reco = "approve_with_caveats";
+      reason = `Score ${score}, mas com ressalva: ${caveats.join("; ")}`;
     } else {
       reason = BAND_REASON[reco];
     }

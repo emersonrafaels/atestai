@@ -169,7 +169,11 @@ class SimulatedClient:
 
     def _quote_review(self, g: GroundTruth, meta: dict) -> dict:
         items = []
+        # orçamento em lotes: só os itens do lote e cobertura só no lote que a pede
+        wanted = set(meta.get("items") or [i["n"] for i in g.items])
         for i in g.items:
+            if i["n"] not in wanted:
+                continue
             dup = 0
             if "duplicate_item" in i["findings"]:
                 dup = next(
@@ -208,7 +212,9 @@ class SimulatedClient:
             }
         ]
         return QuoteReview(
-            items=items, service_coverage=coverage, notes=""
+            items=items,
+            service_coverage=coverage if meta.get("coverage", True) else [],
+            notes="",
         ).model_dump()
 
     def _photos(self, g: GroundTruth, meta: dict) -> dict:

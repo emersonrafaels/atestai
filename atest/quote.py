@@ -14,6 +14,7 @@ import difflib
 import logging
 
 from .analysis import AnalysisContext, AnalysisStage
+from .attachments import chunked
 from .domain import (
     AmountAtIssue,
     EvaluatedItem,
@@ -27,10 +28,10 @@ from .domain import (
     Stage,
 )
 from .formatting import brl, normalize_text, normalize_unit, same_unit
-from .llm import LlmSession
+from .llm import MAX_OUTPUT_TOKENS, LlmSession
 from .llm_schemas import ItemReview, QuoteReview, ScopeReading
 from .observability import event
-from .providers import TextPart
+from .providers import ProviderError, TextPart
 from .repository import LoadedTicket, QuoteError, read_ticket_quote
 from .scope import ScopeStage
 
@@ -44,6 +45,8 @@ class QuoteStage(AnalysisStage):
 
     name = "quote"
     progress = Stage.QUOTE
+    ITEMS_PER_CALL = 20  # itens classificados por chamada; orçamento maior vai em lotes (a resposta não caberia)
+    MIN_SPLIT = 8  # lote cortado no limite de saída com mais itens que isso é refeito em duas metades
 
     def run(self, ctx: AnalysisContext) -> None:
         """Preenche `ctx.items`, `ctx.quote_notes` e `ctx.service_coverage` e acrescenta os apontamentos do orçamento.
@@ -97,6 +100,11 @@ class QuoteStage(AnalysisStage):
     ) -> QuoteReview:
         """Pede ao modelo principal a classificação de cada item, com a LPU da esteira no prompt de sistema.
 
+        Até ITEMS_PER_CALL itens: uma chamada. Mais que isso: lotes desse tamanho desde o início (a resposta de um
+        orçamento grande não cabe no limite de saída, sobretudo com Claude via IARA/Bedrock). Lote cortado no limite
+        de saída é refeito em duas metades (até MIN_SPLIT itens). A cobertura dos serviços pedidos vem só do primeiro
+        lote, que vê o orçamento inteiro.
+
         Args:
             session: sessão de LLM do chamado.
             ticket: chamado (resumo e esteira, que escolhe a LPU).
@@ -106,15 +114,80 @@ class QuoteStage(AnalysisStage):
         Returns:
             Para cada item: classificação (aderente / fora do escopo / a justificar), motivo, quantidade plausível,
             quantidade máxima esperada, duplicidade e código da LPU; para cada serviço pedido, a cobertura.
-            O limite de tokens cresce com o número de itens e de serviços (até 12 mil).
+            Feita em lotes, a leitura juntada (`merge`).
+
+        Raises:
+            ProviderError: erro do provedor que a divisão em lotes não resolveu.
+        """
+        chunks = chunked(quote.items, self.ITEMS_PER_CALL)
+        if len(chunks) > 1:
+            event(
+                "quote_chunked",
+                items=len(quote.items),
+                chunks=len(chunks),
+                proactive=True,
+            )
+        parts: list[QuoteReview] = []
+        for n, chunk in enumerate(chunks):
+            parts += self._review_resilient(
+                session, ticket, scope, quote, chunk, coverage=n == 0
+            )
+        return parts[0] if len(parts) == 1 else self.merge(parts)
+
+    def _review_resilient(
+        self,
+        session: LlmSession,
+        ticket: LoadedTicket,
+        scope: ScopeReading,
+        quote: Quote,
+        chunk: list[QuoteItem],
+        coverage: bool,
+    ) -> list[QuoteReview]:
+        """Um lote de itens; resposta cortada no limite de saída refaz o lote em duas metades (só a 1ª com cobertura)."""
+        try:
+            return [self._review_chunk(session, ticket, scope, quote, chunk, coverage)]
+        except ProviderError as e:
+            if not e.truncated or len(chunk) <= self.MIN_SPLIT:
+                raise
+            half = (len(chunk) + 1) // 2
+            event(
+                "quote_chunked",
+                logging.WARNING,
+                items=len(chunk),
+                chunks=2,
+                error=str(e)[:300],
+            )
+            return self._review_resilient(
+                session, ticket, scope, quote, chunk[:half], coverage
+            ) + self._review_resilient(
+                session, ticket, scope, quote, chunk[half:], False
+            )
+
+    def _review_chunk(
+        self,
+        session: LlmSession,
+        ticket: LoadedTicket,
+        scope: ScopeReading,
+        quote: Quote,
+        chunk: list[QuoteItem],
+        coverage: bool,
+    ) -> QuoteReview:
+        """Uma chamada quote_review: classifica os itens de `chunk` (o orçamento inteiro vai como contexto).
+
+        Args:
+            chunk: itens a classificar nesta chamada (todos, se o orçamento cabe numa chamada).
+            coverage: True pede a cobertura dos serviços pedidos; False pede service_coverage vazia (lotes 2+).
 
         Os argumentos passados ao session.ask:
             task: "quote_review".
-            parts: resumo do chamado + leitura do escopo + itens do orçamento + serviços pedidos numerados.
-            output: `QuoteReview` (uma classificação por item e uma cobertura por serviço pedido).
+            parts: resumo do chamado + leitura do escopo + itens do orçamento (+ serviços pedidos numerados, com
+                cobertura) + quais itens classificar.
+            output: `QuoteReview`.
             system: prompt da tarefa + a tabela LPU da esteira (fica no sistema para aproveitar o cache de prompt).
-            max_tokens: 2500 + 450 por item + 300 por serviço, até 12 mil; usa o modelo principal.
+            max_tokens: 2500 + 450 por item do lote + 300 por serviço (só com cobertura), até MAX_OUTPUT_TOKENS.
+            meta: números dos itens do lote e se pede cobertura, para o rastro.
         """
+        whole = len(chunk) == len(quote.items)
         # Uma linha por item; item marcado como fora da LPU na planilha não tem preço de referência para comparar.
         items = "\n".join(
             f"{i.n}. {i.description} | {i.quantity:g} {i.unit} | unit. R$ {i.unit_value:.2f} | total R$ {i.total_value:.2f}"
@@ -133,22 +206,69 @@ class QuoteStage(AnalysisStage):
             f"{session.system('quote_review')}\n\nLPU (LISTA DE PREÇOS UNITÁRIOS) DA ESTEIRA {workstream}:\n"
             f"{self.references.lpu_text(workstream)}"
         )
+        numbers = ", ".join(str(i.n) for i in chunk)
+        if whole:
+            ask = "Classifique todos os itens e confira a cobertura de todos os serviços pedidos."
+        elif coverage:
+            ask = (
+                f"O orçamento é grande e vai em partes: classifique SÓ os itens {numbers} (os demais são contexto, "
+                "classificados em outra chamada) e confira a cobertura de todos os serviços pedidos considerando "
+                "o orçamento inteiro."
+            )
+        else:
+            ask = (
+                f"O orçamento é grande e vai em partes: classifique SÓ os itens {numbers} (os demais são contexto, "
+                "classificados em outra chamada). A cobertura dos serviços já foi conferida em outra chamada: "
+                "devolva service_coverage como lista vazia."
+            )
         text = (
             f"{ticket.data.summary_text()}\n\nLEITURA DO ESCOPO:\n{ScopeStage.describe(scope)}"
             f"\n\nITENS DO ORÇAMENTO:\n{items}"
-            f"\n\nSERVIÇOS PEDIDOS (um registro em service_coverage para cada número):\n{services}"
-            "\n\nClassifique todos os itens e confira a cobertura de todos os serviços pedidos."
+            + (
+                f"\n\nSERVIÇOS PEDIDOS (um registro em service_coverage para cada número):\n{services}"
+                if coverage
+                else ""
+            )
+            + f"\n\n{ask}"
         )
-        # a resposta cresce com os itens (classificação e motivo de cada um) e com os serviços pedidos (cobertura):
-        # limite fixo cortava orçamentos maiores
-        n_services = max(1, services.count("\n") + 1)
-        max_tokens = min(12000, 2500 + 450 * len(quote.items) + 300 * n_services)
-        return session.ask(
+        # a resposta cresce com os itens do lote (classificação e motivo de cada um) e com os serviços pedidos
+        # (cobertura): limite fixo cortava orçamentos maiores
+        n_services = max(1, services.count("\n") + 1) if coverage else 0
+        max_tokens = min(MAX_OUTPUT_TOKENS, 2500 + 450 * len(chunk) + 300 * n_services)
+        review = session.ask(
             "quote_review",
             [TextPart(text)],
             QuoteReview,
             system=system,
             max_tokens=max_tokens,
+            meta={"items": [i.n for i in chunk], "coverage": coverage},
+        )
+        if whole:
+            return review
+        # Em lotes: só os itens pedidos (o modelo vê o orçamento inteiro e pode classificar a mais) e, sem cobertura
+        # pedida, nenhuma cobertura.
+        wanted = {i.n for i in chunk}
+        return review.model_copy(
+            update={
+                "items": [i for i in review.items if i.n in wanted],
+                "service_coverage": review.service_coverage if coverage else [],
+            }
+        )
+
+    @staticmethod
+    def merge(parts: list[QuoteReview]) -> QuoteReview:
+        """Junta a leitura dos lotes: itens em ordem e sem repetição, a cobertura do 1º lote e as observações."""
+        seen: set[int] = set()
+        items: list[ItemReview] = []
+        for p in parts:
+            for i in p.items:
+                if i.n not in seen:
+                    seen.add(i.n)
+                    items.append(i)
+        return QuoteReview(
+            items=sorted(items, key=lambda i: i.n),
+            service_coverage=parts[0].service_coverage,
+            notes=" ".join(p.notes.strip() for p in parts if p.notes.strip()),
         )
 
     # ------------------------------------------------------------------ regras

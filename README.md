@@ -10,15 +10,41 @@ Todos os dados são fictícios: agências, fornecedores, CNPJs, valores e fotos.
 pip install -r requirements.txt
 cp config/.secrets.toml.example config/.secrets.toml   # chaves de API (só para o modo API)
 python main.py                                         # painel em http://localhost:8000
+python main.py --port 8080                             # painel em outra porta (sobrescreve [panel.port])
 ```
 
-`main.py` não recebe argumentos: o que ele faz vem de `config/settings.toml` (`[default.execution] action`):
+Sem argumentos, o que `main.py` faz vem de `config/settings.toml` (`[default.execution] action`):
 
 | `action` | O que faz |
 |---|---|
 | `"panel"` | sobe o painel web |
 | `"batch"` | roda os chamados e grava pareceres, CSV e métricas em `output/runs/<id>/` |
 | `"validate"` | roda o conjunto de validação e aplica o **portão de qualidade**; sai com código 1 se reprovar (use no CI) |
+
+### Estilo Lambda: um chamado por evento
+
+`main.lambda_handler(event, context)` recebe um chamado, roda o pipeline e devolve o parecer em JSON, sem gravar no banco nem em `output/runs/` (código em `atest/handler.py`). Na AWS Lambda, configure o handler como `main.lambda_handler`. Para rodar localmente:
+
+```bash
+python main.py --ticket 00534519        # chamado que já está em data/tickets/
+python main.py --event evento.json      # evento completo ("-" lê da entrada padrão)
+```
+
+Formatos de evento:
+
+```jsonc
+{"ticket_id": "00534519"}                                   // chamado da pasta de dados
+{"ticket": { /* conteúdo do ticket.json */ },
+ "attachments": [{"file_name": "foto.jpg", "content_base64": "..."},
+                 {"file_name": "Orcamento.xlsx", "s3_uri": "s3://bucket/chave"}]}
+```
+
+Se o `ticket` não trouxer a lista `attachments`, ela é montada a partir dos arquivos enviados. Resposta: `{"ok": true, "status": 200, "run_id": ..., "ticket_id": ..., "assessment": {...}}`, ou `{"ok": false, "status": 400|404|500, "error": "..."}`. Quando o evento vem de API Gateway ou Function URL (tem `requestContext`), o pedido vai no `body` e a resposta sai com `statusCode` e `body`.
+
+- O envio ao modelo é sempre síncrono, ignorando `batch.kind = "batch"`: a Message Batches API pode levar horas.
+- Na Lambda, só `/tmp` aceita escrita: cache, logs, saídas e banco vão automaticamente para `/tmp/atest/`.
+- O limite de carga de uma invocação síncrona é 6 MB: chamados com muitas fotos devem mandar os anexos por `s3_uri`, e a função precisa de `s3:GetObject` no bucket.
+- Modo e modelos vêm da mesma configuração (`ATEST_ENV`, `ATEST_EXECUTION__MODE=api`, chaves no ambiente).
 
 Outros comandos:
 - `python -m pytest -q`: testes (regras, planilhas, integridade das fotos, pipeline, SDK com servidor falso, Message Batches, provedores, roteamento e contingência, métricas, API do painel, gerador de fotos).
@@ -111,6 +137,8 @@ Modelos: o catálogo da IARA fica em `[default.llm.provider_options.iara.models]
 | `enable_polling` | `true` | `false` |
 
 Alguns modelos pela IARA (ex.: Claude via Bedrock) devolvem campos lista/objeto como string com JSON dentro, às vezes com o objeto inteiro repetido (`{"attachments": "{\"attachments\": [...]}"}`). O adaptador corrige isso antes de validar, só onde o schema pede lista/objeto, e registra o evento `iara_json_repaired` (nível INFO, só no `output/logs/atest.jsonl`, sem aviso no terminal). Texto livre que não é JSON continua sendo erro.
+
+Resposta cortada no limite de saída (`finish_reason = "length"`): o erro e o evento `iara_truncated` dizem quantos tokens o modelo gerou de fato. Se foi bem menos que o pedido, quem corta é a IARA/backend (o evento sobe para AVISO); aí não adianta pedir mais tokens, só dividir o pedido ou trocar o modelo. Para não estourar, a conferência do orçamento (`quote_review`) vai em lotes de 20 itens quando o orçamento é maior que isso (a cobertura dos serviços pedidos sai do primeiro lote, que vê o orçamento inteiro), e um lote cortado é refeito em duas metades, como já acontecia com fotos, documentos e identificação dos anexos.
 
 A Batch API da IARA ainda não está integrada: no modo Lote, as chamadas para `iara:` saem síncronas e sem o desconto de lote. Os preços em `[default.costs.prices."iara:gpt-4.1"]` são os de lista da OpenAI, só como referência.
 

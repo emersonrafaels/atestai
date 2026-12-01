@@ -603,6 +603,8 @@ section.doc > p:not(.small), section.doc > ul, section.doc > ol { max-width: 76c
 .flag.ret { background: var(--bad-soft); color: var(--bad); }
 .flag.red { background: var(--warn-soft); color: var(--warn); }
 .flag.abs { background: var(--ai-soft); color: var(--ai); }
+.flag.rev { background: var(--human-soft); color: var(--human); }
+.flag.cav { background: var(--rule-soft); color: var(--rule); }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
 .seg label { padding: 4px 12px; cursor: pointer; gap: 6px; }
 .seg label:has(input:checked) { background: var(--text); color: var(--bg); }

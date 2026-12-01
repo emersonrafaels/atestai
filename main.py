@@ -5,15 +5,27 @@ Toda a configuração está em config/*.toml (Dynaconf). Rode:  python main.py
 - execution.action = "batch"    → roda os chamados (síncrono ou Message Batches) e grava as saídas
 - execution.action = "validate" → roda o conjunto de validação e aplica o portão de qualidade (código de saída 1 se reprovar)
 Trocar de ambiente: ATEST_ENV=production python main.py
+Trocar a porta do painel: python main.py --port 8080
+
+Estilo Lambda (um chamado por evento, parecer em JSON; ver atest/handler.py):
+- AWS Lambda: handler "main.lambda_handler"
+- Local:      python main.py --ticket 00534519      (chamado da pasta de dados)
+              python main.py --event evento.json    (evento completo; "-" lê da entrada padrão)
 """
 
 from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Any
 
 from atest.batch import BatchRunner
 from atest.admin import apply_saved_config
 from atest.config import Action, Mode, Settings, load_settings, missing_keys
 from atest.database import Database
 from atest.domain import Assessment
+from atest.handler import TicketHandler
 from atest.observability import configure_logging
 from atest.validation import DatasetCatalog
 
@@ -194,17 +206,102 @@ class Application:
         )
 
 
-def main() -> None:
+_handler: TicketHandler | None = None
+
+
+def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
+    """Entrada da AWS Lambda: analisa o chamado do evento e devolve o parecer (formatos em atest/handler.py).
+
+    O handler (configuração, cliente de LLM, índice de fotos) é montado na primeira invocação e reaproveitado
+    enquanto o contêiner estiver quente.
+
+    Args:
+        event: `{"ticket_id": ...}`, `{"ticket": {...}, "attachments": [...]}` ou evento HTTP com esse JSON no corpo.
+        context: contexto da Lambda (não usado).
+
+    Returns:
+        `{"ok": ..., "status": ..., "assessment" | "error": ...}`; no evento HTTP, `statusCode`/`headers`/`body`.
+    """
+    global _handler
+    if _handler is None:
+        _handler = TicketHandler.from_environment()
+    return _handler.handle(event)
+
+
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Atest.AI. Sem argumentos, executa [execution.action] (painel, lote ou validação)."
+    )
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--ticket",
+        metavar="ID",
+        help="analisa um chamado da pasta de dados e imprime o parecer em JSON",
+    )
+    group.add_argument(
+        "--event",
+        metavar="ARQUIVO",
+        help="analisa o chamado de um evento no formato da Lambda ('-' lê da entrada padrão)",
+    )
+    parser.add_argument(
+        "--port",
+        type=_port,
+        metavar="PORTA",
+        help="porta HTTP do painel (sobrescreve [panel.port])",
+    )
+    args = parser.parse_args(argv)
+    if args.port is not None and (args.ticket or args.event):
+        parser.error("--port vale só para o painel, não com --ticket/--event")
+    return args
+
+
+def _port(value: str) -> int:
+    """Porta TCP válida (1 a 65535), para o argparse."""
+    try:
+        port = int(value)
+    except ValueError:
+        port = 0
+    if not 1 <= port <= 65535:
+        raise argparse.ArgumentTypeError(f"porta inválida: {value!r} (use 1 a 65535)")
+    return port
+
+
+def _run_event(args: argparse.Namespace) -> int:
+    """Executa o handler da Lambda localmente e imprime a resposta; código de saída 0 se o parecer saiu."""
+    if args.ticket:
+        event: Any = {"ticket_id": args.ticket}
+    elif args.event == "-":
+        event = json.load(sys.stdin)
+    else:
+        with open(args.event, encoding="utf-8") as f:
+            event = json.load(f)
+    response = lambda_handler(event)
+    # JSON para outro programa ler: UTF-8 mesmo com a saída redirecionada no Windows (que usaria cp1252).
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(json.dumps(response, ensure_ascii=False, indent=2))
+    return 0 if response.get("ok") else 1
+
+
+def main(argv: list[str] | None = None) -> None:
     """Ponto de entrada: carrega a configuração (TOML + ajustes salvos no portal) e executa a ação configurada.
 
+    `--port` troca a porta do painel ([panel.port]).
+    Com `--ticket` ou `--event`, roda no estilo Lambda (um chamado, parecer em JSON na saída padrão).
     No painel a configuração vai pura (o próprio painel aplica os ajustes do portal e precisa dos TOML como base
     para "Restaurar padrão"); no lote e na validação, os ajustes salvos já entram aqui.
 
     Raises:
-        SystemExit: sempre, com o código de saída devolvido por `Application.run`.
+        SystemExit: sempre, com o código de saída devolvido por `Application.run` (ou pela análise do evento).
     """
+    args = _parse_args(argv)
+    if args.ticket or args.event:
+        raise SystemExit(_run_event(args))
     # Lê os TOML de config/ do ambiente em ATEST_ENV (padrão "development") e valida.
     cfg = load_settings()
+    # --port troca só a porta do painel; o resto continua vindo dos TOML.
+    if args.port is not None:
+        cfg = cfg.with_overrides(**{"panel.port": args.port})
     # o painel aplica os ajustes do portal por conta própria (precisa dos TOML puros como base para "Restaurar padrão")
     raise SystemExit(
         Application(

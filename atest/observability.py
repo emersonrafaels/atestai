@@ -191,6 +191,23 @@ def humanize(name: str, f: dict[str, Any]) -> str:
             f"{_task(f.get('task'))}: resposta da IARA ilegível ({f.get('detail')}, modo {f.get('mode')}); "
             "a resposta bruta foi gravada em output/logs/atest.jsonl (evento iara_bad_output)"
         )
+    if name == "iara_truncated":
+        if f.get("clamped"):
+            return (
+                f"{_task(f.get('task'))}: a IARA cortou a resposta de {model} em {_num(f.get('completion_tokens'), 0)} "
+                f"de {_num(f.get('max_tokens'), 0)} tokens pedidos (o modelo/backend limita a saída abaixo do pedido)"
+            )
+        return (
+            f"{_task(f.get('task'))}: resposta de {model} cortada pela IARA no limite de "
+            f"{_num(f.get('max_tokens'), 0)} tokens"
+        )
+    if name == "quote_chunked":
+        if f.get("proactive"):
+            return f"Conferência do orçamento: {f.get('items')} itens, conferidos em {f.get('chunks')} lotes"
+        return (
+            f"Conferência do orçamento: lote de {f.get('items')} itens cortado no limite de saída "
+            f"({f.get('error')}); refazendo em {f.get('chunks')} partes"
+        )
     if name == "photos_retry":
         return f"Análise das fotos falhou ({f.get('error')}); tentando de novo"
     if name == "photos_chunked":
