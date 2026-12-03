@@ -5,7 +5,7 @@ import { DuplicateModal } from "./DuplicateModal";
 import { ModeSwitch, QuickView, PARECER_MODE_EVENT, loadParecerMode, saveParecerMode, type ParecerMode } from "./QuickView";
 import { statusLabel, whenLabel } from "./RelatedBits";
 import { FindingFeedbackDialog } from "./FindingFeedbackDialog";
-import { brl, brl4, REC, SEVERITY, discountText, findingLabel, CONFIDENCE_LABEL, CONFIDENCE_TEXT, VALIDATIONS, VALIDATION_LABEL, VALIDATION_SHORT, explainFindings, GLOSSARY, pts, STAGE_LABEL, MAINTENANCE_LABEL } from "../format";
+import { brl, brl4, REC, SEVERITY, discountText, findingLabel, CONFIDENCE_LABEL, CONFIDENCE_TEXT, VALIDATIONS, VALIDATION_LABEL, VALIDATION_SHORT, explainFindings, GLOSSARY, pts, STAGE_LABEL, MAINTENANCE_LABEL, isMateriality, materialityText } from "../format";
 import { locate, underCurrentRule } from "../evidence";
 import { ScoreGauge, tint } from "./ScoreBadge";
 import { ExplainDialog, type ExplainKind } from "./ExplainDialog";
@@ -22,7 +22,7 @@ import { Fold, FoldBody, FoldsProvider, useFolds } from "./ui/Fold";
 import { actions, highlight, itemMap, QuoteItemsContext, SentenceList, splitLead, type TicketLinks } from "./ui/RichText";
 
 /** Blocos que começam recolhidos (os demais abrem). */
-const FOLD_DEFAULTS: Record<string, boolean> = { score: false };
+const FOLD_DEFAULTS: Record<string, boolean> = { score: false, insights: false };
 
 interface Props {
   p: Assessment;
@@ -60,7 +60,7 @@ export function AssessmentTab({ p, rubric, ticket, openPhoto, goTo, openTicket }
     window.addEventListener(PARECER_MODE_EVENT, h);
     return () => window.removeEventListener(PARECER_MODE_EVENT, h);
   }, [setMode]);
-  // blocos do parecer recolhíveis; "Como o score foi calculado" começa recolhido
+  // blocos do parecer recolhíveis; "O que o engenheiro conferiu" (com o placar à vista) e "Como o score foi calculado" começam recolhidos
   const folds = useFolds(FOLD_DEFAULTS);
   const [decisionVisible, setDecisionVisible] = useState(false);
   const decisionRef = useRef<HTMLDivElement>(null);
@@ -124,7 +124,11 @@ export function AssessmentTab({ p, rubric, ticket, openPhoto, goTo, openTicket }
   // a régua de hoje sobre este parecer: pareceres antigos podem contar como redutor o que hoje é só apontamento
   const cur = underCurrentRule(p, rubric);
   const withImpact = p.findings.map((f, idx) => ({ f, imp: impacts[idx], idx }));
-  const byValidation = VALIDATIONS.map((v) => ({ v, items: withImpact.filter((x) => x.f.validation === v) })).filter((g) => g.items.length);
+  // o teto da nota (valor relevante em questão) não é mais um apontamento: vira nota no topo do grupo dele (Orçamento)
+  const cap = withImpact.find((x) => isMateriality(x.f));
+  const byValidation = VALIDATIONS.map((v) => ({ v, items: withImpact.filter((x) => x.f.validation === v && !isMateriality(x.f)) }))
+    .filter((g) => g.items.length || cap?.f.validation === g.v);
+  const shownFindings = p.findings.length - (cap ? 1 : 0);
   const totalScorePts = impacts.reduce((s, i) => s + i.scorePts, 0);
   const countByKind = p.findings.reduce<Record<string, number>>((a, f) => ({ ...a, [f.kind]: (a[f.kind] ?? 0) + 1 }), {});
   const missing = p.checklist.requirements.filter((r) => !r.met);
@@ -285,7 +289,7 @@ export function AssessmentTab({ p, rubric, ticket, openPhoto, goTo, openTicket }
                   </button>
                 </div>
               }>
-              Apontamentos ({p.findings.length})
+              Apontamentos ({shownFindings})
             </StepTitle>
           </div>
           <FoldBody>
@@ -298,6 +302,23 @@ export function AssessmentTab({ p, rubric, ticket, openPhoto, goTo, openTicket }
                   {p.grades && <>, nota <b className="font-semibold text-ink tabular-nums">{p.grades[g.v]}</b> de 100, peso {rubric.weights[g.v]}%</>}
                 </span>
               </h4>
+              {cap && cap.f.validation === g.v && (() => {
+                const off = unfounded.has(cap.f.kind);
+                return (
+                  <div id={`finding-${cap.idx}`}
+                    className={`mb-3 flex scroll-mt-24 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-dashed px-3 py-2 text-sm ${off ? "border-line opacity-60" : "border-bad/40 bg-[#fdf6f5]"}`}>
+                    <Tooltip content="Quando boa parte do valor do orçamento está em questão, a nota de Orçamento fica limitada a 100 − esse percentual. Não é um problema à parte: soma o valor dos apontamentos abaixo.">
+                      <span className="cursor-help font-semibold">Teto da nota</span>
+                    </Tooltip>
+                    <span className={`min-w-0 flex-1 ${off ? "line-through decoration-ink/40" : ""}`}>{highlight(materialityText(cap.f))}</span>
+                    {!off && cap.imp.scorePts > 0 && <span className="text-[12px] text-muted tabular-nums">−{pts(cap.imp.scorePts)} pts no score</span>}
+                    <button type="button" onClick={() => toggleUnfounded(cap.f.kind)} aria-pressed={off}
+                      className={`flex items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-medium transition-colors ${off ? "border-line bg-paper text-ink hover:bg-sheet" : "border-line text-muted hover:border-bad hover:bg-[#fbefed] hover:text-bad"}`}>
+                      {off ? <><Undo2 size={13} /> Desfazer</> : <><ThumbsDown size={13} /> Não procede</>}
+                    </button>
+                  </div>
+                );
+              })()}
               <ul className="space-y-2.5">
                 {g.items.map(({ f, imp, idx }) => {
                   const isOpen = open.has(idx);

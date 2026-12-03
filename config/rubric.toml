@@ -53,7 +53,7 @@ market_price_tolerance_pct = 25
 
 # --- chamados da mesma agência (possível duplicidade) -------------------------------------------
 # Antes de conferir o orçamento, o chamado é comparado com os outros chamados da MESMA agência (mesmo código; sem código,
-# mesmo nome): os abertos até N dias antes ou depois da abertura deste e, com include_still_open, os que seguem abertos,
+# mesmo nome): os abertos até N dias antes da abertura deste (nunca os abertos depois: o duplicado é o mais novo) e, com include_still_open, os que seguem abertos,
 # qualquer que seja a data. O modelo lê os escopos e diz a chance (0–100%) de ser o mesmo problema; a regra decide:
 # a partir de min_probability vira o apontamento possible_duplicate_ticket (análise detalhada); entre show_probability e
 # min_probability o chamado aparece no parecer como relacionado, sem descontar.
@@ -160,7 +160,7 @@ description = "Quantidade não verificável pelo escopo"
 [default.rubric.finding_types.relevant_amount_at_issue]
 validation = "quote"
 severity = "medium"
-description = "Valor potencial divergente relevante no orçamento"
+description = "Teto da nota: parte relevante do orçamento em questão"
 
 [default.rubric.finding_types.price_above_reference]
 extent = "value"

@@ -5,7 +5,7 @@
 import type { Assessment, Finding, TicketDetail } from "../api";
 import {
   REC, SEVERITY, STAGE_LABEL, MAINTENANCE_LABEL, CONFIDENCE_LABEL, VALIDATION_LABEL,
-  brl, brl4, num, branchLabel, envLabel, findingLabel, lpuNote, lpuReadable,
+  brl, brl4, num, branchLabel, envLabel, findingLabel, lpuNote, lpuReadable, isMateriality, materialityText,
 } from "../format";
 
 const esc = (s: unknown) =>
@@ -108,9 +108,13 @@ export async function buildReport(p: Assessment, ticket: TicketDetail | null, im
 
   const scope = (p.requested_scope ?? ticket?.scope) ? section("Pedido do chamado", `<blockquote>${esc(p.requested_scope ?? ticket?.scope)}</blockquote>${ticket?.solution_description ? `<p><b>Solução descrita:</b> ${esc(ticket.solution_description)}</p>` : ""}`) : "";
 
-  const findings = p.findings.length
-    ? `<table><thead><tr><th>Apontamento</th><th>Severidade</th><th>Evidência</th><th class="num">Desconto</th><th class="num">Divergente</th></tr></thead><tbody>${p.findings.map(findingRow).join("")}</tbody></table>`
-    : `<p class="muted">Nenhum apontamento.</p>`;
+  // o teto da nota (valor relevante em questão) resume os apontamentos do orçamento: vai como nota, não como linha
+  const cap = p.findings.find(isMateriality);
+  const listed = p.findings.filter((f) => !isMateriality(f));
+  const capNote = cap ? `<p><b>Teto da nota:</b> ${esc(materialityText(cap))}</p>` : "";
+  const findings = capNote + (listed.length
+    ? `<table><thead><tr><th>Apontamento</th><th>Severidade</th><th>Evidência</th><th class="num">Desconto</th><th class="num">Divergente</th></tr></thead><tbody>${listed.map(findingRow).join("")}</tbody></table>`
+    : `<p class="muted">Nenhum apontamento.</p>`);
 
   const notes = p.quote_notes.filter(Boolean).length ? `<div class="notes"><h3>Observações da conferência do orçamento</h3><ul>${p.quote_notes.filter(Boolean).map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : "";
   const coverage = (p.service_coverage ?? []).length

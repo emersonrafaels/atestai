@@ -73,7 +73,8 @@ def test_vandalism_opened_as_common_failure(stage):
         "indicam vandalismo (lente quebrada" in f.evidence
         and "Cftv / Sem imagem" in f.evidence
     )
-    assert "o correto seria Vandalismo" in f.evidence
+    assert 'O correto seria o sintoma "Vandalismo"' in f.evidence
+    assert f.headline == "Vandalismo aberto como Cftv / Sem imagem → correto: Cftv / Vandalismo"
 
 
 def test_opened_as_vandalism_but_evidence_shows_wear(stage):
@@ -112,7 +113,12 @@ def test_common_miscategorization(stage):
         "",
     )
     assert kinds(fs) == ["miscategorized_ticket"]
-    assert fs[0].caveats and "o correto seria Alarme" in fs[0].evidence
+    assert fs[0].caveats
+    assert (
+        fs[0].evidence
+        == 'Aberto como "Cftv / Sem imagem". É a central de alarme, não CFTV. O correto seria a categoria "Alarme"'
+    )
+    assert fs[0].headline == "Aberto como Cftv / Sem imagem → correto: Alarme / Sem imagem"
 
 
 def test_solution_coherence(stage):

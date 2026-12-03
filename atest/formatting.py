@@ -152,6 +152,18 @@ _INTERNAL_TERMS = {
     "category_fits": "categoria adequada",
     "symptom_fits": "sintoma adequado",
 }
+# Jargão em inglês que o modelo às vezes usa no lugar do português (ex.: "o item catch all usado").
+_JARGON = {
+    "catch-all": "genérico",
+    "catch all": "genérico",
+    "catchall": "genérico",
+    "fallback": "alternativa",
+    "mismatch": "divergência",
+}
+_JARGON_RE = re.compile(
+    r"\b(" + "|".join(sorted(map(re.escape, _JARGON), key=len, reverse=True)) + r")\b",
+    re.I,
+)
 _ASSIGNMENT = re.compile(
     r"\s*\(\s*[a-z]+(?:_[a-z]+)+\s*=\s*[^)]*\)"
 )  # "(expected_quantity_max = -1)"
@@ -180,13 +192,16 @@ def plain_text(text: str) -> str:
     if " " not in text:  # valor de campo (código, enum), não texto livre
         return text
     text = _ASSIGNMENT.sub("", text)
+    text = _JARGON_RE.sub(lambda m: _JARGON[m.group(1).lower()], text)
     return lpu_terms(_TERM.sub(lambda m: _INTERNAL_TERMS[m.group(1)], text))
 
 
 # Marcação de chamada de ferramenta que o modelo às vezes deixa vazar para dentro de um campo de texto
-# (ex.: '... ajustar o valor.</parameter><parameter name="supplier_message">Enviar ...'). Nunca é conteúdo.
+# (ex.: '... ajustar o valor.</parameter><parameter name="supplier_message">Enviar ...'), e tag "nua" com o nome do
+# próprio campo do esquema (ex.: '... por ora.</summary>'). Nunca é conteúdo.
 _TOOL_TAG = re.compile(
-    r"</?(?:antml:)?(?:parameter|invoke|function_calls|function_results|tool_use|tool_result)\b[^>]*>",
+    r"</?(?:antml:)?(?:parameter|invoke|function_calls|function_results|tool_use|tool_result)\b[^>]*>"
+    r"|</?[a-z][a-z0-9_]*>",
     re.I,
 )
 _NAMED_PARAM = re.compile(

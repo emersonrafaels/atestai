@@ -510,9 +510,9 @@ class QuoteStage(AnalysisStage):
         p, rp = item.unit_value, ref.reference_price
         excess = round((p - rp) * item.quantity, 2)
         evidence = f"{brl(p)} por {item.unit} contra referência {ref.code} de {brl(rp)} (+{(p / rp - 1) * 100:.0f}%; excedente {brl(excess)})"
-        return [
-            self.scorer.finding("price_above_reference", evidence, label, excess)
-        ], []
+        f = self.scorer.finding("price_above_reference", evidence, label, excess)
+        headline = f"item {item.n}: {(p / rp - 1) * 100:.0f}% acima da LPU ({brl(excess)})"
+        return [f.model_copy(update={"headline": headline})], []
 
     @staticmethod
     def _similar_lpu(
@@ -551,9 +551,8 @@ class QuoteStage(AnalysisStage):
             f"Item {item.n} ({item.description}) é Não LPU, mas a LPU tem item similar: {ref.code} "
             f"({ref.description}); {price}"
         )
-        return [
-            self.scorer.finding("similar_lpu_item", evidence, f"item {item.n}", excess)
-        ]
+        f = self.scorer.finding("similar_lpu_item", evidence, f"item {item.n}", excess)
+        return [f.model_copy(update={"headline": f"item {item.n}: Não LPU com similar {ref.code}"})]
 
     @staticmethod
     def _textual_duplicate(item: QuoteItem, previous: list[EvaluatedItem]) -> int:

@@ -70,7 +70,7 @@ export const FINDING_LABELS: Record<string, string> = {
   solution_partially_coherent: "Solução resolve só parte do problema",
   unverifiable_quantity: "Quantidade não verificável",
   item_without_photo: "Item sem foto",
-  relevant_amount_at_issue: "Valor divergente relevante",
+  relevant_amount_at_issue: "Teto da nota de Orçamento",
   // redutor de confiança que não é apontamento da régua (vem da leitura da planilha)
   unreadable_quote: "Orçamento não lido",
   photos_not_analyzed: "Fotos não analisadas pelo modelo",
@@ -81,6 +81,19 @@ export const FINDING_LABELS: Record<string, string> = {
 
 /** Rótulo de um tipo de apontamento ou redutor; valor desconhecido aparece legível, sem "_". */
 export const findingLabel = (k: string) => FINDING_LABELS[k] ?? k.replace(/_/g, " ");
+
+/** O que o apontamento diz em uma linha: a frase específica (pareceres novos) ou o tipo + onde (ex.: "· item 3"). */
+export const findingHeadline = (f: Pick<Finding, "headline" | "description" | "reference">) =>
+  f.headline?.trim() || (f.reference ? `${f.description} · ${f.reference}` : f.description);
+
+/**
+ * Teto da nota de Orçamento (valor relevante em questão): desconta na régua, mas não é um problema à parte — resume os
+ * apontamentos do orçamento. Aparece como nota do grupo Orçamento, não como mais um apontamento.
+ */
+export const MATERIALITY = "relevant_amount_at_issue";
+export const isMateriality = (f: { kind: string }) => f.kind === MATERIALITY;
+/** "41% do orçamento em questão (R$ X de R$ Y): a nota de Orçamento fica limitada a 59" (a evidência gravada). */
+export const materialityText = (f: Finding) => f.evidence || `${f.extent_label || "valor relevante em questão"}: a nota de Orçamento fica limitada`;
 
 /** Autor de decisões antigas gravadas com o padrão em inglês. */
 export const authorLabel = (a: string | null | undefined) => (!a || a === "analyst" ? "analista" : a);

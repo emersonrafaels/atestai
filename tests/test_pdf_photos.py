@@ -393,7 +393,7 @@ def test_sisr_ticket_with_only_a_pdf_report_is_analyzed(cfg, ref, tmp_path):
     # vandalismo aberto como "Sem imagem": a causa especial errada leva à análise detalhada
     cause = next(f for f in result.findings if f.kind == "cause_miscategorized")
     assert "vandalismo" in cause.evidence and "Cftv / Sem imagem" in cause.evidence
-    assert "o correto seria Vandalismo" in cause.evidence
+    assert 'O correto seria o sintoma "Vandalismo"' in cause.evidence
     assert result.recommendation == "detailed_review"
     assert result.coherence and result.coherence["suggested_symptom"] == "vandalismo"
     contradicted = next(p for p in result.photos if p.contradicts_report)

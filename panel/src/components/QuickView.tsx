@@ -1,6 +1,6 @@
 import { Check, ChevronRight, Copy, FileText, FileWarning, Link2, Lock, MapPin, ThumbsDown, Undo2, X, Zap } from "lucide-react";
 import type { Assessment, RelatedTicket, RubricInfo } from "../api";
-import { REC, SEVERITY, CONFIDENCE_LABEL, CONFIDENCE_TEXT, brl } from "../format";
+import { REC, SEVERITY, CONFIDENCE_LABEL, CONFIDENCE_TEXT, brl, isMateriality, materialityText } from "../format";
 import { locate } from "../evidence";
 import { whereLabel, type GoTo } from "./FindingEvidence";
 import { tint, ScoreGauge } from "./ScoreBadge";
@@ -83,11 +83,14 @@ export function QuickView({ p, rubric, flagged, shown, links, onCompare, onExpla
   const norm = (s: string) => s.toLowerCase().replace(/^recomendo\s+/, "").replace(/[.:!]+$/, "").trim();
   const showLead = lead && norm(lead) !== norm(rec.label);
   // pontos de atenção: trava primeiro, depois por severidade; apontamentos absorvidos ficam no Completo
+  // o teto da nota (valor relevante em questão) não é ponto à parte: vira uma nota acima da lista
+  const cap = p.findings.find((f) => isMateriality(f) && !unfounded.has(f.kind));
+  const listed = p.findings.filter((f) => !isMateriality(f));
   const points = p.findings
     .map((f, idx) => ({ f, idx }))
-    .filter(({ f }) => !f.absorbed_by)
+    .filter(({ f }) => !f.absorbed_by && !isMateriality(f))
     .sort((a, b) => Number(b.f.lock) - Number(a.f.lock) || SEV_ORDER[a.f.severity] - SEV_ORDER[b.f.severity]);
-  const hidden = p.findings.length - points.length;
+  const hidden = listed.length - points.length;
   const steps = p.supplier_message ? actions(p.supplier_message) : [];
 
   return (
@@ -121,7 +124,7 @@ export function QuickView({ p, rubric, flagged, shown, links, onCompare, onExpla
                 </li>
               )}
               <li className="rounded-full bg-paper px-2.5 py-0.5">
-                {p.findings.length ? <><b>{p.findings.length}</b> apontamento{p.findings.length === 1 ? "" : "s"}</> : "Sem apontamentos"}
+                {listed.length ? <><b>{listed.length}</b> apontamento{listed.length === 1 ? "" : "s"}</> : "Sem apontamentos"}
               </li>
               {p.amount_at_issue > 0 && (
                 <li className="rounded-full bg-[#fbefed] px-2.5 py-0.5 text-bad">
@@ -165,6 +168,7 @@ export function QuickView({ p, rubric, flagged, shown, links, onCompare, onExpla
             <span className="text-[13px] text-muted">Do mais grave ao mais leve. Marque “Não procede” se algum estiver errado.{hidden > 0 && ` ${hidden} absorvido${hidden === 1 ? "" : "s"} só no Completo.`}</span>
           </div>
           <FoldBody>
+          {cap && <p className="border-b border-line/70 bg-[#fdf6f5] px-5 py-2 text-[13px] text-bad"><b>Teto da nota:</b> {materialityText(cap)}</p>}
           <ul className="divide-y divide-line/70">
             {points.map(({ f, idx }) => {
               const off = unfounded.has(f.kind);

@@ -3,7 +3,7 @@
 # aqui (ex.: vague_scope, "yes"/"no") precisam bater com esse esquema.
 
 [default.prompts]
-version = "2026-11-v23"  # v23: categoria e solução (coherence): categoria/sintoma conferidos com a causa vista nas evidências (vandalismo, desastre natural) e solução × problema relatado; v22: relatório em PDF no formato checklist da SISR (fotos extraídas do PDF com a pergunta e a resposta ao lado; perguntas e respostas lidas nos documentos); v21: item fora da LPU (Não LPU) indica o item similar da LPU (similar_lpu_code); v20: o resumo começa repetindo a recomendação da régua com as mesmas palavras; v19: a tabela de preços é sempre chamada de LPU (nunca "tabela de referência"); v18: comparação com chamados da mesma agência (related_tickets) e agência por nome e/ou código; v17: olhar de engenheiro em todas as tarefas, cobertura serviço a serviço, contagem obrigatória dos itens físicos e racional técnico no parecer; v16: o que se espera em cada etapa (aprovação do orçamento não cobra foto do depois); v15: serviços sem item não incluem mão de obra, visita ou deslocamento; v14: serviços pedidos sem item, prova de execução nos documentos, mesmo produto no preço de mercado e observações no parecer; v13: textos livres em português simples, sem nomes de campos; v12: contagem somando as fotos (quantity_checks) e item de deslocamento; v11: itens fora da LPU marcados no orçamento; v10: leitura de documentos (OCR) e anexo de preço de mercado; v9: resumo do chamado traz a descrição da solução, quando informada; v8: resumo do chamado diz se o problema impede a abertura da agência; v7: resumo do chamado chama o ambiente de "Local do chamado"; v6: items_without_photo inclui item com mais unidades cobradas do que as fotos mostram; v5: fotos com done_service (yes/partial/no), local só reprova se contradito, data de cada foto; v4: "valor em questão" passa a ser "valor potencial divergente"; v3: esquema em inglês, texto em português
+version = "2026-12-v24"  # v24: textos livres só em português, sem jargão em inglês (catch-all, fallback), categoria e sintoma pelo nome do cadastro; chamados da agência só os abertos ANTES deste (o duplicado é o mais novo); v23: categoria e solução (coherence): categoria/sintoma conferidos com a causa vista nas evidências (vandalismo, desastre natural) e solução × problema relatado; v22: relatório em PDF no formato checklist da SISR (fotos extraídas do PDF com a pergunta e a resposta ao lado; perguntas e respostas lidas nos documentos); v21: item fora da LPU (Não LPU) indica o item similar da LPU (similar_lpu_code); v20: o resumo começa repetindo a recomendação da régua com as mesmas palavras; v19: a tabela de preços é sempre chamada de LPU (nunca "tabela de referência"); v18: comparação com chamados da mesma agência (related_tickets) e agência por nome e/ou código; v17: olhar de engenheiro em todas as tarefas, cobertura serviço a serviço, contagem obrigatória dos itens físicos e racional técnico no parecer; v16: o que se espera em cada etapa (aprovação do orçamento não cobra foto do depois); v15: serviços sem item não incluem mão de obra, visita ou deslocamento; v14: serviços pedidos sem item, prova de execução nos documentos, mesmo produto no preço de mercado e observações no parecer; v13: textos livres em português simples, sem nomes de campos; v12: contagem somando as fotos (quantity_checks) e item de deslocamento; v11: itens fora da LPU marcados no orçamento; v10: leitura de documentos (OCR) e anexo de preço de mercado; v9: resumo do chamado traz a descrição da solução, quando informada; v8: resumo do chamado diz se o problema impede a abertura da agência; v7: resumo do chamado chama o ambiente de "Local do chamado"; v6: items_without_photo inclui item com mais unidades cobradas do que as fotos mostram; v5: fotos com done_service (yes/partial/no), local só reprova se contradito, data de cada foto; v4: "valor em questão" passa a ser "valor potencial divergente"; v3: esquema em inglês, texto em português
 
 engineer = """
 Você trabalha com o olhar de um ENGENHEIRO DE MANUTENÇÃO que aprova orçamentos e atesta serviços de agências bancárias
@@ -18,6 +18,9 @@ Você trabalha com o olhar de um ENGENHEIRO DE MANUTENÇÃO que aprova orçament
 Seja concreto: cite itens, quantidades, valores e fotos. Não invente dados que não estão no chamado.
 Chame a tabela de preços da esteira sempre de LPU (ex.: "o item 3 não consta na LPU", "+12% acima da LPU");
 não escreva "tabela de referência".
+Escreva todo texto livre em português do Brasil: nada de termos em inglês (ex.: catch-all, fallback, default, mismatch;
+diga "genérico", "alternativa", "padrão", "divergência"). Cite categorias e sintomas pelo NOME do cadastro, entre aspas
+(ex.: o sintoma "Falha elétrica"), nunca pelo código. Não use marcação (tags, HTML, markdown) dentro dos textos.
 """
 
 identify_attachments = """
@@ -193,8 +196,8 @@ nomes de campos (ex.: expected_quantity_max, lpu_code), valores internos em ingl
 related_tickets = """
 Você confere se o chamado em análise é DUPLICADO de outro chamado da MESMA agência. É comum a agência abrir mais de um
 chamado para o mesmo problema (pessoas diferentes, reabertura, pedido repetido por urgência, categoria escolhida
-diferente), e isso pode levar a pagar duas vezes pelo mesmo serviço. A lista traz os chamados da agência abertos perto da
-data deste ou que seguem abertos.
+diferente), e isso pode levar a pagar duas vezes pelo mesmo serviço. A lista traz os chamados da agência abertos ANTES deste
+(ou no mesmo dia), perto da data dele ou que seguem abertos: se for o mesmo problema, o duplicado é o chamado em análise.
 
 Para CADA chamado da lista, devolva um julgamento (o mesmo ticket_id):
 - Compare o PROBLEMA: local na agência (ambiente, andar, sala), equipamento (qual câmera, qual aparelho, qual porta),
@@ -230,6 +233,9 @@ itens do orçamento, leitura das fotos, documentos e as perguntas e respostas de
      categoria Alarme para câmera sem imagem; sintoma "Sem imagem" quando a câmera foi vandalizada e existe o sintoma
      Vandalismo na lista). Se o sintoma é uma causa (vandalismo, desastre natural), ele só serve se a causa bate.
    - suggested_category / suggested_symptom: só códigos das listas recebidas; vazio se o atual serve.
+   - classification_note: uma frase com o problema que as evidências mostram e por que a categoria ou o sintoma atual
+     não serve (ex.: "Fiação emaranhada com risco de curto, que é falha elétrica; o sintoma \"Outros\" é genérico").
+     Não repita a sugestão: ela é acrescentada depois, com o nome do cadastro.
 2. SOLUÇÃO × PROBLEMA. A solução é o que foi proposto ou feito: a descrição da solução do chamado, os itens do orçamento e
    o que fotos e documentos mostram. Pense como o engenheiro: a solução trata a CAUSA do problema relatado?
    - yes: resolve (ex.: câmera vandalizada → câmera nova com proteção antivandalismo e teste de imagem).

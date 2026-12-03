@@ -52,7 +52,7 @@ const SLIDES: Slide[] = [
     text: <>Antes de olhar o preço, o Atest.AI procura sinais de que o chamado não deveria seguir.</>,
     points: [
       { icon: ImageIcon, text: <>Foto reaproveitada de outro chamado vira <b>trava</b>: devolve qualquer que seja o score</> },
-      { icon: Copy, text: <>Chamados da mesma agência abertos até 60 dias antes ou depois (ou ainda abertos): <b>possível duplicado</b>, com comparação lado a lado</> },
+      { icon: Copy, text: <>Chamados da mesma agência abertos até 60 dias antes (ou ainda abertos): <b>possível duplicado</b>, com comparação lado a lado</> },
     ],
   },
   {

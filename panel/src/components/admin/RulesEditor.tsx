@@ -399,7 +399,7 @@ export function ScoreRubricEditor({ data, base, onChange }: Props) {
             </div>
             <div className={`grid gap-x-8 gap-y-3 text-sm md:grid-cols-2 ${rel.enabled ? "" : "pointer-events-none opacity-50"}`}>
               {([
-                ["window_days", "Janela de abertura", "dias", 0, 90, "Entram os chamados da agência abertos até N dias antes ou depois da abertura deste."],
+                ["window_days", "Janela de abertura", "dias", 0, 90, "Entram os chamados da agência abertos até N dias antes da abertura deste (os abertos depois ficam fora: o duplicado é o mais novo)."],
                 ["min_probability", "Chance que vira apontamento", "%", 1, 100, "A partir desta chance de ser o mesmo problema, entra “Possível chamado duplicado” e o chamado vai para análise detalhada."],
                 ["show_probability", "Chance que aparece no parecer", "%", 0, 100, "A partir desta chance (e abaixo da que vira apontamento), o chamado aparece no parecer como relacionado, sem descontar."],
                 ["max_candidates", "Máximo de chamados comparados", "", 1, 30, "Limite de chamados enviados ao modelo; os de mesma categoria e abertura mais próxima vêm primeiro."],

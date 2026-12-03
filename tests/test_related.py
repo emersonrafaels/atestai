@@ -76,7 +76,7 @@ def test_candidates_window_still_open_and_skips(cfg):
     pool = [
         _entry(cur),
         _entry(_ticket("04000002", day - timedelta(days=5), b)),  # na janela
-        _entry(_ticket("04000003", day + timedelta(days=3), b)),  # na janela, depois
+        _entry(_ticket("04000003", day + timedelta(days=3), b)),  # na janela, mas aberto depois: fica fora
         _entry(
             _ticket("04000004", day - timedelta(days=30), b)
         ),  # fora da janela, segue aberto
@@ -96,11 +96,10 @@ def test_candidates_window_still_open_and_skips(cfg):
     ]
     found = find_candidates(cur, [e for e in pool], rule, ["validation"])
     got = {c.data.ticket_id: c.in_window for c in found}
-    assert got == {"04000002": True, "04000003": True, "04000004": False}
+    assert got == {"04000002": True, "04000004": False}
     no_open = rule.model_copy(update={"include_still_open": False})
     assert {c.data.ticket_id for c in find_candidates(cur, pool, no_open)} == {
         "04000002",
-        "04000003",
         "04000008",
     }
 
@@ -122,12 +121,12 @@ def test_default_window_is_60_days(cfg):
 
 
 def test_close_tickets_come_first_even_in_another_category(cfg):
-    """Com a janela longa, outro chamado aberto 2 dias depois (outra categoria) vem antes de um de 50 dias atrás."""
+    """Com a janela longa, outro chamado aberto 2 dias antes (outra categoria) vem antes de um de 50 dias atrás."""
     rule = cfg.rubric.related_tickets
     day = date(2026, 11, 10)
     b = {"code": "1520", "name": "Campinas"}
     cur = _ticket("04000001", day, b)
-    near = _ticket("04000002", day + timedelta(days=2), b, category="painting")
+    near = _ticket("04000002", day - timedelta(days=2), b, category="painting")
     pool = [
         _entry(cur),
         _entry(
@@ -137,6 +136,25 @@ def test_close_tickets_come_first_even_in_another_category(cfg):
     ]
     order = [c.data.ticket_id for c in find_candidates(cur, pool, rule)]
     assert order == ["04000002", "04000003"]
+
+
+def test_only_tickets_opened_before_are_compared(cfg, ref):
+    """O duplicado é o chamado mais novo: ao analisar o original, o aberto 44 dias depois não entra nem é apontado;
+    ao analisar o mais novo, o original entra."""
+    day = date(2026, 11, 10)
+    b = {"code": "1520", "name": "Campinas"}
+    older = _ticket("04164650", day, b, scope="Goteira no teto dos caixas")
+    newer = _ticket("04174885", day + timedelta(days=44), b, scope="Goteira no teto dos caixas")
+    pool = [_entry(older), _entry(newer)]
+    rule = cfg.rubric.related_tickets
+    assert find_candidates(older, pool, rule) == []
+    assert [c.data.ticket_id for c in find_candidates(newer, pool, rule)] == ["04164650"]
+
+    stage = RelatedTicketsStage(cfg, ref, ScoreCalculator(ref.rubric), pool=pool)
+    session = _FakeSession({"04174885": 95})
+    ctx = AnalysisContext(ticket=pool[0].ticket, session=session)  # type: ignore[arg-type]
+    stage.run(ctx)
+    assert session.asked == [] and not any(f.kind == "possible_duplicate_ticket" for f in ctx.findings)
 
 
 # ============================================================================ etapa e régua

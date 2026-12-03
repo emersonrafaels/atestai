@@ -4,8 +4,11 @@
 urgência, categoria escolhida diferente). Esta etapa procura, por regra, os chamados da MESMA agência (mesmo código; sem
 código, mesmo nome) que entram na comparação ([rubric.related_tickets]):
 
-- abertos até `window_days` dias antes ou depois da abertura deste;
+- abertos até `window_days` dias antes da abertura deste (ou no mesmo dia);
 - com `include_still_open`, os que seguem abertos (situação fora de `closed_statuses`), abertos antes da janela.
+
+Só olha para trás: o duplicado é o chamado aberto por último. Quem foi aberto depois não entra na comparação deste; o
+apontamento aparece quando o mais novo for analisado.
 
 O modelo lê os escopos e diz a chance de cada um ser o mesmo problema; a régua decide: a partir de `min_probability`
 vira o apontamento `possible_duplicate_ticket` (que leva à análise detalhada), e a partir de `show_probability` o chamado
@@ -51,7 +54,7 @@ STATUS_PT = {
 }
 
 MAX_ITEMS_IN_PROMPT = 12  # itens do orçamento de cada chamado enviados ao modelo
-# Abertos até N dias antes ou depois entram na frente mesmo com outra categoria: um duplicado costuma vir logo em
+# Abertos até N dias antes entram na frente mesmo com outra categoria: um duplicado costuma vir logo em
 # seguida, e quem abre escolhe a categoria de outro jeito (goteira × forro manchado).
 CLOSE_DAYS = 7
 
@@ -97,7 +100,7 @@ def find_candidates(
 
     Returns:
         Todos os que entram (o limite `max_candidates` é aplicado por quem chama): primeiro os da mesma categoria
-        ou abertos até CLOSE_DAYS dias antes/depois; depois os demais; em cada grupo, da abertura mais próxima
+        ou abertos até CLOSE_DAYS dias antes; depois os demais; em cada grupo, da abertura mais próxima
         para a mais distante.
     """
     skip = set(skip_datasets or ())
@@ -109,6 +112,8 @@ def find_candidates(
         if not current.branch.same_as(other.branch):
             continue
         days = (current.dates.opening - other.dates.opening).days
+        if days < 0:  # aberto depois deste: este é o original, o duplicado é o outro
+            continue
         in_window = abs(days) <= rule.window_days
         still_open = (
             rule.include_still_open
@@ -150,11 +155,7 @@ def describe(c: Candidate) -> str:
     when = (
         "aberto no mesmo dia"
         if c.days_apart == 0
-        else (
-            f"aberto {c.days_apart} dia(s) antes deste"
-            if c.days_apart > 0
-            else f"aberto {-c.days_apart} dia(s) depois deste"
-        )
+        else f"aberto {c.days_apart} dia(s) antes deste"
     )
     items = quote_lines(c.entry.ticket)
     return (
@@ -258,7 +259,7 @@ class RelatedTicketsStage(AnalysisStage):
             "\nITENS DO ORÇAMENTO:\n" + "\n".join(f"  {x}" for x in current_items)
             if current_items
             else ""
-        ) + f"\n\nCHAMADOS DA MESMA AGÊNCIA ({len(candidates)}), abertos até {rule.window_days} dia(s) antes ou " "depois deste" + (
+        ) + f"\n\nCHAMADOS DA MESMA AGÊNCIA ({len(candidates)}), abertos até {rule.window_days} dia(s) antes deste" + (
             " ou que seguem abertos" if rule.include_still_open else ""
         ) + ":\n" + "\n\n".join(
             describe(c) for c in candidates
@@ -295,6 +296,12 @@ class RelatedTicketsStage(AnalysisStage):
                         f"Chamado {r.ticket_id} da mesma agência, aberto em {r.opening:%d/%m/%Y} "
                         f"({status_label(r.status)}): {r.probability}% de chance de ser o mesmo problema. {r.reason}",
                         f"chamado {r.ticket_id}",
+                    ).model_copy(
+                        update={
+                            "headline": f"chamado {r.ticket_id}, aberto {r.days_apart} dia(s) antes: {r.probability}% de chance"
+                            if r.days_apart
+                            else f"chamado {r.ticket_id}, aberto no mesmo dia: {r.probability}% de chance"
+                        }
                     )
                 )
 

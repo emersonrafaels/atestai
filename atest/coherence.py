@@ -111,38 +111,40 @@ class CoherenceStage(AnalysisStage):
         special = set(self.rubric.special_causes)
         evidence = f" ({review.cause_evidence})" if review.cause_evidence else ""
         suggestion = self.suggestion(review)
+        tail = f". O correto seria {suggestion}" if suggestion else ""
+        correct = self.corrected(review, category, symptom)
+        arrow = f" → correto: {correct}" if correct != opened else ""
         if seen in special and seen != ticket_cause:
             # vandalismo/desastre aberto como problema comum (ou como a outra causa especial)
+            f = self.scorer.finding(
+                "cause_miscategorized",
+                f'As evidências indicam {CAUSE_PT[seen]}{evidence}, mas o chamado foi aberto como "{opened}"{tail}',
+                opened,
+            )
             out.append(
-                self.scorer.finding(
-                    "cause_miscategorized",
-                    f"As evidências indicam {CAUSE_PT[seen]}{evidence}, mas o chamado foi aberto como {opened}"
-                    + (f"; {suggestion}" if suggestion else ""),
-                    opened,
-                )
+                f.model_copy(update={"headline": f"{CAUSE_PT[seen].capitalize()} aberto como {opened}{arrow}"})
             )
         elif ticket_cause and seen in ("wear_or_failure", "other"):
             # aberto como vandalismo/desastre, mas as evidências mostram outra causa
+            f = self.scorer.finding(
+                "cause_miscategorized",
+                f'O chamado foi aberto como {CAUSE_PT[ticket_cause]} ("{opened}"), mas as evidências indicam '
+                f"{CAUSE_PT[seen]}{evidence}{tail}",
+                opened,
+            )
             out.append(
-                self.scorer.finding(
-                    "cause_miscategorized",
-                    f"O chamado foi aberto como {CAUSE_PT[ticket_cause]} ({opened}), mas as evidências indicam "
-                    f"{CAUSE_PT[seen]}{evidence}"
-                    + (f"; {suggestion}" if suggestion else ""),
-                    opened,
+                f.model_copy(
+                    update={"headline": f"Aberto como {CAUSE_PT[ticket_cause]}, mas é {CAUSE_PT[seen]}{arrow}"}
                 )
             )
         elif not review.category_fits or not review.symptom_fits:
-            note = (
-                review.classification_note or f"O problema não corresponde a {opened}"
+            note = review.classification_note.strip().rstrip(".") or "O problema não corresponde a essa classificação"
+            f = self.scorer.finding(
+                "miscategorized_ticket",
+                f'Aberto como "{opened}". {note}{tail}',
+                opened,
             )
-            out.append(
-                self.scorer.finding(
-                    "miscategorized_ticket",
-                    note + (f"; {suggestion}" if suggestion else ""),
-                    opened,
-                )
-            )
+            out.append(f.model_copy(update={"headline": f"Aberto como {opened}{arrow}"}))
         if review.solution_coherent == Match.NO:
             out.append(
                 self.scorer.finding(
@@ -164,14 +166,22 @@ class CoherenceStage(AnalysisStage):
 
     @staticmethod
     def suggestion(review: CoherenceReview) -> str:
-        """ "o correto seria Cftv / Vandalismo", com os nomes do cadastro (vazio sem sugestão)."""
+        """ 'a categoria "Alarme" e o sintoma "Vandalismo"', com os nomes do cadastro (vazio sem sugestão)."""
         catalog = current_catalog()
         parts = []
         if review.suggested_category:
-            parts.append(catalog.label("categories", review.suggested_category))
+            parts.append(f'a categoria "{catalog.label("categories", review.suggested_category)}"')
         if review.suggested_symptom:
-            parts.append(catalog.label("symptoms", review.suggested_symptom))
-        return f"o correto seria {' / '.join(parts)}" if parts else ""
+            parts.append(f'o sintoma "{catalog.label("symptoms", review.suggested_symptom)}"')
+        return " e ".join(parts)
+
+    @staticmethod
+    def corrected(review: CoherenceReview, category, symptom) -> str:
+        """Categoria / sintoma como ficariam com a sugestão (o que não foi sugerido continua como está)."""
+        catalog = current_catalog()
+        cat = catalog.label("categories", review.suggested_category) if review.suggested_category else category.label
+        sym = catalog.label("symptoms", review.suggested_symptom) if review.suggested_symptom else symptom.label
+        return f"{cat} / {sym}"
 
     @staticmethod
     def clean(

@@ -33,7 +33,7 @@ export function RelatedTab({ p, ticket, openTicket, openPhoto }: {
     );
   }
   const criteria = (
-    <>abertos até <b>{c.window_days} dia{c.window_days === 1 ? "" : "s"}</b> antes ou depois deste{c.include_still_open && <> e os que <b>seguem abertos</b>, qualquer que seja a data</>}</>
+    <>abertos até <b>{c.window_days} dia{c.window_days === 1 ? "" : "s"}</b> antes deste{c.include_still_open && <> e os que <b>seguem abertos</b>, qualquer que seja a data</>}</>
   );
   const flagged = c.tickets.filter((r) => r.flagged);
   return (

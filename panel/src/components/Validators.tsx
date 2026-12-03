@@ -1,6 +1,6 @@
 import { Check, ChevronRight, Minus, X } from "lucide-react";
 import type { Assessment } from "../api";
-import { SEVERITY, findingLabel } from "../format";
+import { MATERIALITY, SEVERITY, findingHeadline, isMateriality, materialityText } from "../format";
 import { Tooltip } from "./ui/Tooltip";
 import { StepTitle } from "./ui/StepTitle";
 import { Fold, FoldBody, FoldTitle } from "./ui/Fold";
@@ -76,7 +76,8 @@ const SPECS: Spec[] = [
   },
   {
     id: "prices", area: "orcamento", label: "Preços × LPU", question: "Os preços batem com a LPU ou com o preço de mercado?",
-    kinds: ["price_above_reference", "price_above_market", "price_not_comparable", "similar_lpu_item", "relevant_amount_at_issue"], skip: noQuote,
+    // o teto da nota (relevant_amount_at_issue) não é de preço: soma todos os itens em questão; aparece como nota da área
+    kinds: ["price_above_reference", "price_above_market", "price_not_comparable", "similar_lpu_item"], skip: noQuote,
   },
   {
     id: "solution", area: "orcamento", label: "Solução × problema", question: "A solução resolve o problema relatado?",
@@ -119,7 +120,7 @@ export function validators(p: Assessment, unfounded: Set<string> = new Set()): V
       findings: [], unfounded: 0,
     },
   ];
-  const mapped = new Set(SPECS.flatMap((s) => s.kinds));
+  const mapped = new Set([...SPECS.flatMap((s) => s.kinds), MATERIALITY]);
   const extra = [...new Set(p.findings.map((f) => f.kind).filter((k) => !mapped.has(k)))];
   const specs = extra.length
     ? [...SPECS, { id: "other", area: "evidencias" as Area, label: "Outras conferências", question: "Demais apontamentos da régua", kinds: extra }]
@@ -135,7 +136,7 @@ export function validators(p: Assessment, unfounded: Set<string> = new Set()): V
     const status: ValidatorStatus = valid.length ? "nok" : why && !idx.length ? "skip" : "ok";
     rows.push({
       id: s.id, area: s.area, label: s.label, question: s.question, status,
-      detail: status === "nok" ? [...new Set(valid.map((i) => findingLabel(p.findings[i].kind)))].join("; ") : status === "skip" ? why ?? "" : idx.length ? "apontamento marcado como não procede" : "",
+      detail: status === "nok" ? [...new Set(valid.map((i) => findingHeadline(p.findings[i])))].join("; ") : status === "skip" ? why ?? "" : idx.length ? "apontamento marcado como não procede" : "",
       findings: idx, unfounded: idx.length - valid.length,
     });
   }
@@ -218,6 +219,7 @@ export function ValidatorsStrip({ p, unfounded, openDetail }: { p: Assessment; u
 /** Completo: tabela por área, com a pergunta de cada validador, o motivo do NOK e o link para cada apontamento. */
 export function ValidatorsTable({ p, n, unfounded, focusFinding }: { p: Assessment; n?: number; unfounded: Set<string>; focusFinding: (i: number) => void }) {
   const rows = validators(p, unfounded);
+  const cap = p.findings.findIndex((f) => isMateriality(f) && !unfounded.has(f.kind));
   const areas = (Object.keys(AREA_LABEL) as Area[]).map((a) => ({ a, rows: rows.filter((r) => r.area === a) })).filter((g) => g.rows.length);
   return (
     <Fold id="validators" data-tour="validators" className="rounded-xl border border-line bg-sheet">
@@ -231,6 +233,13 @@ export function ValidatorsTable({ p, n, unfounded, focusFinding }: { p: Assessme
         {areas.map(({ a, rows }) => (
           <div key={a}>
             <div className="bg-paper/50 px-5 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-muted">{AREA_LABEL[a]}</div>
+            {a === "orcamento" && cap >= 0 && (
+              <button type="button" onClick={() => focusFinding(cap)}
+                className="flex w-full items-center gap-1.5 bg-[#fdf6f5] px-5 py-2 text-left text-[13px] text-bad hover:underline">
+                <span className="size-2 shrink-0 rounded-full" style={{ background: SEVERITY[p.findings[cap].severity].color }} />
+                {materialityText(p.findings[cap])} <ChevronRight size={12} />
+              </button>
+            )}
             <ul className="divide-y divide-line/60">
               {rows.map((r) => (
                 <li key={r.id} className={`grid gap-x-4 gap-y-1 px-5 py-2.5 sm:grid-cols-[auto_minmax(0,14rem)_1fr] sm:items-start ${r.status === "nok" ? "bg-[#fdf6f5]" : ""}`}>
@@ -249,10 +258,10 @@ export function ValidatorsTable({ p, n, unfounded, focusFinding }: { p: Assessme
                           const off = unfounded.has(f.kind);
                           return (
                             <li key={i}>
-                              <button type="button" onClick={() => focusFinding(i)}
+                              <button type="button" onClick={() => focusFinding(i)} title={f.description}
                                 className={`flex items-center gap-1 rounded-md border px-2 py-0.5 text-left transition-colors hover:border-blueprint hover:text-blueprint ${off ? "border-line text-muted line-through" : "border-line"}`}>
                                 <span className="size-2 shrink-0 rounded-full" style={{ background: off ? "var(--color-muted)" : SEVERITY[f.severity].color }} />
-                                {f.description}{f.absorbed_by && <span className="text-muted"> (absorvido)</span>}
+                                {findingHeadline(f)}{f.absorbed_by && <span className="text-muted"> (absorvido)</span>}
                                 <ChevronRight size={12} />
                               </button>
                             </li>

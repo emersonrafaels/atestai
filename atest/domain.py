@@ -795,6 +795,10 @@ class Finding(DomainModel):
     description: str
     evidence: str
     reference: str = ""
+    headline: str = Field(
+        "",
+        description="frase curta e específica para listas (ex.: 'Aberto como Elétrica / Outros → correto: Falha elétrica')",
+    )
     lock: bool = False
     reduces_confidence: bool = False
     phase: int = 1

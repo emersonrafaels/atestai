@@ -44,3 +44,25 @@ def test_stray_tags_are_removed_and_plain_text_is_untouched():
         == "Cobrado 4,6 m² < 8 peças; preço > referência"
     )
     assert plain_language({"a": ["ok </parameter>"]}) == {"a": ["ok"]}
+
+
+def test_english_jargon_becomes_portuguese():
+    from atest.formatting import plain_text
+
+    assert (
+        plain_text("Sintoma Falha elétrica é mais adequado que o item catch all usado.")
+        == "Sintoma Falha elétrica é mais adequado que o item genérico usado."
+    )
+    assert plain_text("O sintoma Catch-all não serve.") == "O sintoma genérico não serve."
+
+
+def test_bare_field_name_tags_are_removed():
+    assert (
+        strip_tool_markup(
+            "Nenhum item consta na LPU e não há preço de mercado anexado; não pode ser validado por ora.</summary>"
+        )
+        == "Nenhum item consta na LPU e não há preço de mercado anexado; não pode ser validado por ora."
+    )
+    assert strip_tool_markup("<supplier_message>Enviar a nota.") == "Enviar a nota."
+    assert strip_tool_markup("de 3 <b>itens</b>") == "de 3 itens"
+    assert strip_tool_markup("medida < 8 e > 2") == "medida < 8 e > 2"

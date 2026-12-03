@@ -429,6 +429,8 @@ class DocumentStage(AnalysisStage):
                         evidence,
                         f"item {item.n}: {item.description}",
                         excess,
+                    ).model_copy(
+                        update={"headline": f"item {item.n}: {pct:.0f}% acima do preço de mercado ({brl(excess)})"}
                     )
                     item.findings.append(f)
                     item.amount_at_issue = amount_at_issue(

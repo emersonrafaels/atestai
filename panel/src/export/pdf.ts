@@ -6,7 +6,7 @@ import type { Content, TableCell, TDocumentDefinitions, TVirtualFileSystem } fro
 import type { Assessment, TicketDetail } from "../api";
 import {
   REC, SEVERITY, STAGE_LABEL, MAINTENANCE_LABEL, CONFIDENCE_LABEL, VALIDATION_LABEL,
-  brl, brl4, num, branchLabel, envLabel, findingLabel, lpuNote, lpuReadable,
+  brl, brl4, num, branchLabel, envLabel, findingLabel, lpuNote, lpuReadable, isMateriality, materialityText,
 } from "../format";
 import { CLASS_LABEL, COVERED, INK, LINE, MATCH, MUTED, PAPER, SEV_HEX, collectImages, day, isPdf } from "./report";
 
@@ -106,9 +106,13 @@ export async function pdfDefinition(p: Assessment, ticket: TicketDetail | null, 
 
   // ---- apontamentos
   out.push(h2("Apontamentos"));
-  out.push(p.findings.length
+  // o teto da nota (valor relevante em questão) resume os apontamentos do orçamento: vai como nota, não como linha
+  const cap = p.findings.find(isMateriality);
+  const listed = p.findings.filter((f) => !isMateriality(f));
+  if (cap) out.push({ text: [{ text: "Teto da nota: ", bold: true }, materialityText(cap)], margin: [0, 0, 0, 6] });
+  out.push(listed.length
     ? grid([118, 46, "*", 40, 54], ["Apontamento", "Severidade", "Evidência", "Desconto", "Divergente"],
-      p.findings.map((f) => [
+      listed.map((f) => [
         { stack: [{ text: findingLabel(f.kind) + (f.lock ? " (trava)" : "") + (f.absorbed_by ? " (absorvido)" : ""), bold: true }, muted(`${VALIDATION_LABEL[f.validation]}${f.reference ? ` · ${f.reference}` : ""}`)] },
         { text: SEVERITY[f.severity]?.label ?? f.severity, bold: true, color: SEV_HEX[f.severity] },
         { text: f.evidence },

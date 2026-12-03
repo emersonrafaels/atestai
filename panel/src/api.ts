@@ -126,6 +126,8 @@ export interface Finding {
   description: string;
   evidence: string;
   reference: string;
+  /** frase curta e específica para listas (ex.: "Aberto como Elétrica / Outros → correto: Elétrica / Falha elétrica") */
+  headline?: string;
   lock: boolean;
   reduces_confidence: boolean;
   phase: number;
@@ -730,8 +732,9 @@ function validationMessage(detail: unknown): string {
 }
 
 // Marcação de chamada de ferramenta que o modelo às vezes deixa vazar para um texto (ex.: '</parameter><parameter
-// name="supplier_message">'). Nunca é conteúdo: some de tudo que chega da API, inclusive de pareceres antigos.
-const TOOL_TAG = /<\/?(?:antml:)?(?:parameter|invoke|function_calls|function_results|tool_use|tool_result)\b[^>]*>/gi;
+// name="supplier_message">'), e tag "nua" com o nome do campo (ex.: '... por ora.</summary>'). Nunca é conteúdo: some
+// de tudo que chega da API, inclusive de pareceres antigos.
+const TOOL_TAG = /<\/?(?:antml:)?(?:parameter|invoke|function_calls|function_results|tool_use|tool_result)\b[^>]*>|<\/?[a-z][a-z0-9_]*>/gi;
 
 /** Tira a marcação de chamada de ferramenta de todos os textos de uma resposta da API. */
 export function stripToolMarkup<T>(value: T): T {

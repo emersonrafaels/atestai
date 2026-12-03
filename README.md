@@ -186,7 +186,7 @@ aba Régua do score):
 
 | Parâmetro | Padrão | O que faz |
 |---|---|---|
-| `window_days` | 5 | entram os chamados da agência abertos até N dias antes ou depois da abertura deste |
+| `window_days` | 5 | entram os chamados da agência abertos até N dias antes da abertura deste (os abertos depois ficam fora: o duplicado é o mais novo) |
 | `include_still_open` | `true` | entram também os que **seguem abertos**, abertos antes da janela, qualquer que seja a data |
 | `closed_statuses` | approved, rejected, cancelled, closed, completed, paid | situações de encerrado; qualquer outra conta como aberto |
 | `min_probability` | 70 | chance (%) de ser o mesmo problema a partir da qual vira `possible_duplicate_ticket` (análise detalhada) |

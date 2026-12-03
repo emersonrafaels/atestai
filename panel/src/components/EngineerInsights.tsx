@@ -5,7 +5,7 @@ import { brl, num } from "../format";
 import type { GoTo } from "./FindingEvidence";
 import type { LightboxItem } from "./ui/Lightbox";
 import { StepTitle } from "./ui/StepTitle";
-import { Fold, FoldBody } from "./ui/Fold";
+import { Fold, FoldBody, useFold } from "./ui/Fold";
 import { highlight, LpuRef, SentenceList } from "./ui/RichText";
 
 type Tone = "ok" | "warn" | "bad" | "neutral";
@@ -108,7 +108,7 @@ export function EngineerInsights({ p, n, goTo, openPhoto }: { p: Assessment; n: 
   const problem = summary.problem_assessment?.trim() ?? "";
   const price = priceView(p);
 
-  const tiles: { id: string; icon: typeof HardHat; label: string; s: Status }[] = [];
+  const tiles: Tile[] = [];
   if (coverage.length > 0) tiles.push({ id: "insight-coverage", icon: ListChecks, label: "Cobertura", s: coverageStatus(coverage) });
   if (checks.length > 0) tiles.push({ id: "insight-quantity", icon: Ruler, label: "Quantidade", s: quantityStatus(checks, p) });
   if (p.items.length > 0) tiles.push({ id: "insight-price", icon: BadgeDollarSign, label: "Preço", s: priceStatus(price) });
@@ -117,30 +117,13 @@ export function EngineerInsights({ p, n, goTo, openPhoto }: { p: Assessment; n: 
 
   return (
     <Fold id="insights" data-tour="insights" className="rounded-xl border border-line bg-sheet p-5">
-      <StepTitle n={n} sub="As conferências que um engenheiro faz para aprovar o orçamento. Clique numa conferência para ir ao detalhe.">
+      <StepTitle n={n} sub="As conferências que um engenheiro faz para aprovar o orçamento. Clique numa conferência para ver o detalhe.">
         <span className="inline-flex items-center gap-2"><HardHat size={18} className="text-blueprint" aria-hidden /> O que o engenheiro conferiu</span>
       </StepTitle>
+      {/* o placar fica à vista mesmo com o bloco recolhido; clicar abre o bloco e vai ao cartão */}
+      <Scoreboard tiles={tiles} />
       <FoldBody>
-      {tiles.length > 1 && (
-        <div className={`mt-4 grid gap-2.5 sm:grid-cols-2 ${tiles.length >= 4 ? "lg:grid-cols-4" : tiles.length === 3 ? "lg:grid-cols-3" : ""}`}>
-          {tiles.map(({ id, icon: Icon, label, s }) => {
-            const T = TONE[s.tone];
-            const Mark = T.icon;
-            return (
-              <button key={id} onClick={() => focusCard(id)}
-                className={`flex min-w-0 items-center gap-3 rounded-lg border border-line border-l-4 ${T.edge} bg-sheet px-3 py-2.5 text-left transition-colors hover:bg-paper/70`}>
-                <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${T.soft} ${T.text}`}><Icon size={17} aria-hidden /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[12px] font-medium uppercase tracking-wide text-muted">{label}</span>
-                  <span className={`flex items-center gap-1 text-[14px] font-semibold leading-snug ${T.text}`}>
-                    <Mark size={14} strokeWidth={2.5} className="shrink-0" aria-hidden /><span className="min-w-0">{s.headline}</span>
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+
       {/* esquerda: o orçamento (cobre o pedido? preço?); direita: as fotos (quantidade, leitura do problema) */}
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
@@ -154,6 +137,40 @@ export function EngineerInsights({ p, n, goTo, openPhoto }: { p: Assessment; n: 
       </div>
       </FoldBody>
     </Fold>
+  );
+}
+
+type Tile = { id: string; icon: typeof HardHat; label: string; s: Status };
+
+/** Placar das conferências: visível com o bloco aberto ou recolhido; clicar abre o bloco (se preciso) e vai ao cartão. */
+function Scoreboard({ tiles }: { tiles: Tile[] }) {
+  const fold = useFold();
+  if (!tiles.length || (tiles.length < 2 && fold?.open !== false)) return null;
+  const go = (id: string) => {
+    if (fold && !fold.open) {
+      fold.toggle();
+      requestAnimationFrame(() => requestAnimationFrame(() => focusCard(id)));
+    } else focusCard(id);
+  };
+  return (
+    <div className={`mt-4 grid gap-2.5 sm:grid-cols-2 ${tiles.length >= 4 ? "lg:grid-cols-4" : tiles.length === 3 ? "lg:grid-cols-3" : ""}`}>
+      {tiles.map(({ id, icon: Icon, label, s }) => {
+        const T = TONE[s.tone];
+        const Mark = T.icon;
+        return (
+          <button key={id} onClick={() => go(id)}
+            className={`flex min-w-0 items-center gap-3 rounded-lg border border-line border-l-4 ${T.edge} bg-sheet px-3 py-2.5 text-left transition-colors hover:bg-paper/70`}>
+            <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${T.soft} ${T.text}`}><Icon size={17} aria-hidden /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[12px] font-medium uppercase tracking-wide text-muted">{label}</span>
+              <span className={`flex items-center gap-1 text-[14px] font-semibold leading-snug ${T.text}`}>
+                <Mark size={14} strokeWidth={2.5} className="shrink-0" aria-hidden /><span className="min-w-0">{s.headline}</span>
+              </span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
