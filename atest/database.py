@@ -6,6 +6,7 @@ SQLite atende ao piloto (um arquivo, sem servidor). Para produção, o mesmo esq
 from __future__ import annotations
 
 import json
+import logging
 import re
 import sqlite3
 import threading
@@ -16,10 +17,12 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from .domain import Assessment, Recommendation
 from .formatting import align_summary, lpu_terms
+
+log = logging.getLogger(__name__)
 
 # Pareceres gravados antes das mudanças de nome: agência "(cód. 0418)" → "(núm. do ponto 0418)"; agência e
 # fornecedor sem "(fictícia)"/"(fictício)".
@@ -28,10 +31,35 @@ _OLD_CODE = re.compile(r"(\(|Agência )cód\. (\d{4})\b")
 
 def _stored(raw: str) -> Assessment:
     """Parecer gravado, com os nomes de hoje e a manchete do resumo igual à recomendação da régua."""
-    a = Assessment.model_validate_json(_current_terms(raw))
+    a = _validate_stored(_current_terms(raw))
     labels = [r.label for r in Recommendation]
     summary = align_summary(a.summary, a.recommendation.label, labels)
     return a.model_copy(update={"summary": summary}) if summary != a.summary else a
+
+
+def _validate_stored(raw: str) -> Assessment:
+    """Valida o JSON gravado. Parecer gravado por uma versão mais nova (campos que esta versão não conhece)
+    carrega sem esses campos, em vez de derrubar o painel; qualquer outro erro continua subindo.
+    """
+    try:
+        return Assessment.model_validate_json(raw)
+    except ValidationError as e:
+        errors = e.errors()
+        if not errors or any(err["type"] != "extra_forbidden" for err in errors):
+            raise
+        data = json.loads(raw)
+        for err in errors:
+            *parent, key = err["loc"]
+            node = data
+            for step in parent:
+                node = node[step]
+            node.pop(key, None)
+        log.warning(
+            "parecer %s gravado por versão mais nova; campos ignorados: %s",
+            data.get("record_id"),
+            sorted({".".join(map(str, err["loc"])) for err in errors}),
+        )
+        return Assessment.model_validate(data)
 
 
 def _current_terms(raw: str) -> str:
