@@ -458,7 +458,7 @@ export interface AppSettings {
   provider_choices?: ProviderChoice[];
   /** revisão do contrato com o servidor; ausente ou menor = servidor antigo rodando */
   panel_api?: number;
-  /** lote: o manifesto pode citar caminhos do disco da máquina do servidor */
+  /** lote: a planilha do lote pode citar caminhos do disco da máquina do servidor */
   import_local_paths?: boolean;
   /** o que o painel mostra ([ui] de config/settings.toml + ajustes do portal); ausente = servidor antigo, tudo visível */
   ui?: UiConfig;

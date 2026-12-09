@@ -27,7 +27,7 @@ const relPath = (f: File) => (f as File & { webkitRelativePath?: string }).webki
 const mb = (n: number) => `${(n / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`;
 const dmy = (d: string | null) => (d ? d.split("-").reverse().join("/") : "—");
 
-/** Cadastro de vários chamados de uma vez: planilha-manifesto (uma linha por chamado) com os caminhos do orçamento e das fotos. */
+/** Cadastro de vários chamados de uma vez: planilha de dados do lote (uma linha por chamado) com os caminhos do orçamento e das fotos. */
 export function BatchImport({ config, close, single, imported }: Props) {
   const [manifest, setManifest] = useState<File | null>(null);
   const [folder, setFolder] = useState<File[]>([]);
@@ -58,10 +58,10 @@ export function BatchImport({ config, close, single, imported }: Props) {
 
   const preview = async () => {
     setError(null);
-    if (!manifest) return setError("Escolha o manifesto do lote (Excel ou CSV).");
+    if (!manifest) return setError("Escolha os dados do lote (Excel ou CSV).");
     if (!files.length && !baseDir.trim()) return setError(local ? "Escolha a pasta do lote ou informe a pasta base no servidor." : "Escolha a pasta do lote.");
     try {
-      setBusy("Lendo o manifesto…");
+      setBusy("Lendo os dados do lote…");
       if (token.current) await api.importCancel(token.current).catch(() => undefined);
       const data = new FormData();
       data.set("manifest", manifest);
@@ -133,29 +133,29 @@ export function BatchImport({ config, close, single, imported }: Props) {
         {!report ? (
           <div className="grid gap-5 px-6 py-5 text-sm">
             <InfoBox id="lote-como" title="Como montar o lote">
-              1. Baixe o <b>modelo do manifesto</b> e preencha uma linha por chamado (as abas Instruções e Listas explicam cada coluna).
+              1. Baixe o <b>modelo dos dados do lote</b> e preencha uma linha por chamado (as abas Instruções e Listas explicam cada coluna).
               2. Em <b>planilha_orcamento</b> e <b>pasta_anexos</b>, escreva o caminho de cada arquivo, relativo à pasta do lote (ex.: <code>lote/SF-123/orcamento.xlsx</code>).
-              3. Escolha o manifesto e a pasta do lote. Antes de gravar, o Atest.AI mostra uma <b>prévia</b> linha a linha.
+              3. Escolha os dados do lote e a pasta do lote. Antes de gravar, o Atest.AI mostra uma <b>prévia</b> linha a linha.
             </InfoBox>
 
             <section className="grid gap-4 md:grid-cols-2">
               <div className="rounded-xl border border-dashed border-line p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 font-medium">
-                    1. Manifesto do lote <span className="text-bad" aria-hidden>*</span>
-                    <InfoTip text="Excel (.xlsx) ou CSV. Colunas obrigatórias: esteira, categoria, sintoma, descricao_problema, agência (nome ou número do ponto) e o orçamento (planilha_orcamento ou um Excel na pasta_anexos). Recomendado: data_abertura, que define a ordem do backtest." label="Ajuda: manifesto" size={13} />
+                    1. Dados do lote <span className="text-bad" aria-hidden>*</span>
+                    <InfoTip text="Excel (.xlsx) ou CSV. Colunas obrigatórias: esteira, categoria, sintoma, descricao_problema, agência (nome ou número do ponto) e o orçamento (planilha_orcamento ou um Excel na pasta_anexos). Recomendado: data_abertura, que define a ordem do backtest." label="Ajuda: dados do lote" size={13} />
                   </span>
                   <a href="/api/imports/template" download="modelo_lote_chamados_atest.xlsx" className="flex items-center gap-1.5 text-blueprint hover:underline">
-                    <FileSpreadsheet size={15} /> Baixar modelo do manifesto
+                    <FileSpreadsheet size={15} /> Baixar modelo dos dados
                   </a>
                 </div>
-                <input type="file" accept=".xlsx,.xlsm,.csv" aria-label="Manifesto do lote" onChange={(e) => setManifest(e.target.files?.[0] ?? null)} className={fileInput} />
+                <input type="file" accept=".xlsx,.xlsm,.csv" aria-label="Dados do lote" onChange={(e) => setManifest(e.target.files?.[0] ?? null)} className={fileInput} />
               </div>
 
               <div className="rounded-xl border border-dashed border-line p-4">
                 <span className="flex items-center gap-1.5 font-medium">
                   2. Pasta do lote <span className="text-[12px] font-normal text-muted">orçamentos, fotos e documentos</span>
-                  <InfoTip text="Escolha a pasta raiz: o navegador envia os Excel, JPG, PNG, WEBP e PDF que estão dentro dela (subpastas incluídas), cada um com o caminho relativo. Os caminhos do manifesto são procurados entre eles." label="Ajuda: pasta do lote" size={13} />
+                  <InfoTip text="Escolha a pasta raiz: o navegador envia os Excel, JPG, PNG, WEBP e PDF que estão dentro dela (subpastas incluídas), cada um com o caminho relativo. Os caminhos dos dados do lote são procurados entre eles." label="Ajuda: pasta do lote" size={13} />
                 </span>
                 <label className="mt-2 flex cursor-pointer items-center gap-2 rounded-md bg-blueprint-soft px-3 py-1.5 text-blueprint hover:bg-blueprint-soft/70">
                   <FolderOpen size={15} /> {folder.length ? "Trocar a pasta" : "Escolher a pasta…"}
@@ -180,7 +180,7 @@ export function BatchImport({ config, close, single, imported }: Props) {
               {local && (
                 <label>
                   <span className="mb-1 flex items-center gap-1.5 font-medium">Pasta base no servidor <span className="text-[12px] font-normal text-muted">opcional</span>
-                    <InfoTip text="Para arquivos que já estão na máquina onde o Atest.AI roda: caminhos relativos do manifesto partem desta pasta; caminhos absolutos (C:\...) funcionam sem ela. Os arquivos da pasta escolhida no navegador têm prioridade." label="Ajuda: pasta base" size={13} />
+                    <InfoTip text="Para arquivos que já estão na máquina onde o Atest.AI roda: caminhos relativos dos dados do lote partem desta pasta; caminhos absolutos (C:\...) funcionam sem ela. Os arquivos da pasta escolhida no navegador têm prioridade." label="Ajuda: pasta base" size={13} />
                   </span>
                   <input value={baseDir} onChange={(e) => setBaseDir(e.target.value)} maxLength={500} placeholder="Ex.: D:\lotes\setembro" className={field} />
                 </label>
