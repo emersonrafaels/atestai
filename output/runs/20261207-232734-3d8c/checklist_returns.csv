@@ -1,0 +1,4 @@
+ticket_id;supplier;missing;supplier_message
+02000009;Fornecedor Kappa Alarmes Ltda.;equipment_photo;"Olá, Fornecedor Kappa Alarmes Ltda. O chamado 02000009 foi devolvido porque faltam evidências obrigatórias para análise:
+- foto do dispositivo instalado.
+Reenvie os itens pelo próprio chamado."

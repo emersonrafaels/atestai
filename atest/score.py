@@ -42,6 +42,7 @@ EXTRA_REDUCERS = {
     "documents_not_analyzed": "documentos não lidos pelo modelo",
     "related_not_checked": "chamados da agência não comparados pelo modelo",
     "coherence_not_checked": "categoria e solução não conferidas pelo modelo",
+    "contract_not_checked": "itens não conferidos com o contrato pelo modelo",
 }
 
 

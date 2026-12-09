@@ -1,0 +1,450 @@
+{
+  "n": 7,
+  "no_ground_truth": 0,
+  "classes": [
+    "approve",
+    "approve_with_caveats",
+    "detailed_review",
+    "return_to_supplier",
+    "return_locked",
+    "checklist_returned"
+  ],
+  "matrix": [
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "accuracy": {
+    "value": 0.2857142857142857,
+    "ci_low": 0.0,
+    "ci_high": 0.7142857142857143
+  },
+  "balanced_accuracy": 0.2857142857142857,
+  "kappa": 0.0,
+  "problem_catch": {
+    "tp": 0,
+    "fp": 3,
+    "fn": 0,
+    "tn": 4,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null,
+    "specificity": 0.5714285714285714
+  },
+  "problem_catch_f1_ci": {
+    "value": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+  },
+  "checklist_accuracy": 1.0,
+  "findings": [
+    {
+      "kind": "after_photo_unconfirmed_location",
+      "support": 0,
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "miscategorized_ticket",
+      "support": 0,
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "scope_not_quoted",
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "item_without_photo",
+      "support": 0,
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "solution_partially_coherent",
+      "support": 0,
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "relevant_amount_at_issue",
+      "support": 0,
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "quantity_above_photos",
+      "support": 0,
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "missing_after_photo",
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "photo_mismatch",
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "missing_before_photo",
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    }
+  ],
+  "findings_micro": {
+    "tp": 0,
+    "fp": 25,
+    "fn": 0,
+    "tn": 0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null,
+    "specificity": 0.0
+  },
+  "finding_macro_f1": null,
+  "score_pairs": [
+    {
+      "ticket_id": "02000001",
+      "expected": 100,
+      "obtained": 73
+    },
+    {
+      "ticket_id": "02000002",
+      "expected": 100,
+      "obtained": 80
+    },
+    {
+      "ticket_id": "02000003",
+      "expected": 100,
+      "obtained": 77
+    },
+    {
+      "ticket_id": "02000004",
+      "expected": 100,
+      "obtained": 68
+    },
+    {
+      "ticket_id": "02000005",
+      "expected": 100,
+      "obtained": 72
+    },
+    {
+      "ticket_id": "02000006",
+      "expected": 100,
+      "obtained": 100
+    },
+    {
+      "ticket_id": "02000007",
+      "expected": 100,
+      "obtained": 88
+    }
+  ],
+  "score_mae": 20.285714285714285,
+  "score_rmse": 22.70934357735348,
+  "score_bias": -20.285714285714285,
+  "score_pearson": null,
+  "expected_amount_at_issue": 0.0,
+  "obtained_amount_at_issue": 1196.0,
+  "amount_at_issue_mae": 170.85714285714286,
+  "by_category": [
+    {
+      "name": "painting",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "waterproofing",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "lighting",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "air_conditioning",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "electrical",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "plumbing",
+      "n": 1,
+      "hits": 1,
+      "accuracy": 1.0
+    },
+    {
+      "name": "metalwork",
+      "n": 1,
+      "hits": 1,
+      "accuracy": 1.0
+    }
+  ],
+  "by_service_template": [
+    {
+      "name": "painting",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "infiltration",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "lamps",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "hvac",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "outlets",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "sink",
+      "n": 1,
+      "hits": 1,
+      "accuracy": 1.0
+    },
+    {
+      "name": "door",
+      "n": 1,
+      "hits": 1,
+      "accuracy": 1.0
+    }
+  ],
+  "operations": {
+    "latency_p50_s": 45.83,
+    "latency_p95_s": 72.62,
+    "avg_cost_brl": 0.565857142857143,
+    "p95_cost_brl": 0.8246299999999999,
+    "total_cost_brl": 3.9610000000000003,
+    "avg_input_tokens": 16784.285714285714,
+    "avg_output_tokens": 5269.285714285715
+  },
+  "mismatches": [
+    {
+      "ticket_id": "02000001",
+      "category": "Pintura",
+      "expected": "approve",
+      "obtained": "return_to_supplier",
+      "expected_score": 100,
+      "obtained_score": 73,
+      "missed": [],
+      "extra": [
+        "after_photo_unconfirmed_location",
+        "item_without_photo",
+        "miscategorized_ticket",
+        "scope_not_quoted",
+        "solution_partially_coherent"
+      ]
+    },
+    {
+      "ticket_id": "02000002",
+      "category": "Impermeabilização",
+      "expected": "approve",
+      "obtained": "approve_with_caveats",
+      "expected_score": 100,
+      "obtained_score": 80,
+      "missed": [],
+      "extra": [
+        "after_photo_unconfirmed_location",
+        "item_without_photo",
+        "quantity_above_photos",
+        "relevant_amount_at_issue"
+      ]
+    },
+    {
+      "ticket_id": "02000003",
+      "category": "Iluminação",
+      "expected": "approve",
+      "obtained": "approve_with_caveats",
+      "expected_score": 100,
+      "obtained_score": 77,
+      "missed": [],
+      "extra": [
+        "miscategorized_ticket",
+        "missing_after_photo",
+        "photo_mismatch",
+        "solution_partially_coherent"
+      ]
+    },
+    {
+      "ticket_id": "02000004",
+      "category": "Ar condicionado",
+      "expected": "approve",
+      "obtained": "return_to_supplier",
+      "expected_score": 100,
+      "obtained_score": 68,
+      "missed": [],
+      "extra": [
+        "after_photo_unconfirmed_location",
+        "item_without_photo",
+        "quantity_above_photos",
+        "relevant_amount_at_issue",
+        "solution_partially_coherent"
+      ]
+    },
+    {
+      "ticket_id": "02000005",
+      "category": "Elétrica",
+      "expected": "approve",
+      "obtained": "return_to_supplier",
+      "expected_score": 100,
+      "obtained_score": 72,
+      "missed": [],
+      "extra": [
+        "after_photo_unconfirmed_location",
+        "item_without_photo",
+        "miscategorized_ticket",
+        "quantity_above_photos",
+        "relevant_amount_at_issue"
+      ]
+    }
+  ],
+  "gate": [
+    {
+      "metric": "Acurácia da recomendação",
+      "value": 0.2857142857142857,
+      "limit": 0.85,
+      "direction": ">=",
+      "passed": false
+    },
+    {
+      "metric": "Kappa de Cohen",
+      "value": 0.0,
+      "limit": 0.75,
+      "direction": ">=",
+      "passed": false
+    },
+    {
+      "metric": "F1 dos apontamentos (micro)",
+      "value": null,
+      "limit": 0.8,
+      "direction": ">=",
+      "passed": false
+    },
+    {
+      "metric": "Erro médio do score",
+      "value": 20.285714285714285,
+      "limit": 8.0,
+      "direction": "<=",
+      "passed": false
+    }
+  ],
+  "gate_passed": false
+}

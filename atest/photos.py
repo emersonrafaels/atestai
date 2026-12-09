@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -129,6 +130,7 @@ class PhotoIndex:
         *folders: Path,
         crops: list[float] | None = None,
         cache: HashCache | None = None,
+        only: Callable[[str, Path], bool] | None = None,
     ) -> PhotoIndex:
         """Indexa todas as fotos das pastas de chamados (histórico + chamados atuais).
 
@@ -136,6 +138,7 @@ class PhotoIndex:
             folders: pastas que contêm uma subpasta por chamado (pastas inexistentes são ignoradas).
             crops: frações de recorte de borda usadas nos hashes; None usa `DEFAULT_CROPS`.
             cache: cache de hashes em disco (salvo no fim); None cria um em memória.
+            only: (id do chamado, pasta de origem) → entra no índice? None = todos (o backtest restringe a base).
 
         Returns:
             O índice com uma entrada por foto.
@@ -146,15 +149,19 @@ class PhotoIndex:
         )
         for folder in folders:
             if Path(folder).exists():
-                index.add_folder(Path(folder))
+                index.add_folder(Path(folder), only)
         index.cache.save()
         return index
 
-    def add_folder(self, tickets_folder: Path) -> None:
-        """Indexa as fotos de todos os chamados de uma pasta."""
+    def add_folder(
+        self, tickets_folder: Path, only: Callable[[str, Path], bool] | None = None
+    ) -> None:
+        """Indexa as fotos dos chamados de uma pasta (todos, ou só os que `only` aceitar)."""
         for p in sorted(tickets_folder.iterdir()):
             # Só subpastas que são chamados (têm ticket.json).
             if not (p / "ticket.json").exists():
+                continue
+            if only is not None and not only(p.name, tickets_folder):
                 continue
             ticket = load_ticket(p)
             for a in ticket.attachments:

@@ -1,6 +1,6 @@
-import { ArrowDown, ArrowRight, Check, ChevronDown, ChevronRight, Copy, History, Link2, Lock, MapPin, MessageSquareText, ShieldAlert, ThumbsDown, ThumbsUp, Undo2, X } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, ChevronDown, ChevronRight, Copy, FileText, History, Link2, Lock, MapPin, MessageSquareText, ShieldAlert, ThumbsDown, ThumbsUp, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, type Assessment, type FindingFeedback, type RelatedTicket, type RubricInfo, type TicketDetail } from "../api";
+import { api, contractPdfUrl, type Assessment, type FindingFeedback, type RelatedTicket, type RubricInfo, type TicketDetail } from "../api";
 import { DuplicateModal } from "./DuplicateModal";
 import { ModeSwitch, QuickView, PARECER_MODE_EVENT, loadParecerMode, saveParecerMode, type ParecerMode } from "./QuickView";
 import { statusLabel, whenLabel } from "./RelatedBits";
@@ -22,6 +22,8 @@ import { Fold, FoldBody, FoldsProvider, useFolds } from "./ui/Fold";
 import { actions, highlight, itemMap, QuoteItemsContext, SentenceList, splitLead, type TicketLinks } from "./ui/RichText";
 
 /** Blocos que começam recolhidos (os demais abrem). */
+/** Apontamentos do contrato do fornecedor: ganham o link para o PDF na página da cláusula. */
+const CONTRACT_KINDS = new Set(["item_covered_by_contract", "limited_contract_coverage", "price_above_contract", "service_outside_contract"]);
 const FOLD_DEFAULTS: Record<string, boolean> = { score: false, insights: false };
 
 interface Props {
@@ -353,6 +355,15 @@ export function AssessmentTab({ p, rubric, ticket, openPhoto, goTo, openTicket }
                           <div className="mt-1 max-w-[80ch] leading-relaxed text-muted">{highlight(f.evidence)}</div>
                           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
                             {where && <span className="flex items-center gap-1 font-medium text-blueprint"><MapPin size={12} /> {where}</span>}
+                            {CONTRACT_KINDS.has(f.kind) && p.contract?.pdf_sha && (() => {
+                              const page = Number(/\bp\. (\d+)/.exec(f.evidence)?.[1]) || undefined;
+                              return (
+                                <a href={contractPdfUrl(p.contract.pdf_sha, page)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
+                                  className="flex items-center gap-1 font-medium text-blueprint hover:underline">
+                                  <FileText size={12} /> Ver no contrato{page ? ` (p. ${page})` : ""}
+                                </a>
+                              );
+                            })()}
                             {f.amount_at_issue > 0 && <span className="text-muted">Potencial divergente: <b className="text-bad">{brl(f.amount_at_issue)}</b></span>}
                             {f.extent_label && f.kind !== "relevant_amount_at_issue" && !imp.repeated && !imp.absorbedBy && (
                               <Tooltip content={GLOSSARY.proportional.text}>

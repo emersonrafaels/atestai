@@ -1,6 +1,6 @@
 """Configuração do Atest.AI: Dynaconf lê os TOML de config/ e o Pydantic valida e tipa.
 
-    config/settings.toml    execução, modelos, LLM, pipeline, lote, caminhos, painel, logs, custos
+    config/settings.toml    execução, modelos, LLM, pipeline, lote, caminhos, painel (e o que ele mostra: [ui]), logs, custos
     config/rubric.toml       pesos, severidades, faixas, tolerâncias e tipos de apontamento
     config/checklists.toml  checklist mínimo por categoria (+ manutenção e momento)
     config/prompts.toml     prompts de sistema por tarefa (versionados)
@@ -15,7 +15,7 @@ import os
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from dynaconf import Dynaconf, Validator
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -131,6 +131,7 @@ class Paths(_Section):
     """Seção [paths]: pastas de dados, saídas, cache, banco e logs (relativas à raiz do projeto)."""
 
     data: Path
+    references: Path | None = None  # LPU e contratos; None = <data>/references (os testes apontam para uma pasta temporária)
     output: Path
     cache: Path
     database: Path
@@ -155,6 +156,14 @@ class PanelSettings(_Section):
     host: str = "0.0.0.0"
     port: int = 8000
     simulated_delay_s: float = 0.45
+    import_local_paths: bool = Field(
+        True,
+        description="importação em lote: aceita caminhos do disco da máquina do servidor (além dos arquivos enviados pelo navegador)",
+    )
+    import_roots: list[Path] = Field(
+        default_factory=list,
+        description="importação em lote: se preenchido, caminhos do disco só valem dentro destas pastas",
+    )
     providers: dict[str, PanelProvider] = Field(
         default_factory=dict,
         description="Provedores do seletor do painel, na ordem do arquivo",
@@ -196,6 +205,90 @@ class AdminSettings(_Section):
     max_failed_logins: int = 5
     lockout_minutes: int = 5
     seed_users: list[AdminUserSeed] = Field(default_factory=list)
+
+
+ViewName = Literal["analysis", "scenarios", "validation", "metrics", "admin"]
+
+
+class UiSections(_Section):
+    """Seções do topo do painel. A Análise sempre aparece."""
+
+    scenarios: bool = True  # Cenários
+    validation: bool = True  # Validação (com gabarito)
+    backtest: bool = True  # sub-aba Backtest, dentro de Validação
+    metrics: bool = True  # Operação
+    # Configuração: só o arquivo desliga (o portal não pode se esconder). Desligada, a API do portal também fecha.
+    admin: bool = True
+
+
+class UiTicketTabs(_Section):
+    """Abas do chamado na Análise. Entrada do chamado e Parecer sempre aparecem."""
+
+    scope: bool = True
+    related: bool = True  # Agência
+    quote: bool = True
+    photos: bool = True
+    documents: bool = True
+    calls: bool = True  # Chamadas ao modelo
+
+
+class UiRunBar(_Section):
+    """Barra de execução (Análise e Operação): o que a pessoa pode escolher antes de analisar."""
+
+    provider: bool = True  # seletor de provedor
+    models: bool = True  # campos dos modelos principal e rápido
+    send_mode: bool = True  # Síncrono × Lote
+    new_ticket: bool = True  # botão Novo chamado (desligado, a API recusa o envio)
+    batch_import: bool = True  # Cadastrar em lote, dentro do Novo chamado (desligado, a API recusa a importação)
+
+
+class UiTicketList(_Section):
+    """Lista de chamados à esquerda da Análise."""
+
+    default_dataset: str = Field(
+        "scenarios",
+        description='conjunto aberto ao entrar ("all" = todos); se estiver escondido ou sem chamados, abre Todos',
+    )
+    hidden_datasets: list[str] = Field(
+        default_factory=list,
+        description="conjuntos que não aparecem no painel (ex.: scenarios, validation, itau)",
+    )
+
+
+class UiActions(_Section):
+    """Ações sobre o chamado e o parecer."""
+
+    export: bool = True  # menu Exportar do parecer (PDF, planilha...)
+    delete_uploaded: bool = True  # apagar chamado enviado pelo painel (desligado, a API recusa)
+
+
+class UiHelp(_Section):
+    """Cabeçalho e ajuda."""
+
+    environment_badge: bool = True  # selo do ambiente (Desenvolvimento, Produção...)
+    api_badge: bool = True  # selo "API conectada"
+    help_menu: bool = True  # menu Ajuda (boas-vindas, tour, glossário)
+    onboarding: bool = True  # boas-vindas automáticas na primeira visita
+
+
+class UiSettings(_Section):
+    """Seção [ui]: o que o painel web mostra. Vale por ambiente ([production.ui] ...) e o portal pode ajustar."""
+
+    default_view: ViewName = "analysis"  # seção aberta ao entrar (se estiver oculta, abre a Análise)
+    notice: str = Field(
+        "",
+        max_length=300,
+        description="aviso fixo no topo do painel (ex.: 'Ambiente de homologação: dados de teste'); vazio = sem aviso",
+    )
+    sections: UiSections = Field(default_factory=UiSections)
+    ticket_tabs: UiTicketTabs = Field(default_factory=UiTicketTabs)
+    run_bar: UiRunBar = Field(default_factory=UiRunBar)
+    ticket_list: UiTicketList = Field(default_factory=UiTicketList)
+    actions: UiActions = Field(default_factory=UiActions)
+    help: UiHelp = Field(default_factory=UiHelp)
+
+    def view_visible(self, view: str) -> bool:
+        return view == "analysis" or bool(getattr(self.sections, view, False))
 
 
 class ValidationResult(_Section):
@@ -341,6 +434,8 @@ class Prompts(_Section):
     documents: str
     related_tickets: str = ""
     coherence: str = ""
+    contract_check: str = ""
+    contract_extraction: str = ""
     assessment: str
 
 
@@ -359,6 +454,7 @@ class Settings(BaseModel):
     paths: Paths
     panel: PanelSettings
     admin: AdminSettings = Field(default_factory=AdminSettings)
+    ui: UiSettings = Field(default_factory=UiSettings)
     observability: ObservabilitySettings
     validation: ValidationResult = Field(default_factory=ValidationResult)
     costs: CostSettings
@@ -385,7 +481,24 @@ class Settings(BaseModel):
 
     @property
     def references_dir(self) -> Path:
-        return self.data_dir / "references"
+        """Referências versionadas no git, uma pasta por tipo de dado (lpu/, contracts/, catalog/)."""
+        return self._abs(self.paths.references) if self.paths.references else self.data_dir / "references"
+
+    @property
+    def lpu_dir(self) -> Path:
+        return self.references_dir / "lpu"
+
+    @property
+    def catalog_file(self) -> Path | None:
+        """Base de categorias, sintomas e locais (colunas esteira, categoria, sintoma, local): catalogo.xlsx ou
+        catalogo.csv (com os dois, vale a .xlsx); None sem nenhum."""
+        from .reference_sheet import find_sheet
+
+        return find_sheet(self.references_dir / "catalog", "catalogo")
+
+    @property
+    def contracts_dir(self) -> Path:
+        return self.references_dir / "contracts"
 
     @property
     def ground_truth_dir(self) -> Path:
@@ -549,7 +662,19 @@ def load_settings(environment: str | None = None) -> Settings:
     for secret in SECRETS:
         data.pop(secret, None)
     data["environment"] = settings.current_env.lower()
-    return Settings.model_validate(data)
+    cfg = Settings.model_validate(data)
+    return cfg.model_copy(update={"catalog": reference_catalog(cfg)})
+
+
+def reference_catalog(cfg: Settings) -> Catalog:
+    """Cadastro visível: o da base data/references/catalog/catalogo.xlsx (ou .csv), com os códigos de config/catalog.toml.
+
+    Sem a base (ex.: testes com referências numa pasta temporária), vale o cadastro do TOML.
+    """
+    from .catalog_reference import load_catalog  # import tardio: o módulo depende de domain
+
+    path = cfg.catalog_file
+    return load_catalog(path, cfg.catalog) if path else cfg.catalog
 
 
 SECRETS = {

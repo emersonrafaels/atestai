@@ -1,4 +1,6 @@
 # Cadastro de categorias, sintomas e locais do chamado (padrão de fábrica), conforme o Salesforce (Criar ocorrência).
+# O que é visível vem da base data/references/catalog/catalogo.xlsx ou .csv (esteira, categoria, sintoma, local): este arquivo dá os
+# códigos (pelo nome) e os itens antigos; o que não está na base fica desativado. Sem a base, vale este arquivo como está.
 # O portal de configuração (Configuração › Categorias, sintomas e locais) grava alterações por cima, com histórico; este arquivo não muda.
 # - value: código gravado no chamado; label: nome na tela e nos prompts (como aparece no Salesforce).
 # - workstreams: esteiras em que a categoria ou o local vale (vazio = SETA e SISR).

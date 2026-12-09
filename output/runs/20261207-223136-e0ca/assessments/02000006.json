@@ -1,0 +1,582 @@
+{
+  "ticket_id": "02000006",
+  "workstream": "SETA",
+  "category": "plumbing",
+  "symptom": "leak",
+  "maintenance_type": "corrective",
+  "moment": "quote",
+  "branch": {
+    "code": "4675",
+    "name": "Itaú Ag. Aclimação",
+    "environment": "cozinha dos funcionários"
+  },
+  "supplier": "Fornecedor Theta Hidráulica Ltda.",
+  "quoted_value": 358.0,
+  "requested_scope": "Vazamento no sifão da pia da cozinha dos funcionários. Trocar o sifão.",
+  "generated_at": "2026-12-07T22:33:21.163735",
+  "rubric_version": "2026-12-v15",
+  "prompts_version": "2026-12-v25",
+  "config_signature": "74f7642a07a6",
+  "phase": 2,
+  "mode": "api",
+  "batch_mode": "sync",
+  "models": {
+    "main": "anthropic:claude-sonnet-5-5",
+    "fast": "anthropic:claude-sonnet-5-5"
+  },
+  "run_id": "20261207-223136-e0ca",
+  "record_id": 118,
+  "checklist": {
+    "category": "plumbing",
+    "maintenance": "corrective",
+    "moment": "quote",
+    "complete": true,
+    "uploaded": 2,
+    "total": 2,
+    "requirements": [
+      {
+        "id": "quote",
+        "description": "Orçamento na planilha Excel padrão",
+        "met": true,
+        "attachments": [
+          "Orcamento_THE-V0006.xlsx"
+        ]
+      },
+      {
+        "id": "problem_photo",
+        "description": "Foto do problema a ser corrigido",
+        "met": true,
+        "attachments": [
+          "IMG_20261027_085128.jpg"
+        ]
+      }
+    ],
+    "missing": []
+  },
+  "attachments": [
+    {
+      "index": 1,
+      "name": "Orcamento_THE-V0006.xlsx",
+      "category": "quote_doc",
+      "moment": "undetermined",
+      "readable": true,
+      "short_description": "Orçamento THE-V0006: 3 itens, R$ 358.00"
+    },
+    {
+      "index": 2,
+      "name": "IMG_20261027_085128.jpg",
+      "category": "room_before_photo",
+      "moment": "before",
+      "readable": true,
+      "short_description": "Sifão da pia pingando com poça de água no fundo do armário"
+    }
+  ],
+  "recommendation": "approve",
+  "recommendation_reason": "Score de 85 ou mais, sem travas",
+  "score": 100,
+  "grades": {
+    "scope": 100,
+    "quote": 100,
+    "photos": 100
+  },
+  "confidence": "high",
+  "confidence_reducers": [],
+  "findings": [],
+  "amount_at_issue": 0.0,
+  "amount_at_issue_pct": 0.0,
+  "scope": {
+    "local": "Cozinha dos funcionários, Itaú Ag. Aclimação (ponto 4675)",
+    "environment": "Pia da cozinha dos funcionários",
+    "equipment": "Sifão da pia",
+    "requested_services": [
+      "trocar o sifão da pia da cozinha dos funcionários",
+      "vedar as conexões do sifão",
+      "fazer teste de estanqueidade após a troca"
+    ],
+    "mentioned_quantities": [],
+    "acceptance_criteria": [
+      "O orçamento prevê a troca do sifão da pia da cozinha dos funcionários",
+      "O orçamento inclui a vedação das conexões do sifão (vedantes, anilhas ou fita, conforme o caso)",
+      "O orçamento prevê o teste de estanqueidade ou inclui esse teste na mão de obra",
+      "Não há itens fora do pedido, como troca de torneira, da pia ou de tubulação de parede, sem justificativa nas fotos",
+      "A quantidade de sifões orçada é compatível com uma pia (um sifão), já que o chamado não cita número",
+      "O serviço é no local pedido, a cozinha dos funcionários"
+    ],
+    "expected_evidence": [
+      "Foto geral da pia da cozinha dos funcionários, mostrando o local",
+      "Foto do sifão com o vazamento (gotejamento, umidade ou poça sob a pia)",
+      "Foto das conexões do sifão, mostrando de onde sai a água ou o estado da peça (corrosão, rachadura, folga)"
+    ],
+    "before_evidence_applicable": true,
+    "consistent_with_category_symptom": true,
+    "coherence_note": "",
+    "vague_scope": false,
+    "vague_reason": ""
+  },
+  "items": [
+    {
+      "n": 1,
+      "description": "Visita técnica",
+      "unit": "vb",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 150.0,
+      "total_value": 150.0,
+      "classification": "compliant",
+      "reason": "Visita técnica ao local é necessária para executar a troca do sifão na agência.",
+      "lpu_code": "GER-001",
+      "reference_price": 150.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 1.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    },
+    {
+      "n": 2,
+      "description": "Sifão PVC para pia",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 38.0,
+      "total_value": 38.0,
+      "classification": "compliant",
+      "reason": "Sifão de PVC é a peça que o chamado pede para trocar na pia da cozinha dos funcionários; uma unidade para uma pia.",
+      "lpu_code": "HID-001",
+      "reference_price": 38.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 1.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    },
+    {
+      "n": 3,
+      "description": "Mão de obra hidráulica",
+      "unit": "h",
+      "lpu": true,
+      "quantity": 2.0,
+      "unit_value": 85.0,
+      "total_value": 170.0,
+      "classification": "compliant",
+      "reason": "Mão de obra hidráulica para trocar o sifão, vedar as conexões e testar a estanqueidade; 2 horas é plausível para uma troca simples.",
+      "lpu_code": "HID-003",
+      "reference_price": 85.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 2.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    }
+  ],
+  "quote_notes": [
+    "Orçamento enxuto e coerente com o pedido: visita técnica, um sifão e 2 horas de mão de obra, no valor total de R$ 358,00. Não há itens fora do escopo nem duplicidade, e todos os itens constam na LPU. Nesta etapa não se exige foto do depois."
+  ],
+  "service_coverage": [
+    {
+      "n": 1,
+      "service": "trocar o sifão da pia da cozinha dos funcionários",
+      "items": [
+        2,
+        3
+      ],
+      "covered": "yes",
+      "note": "O item 2 fornece o sifão de PVC e o item 3 traz a mão de obra para instalá-lo."
+    },
+    {
+      "n": 2,
+      "service": "vedar as conexões do sifão",
+      "items": [
+        3
+      ],
+      "covered": "yes",
+      "note": "A vedação das conexões faz parte da mão de obra hidráulica da troca; não há item de material separado, o que é normal para vedantes simples."
+    },
+    {
+      "n": 3,
+      "service": "fazer teste de estanqueidade após a troca",
+      "items": [
+        3
+      ],
+      "covered": "yes",
+      "note": "O teste de estanqueidade é feito pela mão de obra hidráulica ao final da troca, sem necessidade de item próprio."
+    }
+  ],
+  "photos": [
+    {
+      "file": "IMG_20261027_085128.jpg",
+      "environment": "Interior do gabinete sob a pia (provavelmente da cozinha), com sifão de PVC branco",
+      "what_it_shows": "Sifão de PVC branco em formato de J/S com duas porcas de rosca de conexão, gotejando na curva inferior e formando poça de água com resíduo sobre o fundo do gabinete. Há gotas de umidade nas peças e uma mangueira corrugada de ligação ao fundo.",
+      "moment": "before",
+      "readable": true,
+      "matches_scope": "yes",
+      "reason": "Mostra o sifão com vazamento ativo (gotejamento e poça), exatamente o problema do escopo. Não há como confirmar que é a cozinha dos funcionários, mas nada contradiz isso. A data da foto (27/10/2026) é posterior à abertura do chamado (26/10/2026) e anterior ao envio do orçamento, compatível com o antes.",
+      "covered_items": [
+        2,
+        3
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-27T08:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    }
+  ],
+  "photo_summary": {
+    "has_before_photo": true,
+    "problem_assessment": "A foto mostra vazamento ativo no sifão de PVC, com gotejamento contínuo na curva inferior e poça no fundo do gabinete, com umidade nas conexões roscadas. O dano parece restrito ao sifão e às conexões, sem sinal de problema na tubulação de parede nem na pia. O risco é de umidade e dano ao gabinete, sem impedir a abertura da agência. A troca do sifão (item 2) com 2 h de mão de obra (item 3) e a visita técnica (item 1) é compatível com o que se vê. O orçamento não tem item separado de vedantes ou anilhas, mas eles costumam vir com o sifão ou na mão de obra. Não há itens fora do pedido.",
+    "done_justification": "",
+    "done_service": "undetermined",
+    "items_without_photo": [],
+    "quantity_checks": [
+      {
+        "item": 2,
+        "what_was_counted": "sifões com vazamento",
+        "per_photo": "Anexo 2: 1",
+        "count_seen": 1.0,
+        "estimated_quantity": 1.0,
+        "reasoning": "A foto mostra um único sifão sob a pia, compatível com 1 un orçada."
+      }
+    ],
+    "notes": "Há só uma foto, em close do sifão vazando. Faltam foto geral da pia para confirmar o local (cozinha dos funcionários) e foto mais aberta das conexões. Isso não impede a aprovação, pois a imagem mostra bem o vazamento e a peça a trocar. Quantidade (1 sifão) e itens estão coerentes com o escopo."
+  },
+  "documents": [],
+  "related": {
+    "window_days": 60,
+    "include_still_open": true,
+    "min_probability": 70,
+    "show_probability": 40,
+    "candidates_found": 0,
+    "tickets": [],
+    "skipped": "o conjunto itau fica fora da comparação (agência e data sorteadas pelo gerador)"
+  },
+  "coherence": {
+    "reported_problem": "Vazamento no sifão de PVC da pia da cozinha dos funcionários, com gotejamento na curva inferior e poça no fundo do gabinete.",
+    "cause": "wear_or_failure",
+    "cause_evidence": "A foto IMG_20261027_085128.jpg mostra gotejamento nas conexões roscadas do sifão e poça no gabinete, sem sinal de dano intencional nem de chuva, enchente ou outro evento natural. Indica falha ou desgaste da peça ou das conexões.",
+    "category_fits": true,
+    "symptom_fits": true,
+    "suggested_category": "",
+    "suggested_symptom": "",
+    "classification_note": "Vazamento em sifão de pia é problema de hidráulica, e o sintoma \"Vazamento\" descreve exatamente a queixa mostrada na foto.",
+    "solution": "Troca do sifão de PVC da pia, com vedação das conexões e teste de estanqueidade, usando 1 sifão (item 2), 2 h de mão de obra hidráulica (item 3) e visita técnica (item 1).",
+    "solution_coherent": "yes",
+    "solution_note": "A troca do sifão trata diretamente a peça que vaza na foto, e a mão de obra de 2 h cobre a vedação das conexões e o teste. A foto não mostra problema na tubulação de parede nem na pia, então a solução resolve o problema por completo.",
+    "ticket_cause": ""
+  },
+  "contract": {
+    "found": false,
+    "note": "Sem contrato publicado de Fornecedor Theta Hidráulica Ltda. para Hidráulica vigente em 26/10/2026",
+    "contract_id": null,
+    "key": "",
+    "version": "",
+    "supplier_name": "",
+    "categories": [],
+    "valid_from": null,
+    "valid_to": null,
+    "object": "",
+    "object_fits": "",
+    "pdf_sha": "",
+    "pdf_name": ""
+  },
+  "summary": "Recomendo aprovar: o orçamento de R$ 358,00 cobre todo o escopo, com visita técnica (item 1), sifão de PVC (item 2) e 2 horas de mão de obra (item 3), que incluem a vedação das conexões e o teste de estanqueidade. A foto mostra vazamento ativo no sifão, com gotejamento na curva inferior e poça no gabinete, e o dano parece restrito ao sifão e às conexões. A quantidade de 1 sifão confere com a foto, os preços dos itens 1, 2 e 3 estão iguais à LPU (+0%) e o valor potencial divergente é R$ 0,00. Como observação, há só uma foto em close, sem foto geral da pia para confirmar o local nem foto mais aberta das conexões, o que não impede a aprovação.",
+  "supplier_message": "",
+  "llm_calls": [
+    {
+      "task": "identify_attachments",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "dee683a11802",
+      "schema_hash": "cc0bb58f3035",
+      "start": "2026-12-07T22:32:52.084919",
+      "duration_s": 2.25,
+      "input_tokens": 2576,
+      "output_tokens": 69,
+      "cache_read_tokens": 2325,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.006075,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "attachments": [
+          {
+            "index": 2,
+            "category": "room_before_photo",
+            "moment": "before",
+            "readable": true,
+            "short_description": "Sifão da pia pingando com poça de água no fundo do armário"
+          }
+        ]
+      }
+    },
+    {
+      "task": "scope",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "9588834ce161",
+      "schema_hash": "6e0cef5ecc36",
+      "start": "2026-12-07T22:32:54.349289",
+      "duration_s": 4.91,
+      "input_tokens": 444,
+      "output_tokens": 540,
+      "cache_read_tokens": 3305,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.006619,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "local": "Cozinha dos funcionários, Itaú Ag. Aclimação (ponto 4675)",
+        "environment": "Pia da cozinha dos funcionários",
+        "equipment": "Sifão da pia",
+        "requested_services": [
+          "trocar o sifão da pia da cozinha dos funcionários",
+          "vedar as conexões do sifão",
+          "fazer teste de estanqueidade após a troca"
+        ],
+        "mentioned_quantities": [],
+        "acceptance_criteria": [
+          "O orçamento prevê a troca do sifão da pia da cozinha dos funcionários",
+          "O orçamento inclui a vedação das conexões do sifão (vedantes, anilhas ou fita, conforme o caso)",
+          "O orçamento prevê o teste de estanqueidade ou inclui esse teste na mão de obra",
+          "Não há itens fora do pedido, como troca de torneira, da pia ou de tubulação de parede, sem justificativa nas fotos",
+          "A quantidade de sifões orçada é compatível com uma pia (um sifão), já que o chamado não cita número",
+          "O serviço é no local pedido, a cozinha dos funcionários"
+        ],
+        "expected_evidence": [
+          "Foto geral da pia da cozinha dos funcionários, mostrando o local",
+          "Foto do sifão com o vazamento (gotejamento, umidade ou poça sob a pia)",
+          "Foto das conexões do sifão, mostrando de onde sai a água ou o estado da peça (corrosão, rachadura, folga)"
+        ],
+        "before_evidence_applicable": true,
+        "consistent_with_category_symptom": true,
+        "coherence_note": "",
+        "vague_scope": false,
+        "vague_reason": ""
+      }
+    },
+    {
+      "task": "quote_review",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "365141022c49",
+      "schema_hash": "ced1d77792bc",
+      "start": "2026-12-07T22:32:59.291012",
+      "duration_s": 6.1,
+      "input_tokens": 1225,
+      "output_tokens": 780,
+      "cache_read_tokens": 4982,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.010748,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "items": [
+          {
+            "n": 1,
+            "classification": "compliant",
+            "reason": "Visita técnica ao local é necessária para executar a troca do sifão na agência.",
+            "expected_quantity_max": 1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "GER-001",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 2,
+            "classification": "compliant",
+            "reason": "Sifão de PVC é a peça que o chamado pede para trocar na pia da cozinha dos funcionários; uma unidade para uma pia.",
+            "expected_quantity_max": 1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "HID-001",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 3,
+            "classification": "compliant",
+            "reason": "Mão de obra hidráulica para trocar o sifão, vedar as conexões e testar a estanqueidade; 2 horas é plausível para uma troca simples.",
+            "expected_quantity_max": 2.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "HID-003",
+            "similar_lpu_code": "NO_REFERENCE"
+          }
+        ],
+        "service_coverage": [
+          {
+            "n": 1,
+            "service": "trocar o sifão da pia da cozinha dos funcionários",
+            "items": [
+              2,
+              3
+            ],
+            "covered": "yes",
+            "note": "O item 2 fornece o sifão de PVC e o item 3 traz a mão de obra para instalá-lo."
+          },
+          {
+            "n": 2,
+            "service": "vedar as conexões do sifão",
+            "items": [
+              3
+            ],
+            "covered": "yes",
+            "note": "A vedação das conexões faz parte da mão de obra hidráulica da troca; não há item de material separado, o que é normal para vedantes simples."
+          },
+          {
+            "n": 3,
+            "service": "fazer teste de estanqueidade após a troca",
+            "items": [
+              3
+            ],
+            "covered": "yes",
+            "note": "O teste de estanqueidade é feito pela mão de obra hidráulica ao final da troca, sem necessidade de item próprio."
+          }
+        ],
+        "notes": "Orçamento enxuto e coerente com o pedido: visita técnica, um sifão e 2 horas de mão de obra, no valor total de R$ 358,00. Não há itens fora do escopo nem duplicidade, e todos os itens constam na LPU. Nesta etapa não se exige foto do depois."
+      }
+    },
+    {
+      "task": "photos",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "20255f150db2",
+      "schema_hash": "e812f8e18dff",
+      "start": "2026-12-07T22:33:05.464352",
+      "duration_s": 7.08,
+      "input_tokens": 2905,
+      "output_tokens": 858,
+      "cache_read_tokens": 5556,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.014946,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "photos": [
+          {
+            "index": 2,
+            "environment": "Interior do gabinete sob a pia (provavelmente da cozinha), com sifão de PVC branco",
+            "what_it_shows": "Sifão de PVC branco em formato de J/S com duas porcas de rosca de conexão, gotejando na curva inferior e formando poça de água com resíduo sobre o fundo do gabinete. Há gotas de umidade nas peças e uma mangueira corrugada de ligação ao fundo.",
+            "moment": "before",
+            "readable": true,
+            "matches_scope": "yes",
+            "reason": "Mostra o sifão com vazamento ativo (gotejamento e poça), exatamente o problema do escopo. Não há como confirmar que é a cozinha dos funcionários, mas nada contradiz isso. A data da foto (27/10/2026) é posterior à abertura do chamado (26/10/2026) e anterior ao envio do orçamento, compatível com o antes.",
+            "covered_items": [
+              2,
+              3
+            ],
+            "contradicts_report": ""
+          }
+        ],
+        "has_before_photo": true,
+        "problem_assessment": "A foto mostra vazamento ativo no sifão de PVC, com gotejamento contínuo na curva inferior e poça no fundo do gabinete, com umidade nas conexões roscadas. O dano parece restrito ao sifão e às conexões, sem sinal de problema na tubulação de parede nem na pia. O risco é de umidade e dano ao gabinete, sem impedir a abertura da agência. A troca do sifão (item 2) com 2 h de mão de obra (item 3) e a visita técnica (item 1) é compatível com o que se vê. O orçamento não tem item separado de vedantes ou anilhas, mas eles costumam vir com o sifão ou na mão de obra. Não há itens fora do pedido.",
+        "done_justification": "",
+        "done_service": "undetermined",
+        "items_without_photo": [],
+        "quantity_checks": [
+          {
+            "item": 2,
+            "what_was_counted": "sifões com vazamento",
+            "per_photo": "Anexo 2: 1",
+            "count_seen": 1.0,
+            "estimated_quantity": 1.0,
+            "reasoning": "A foto mostra um único sifão sob a pia, compatível com 1 un orçada."
+          }
+        ],
+        "notes": "Há só uma foto, em close do sifão vazando. Faltam foto geral da pia para confirmar o local (cozinha dos funcionários) e foto mais aberta das conexões. Isso não impede a aprovação, pois a imagem mostra bem o vazamento e a peça a trocar. Quantidade (1 sifão) e itens estão coerentes com o escopo."
+      }
+    },
+    {
+      "task": "coherence",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "3e024ad8c774",
+      "schema_hash": "59b133b00691",
+      "start": "2026-12-07T22:33:12.654931",
+      "duration_s": 4.06,
+      "input_tokens": 2291,
+      "output_tokens": 473,
+      "cache_read_tokens": 3417,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.009654,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "reported_problem": "Vazamento no sifão de PVC da pia da cozinha dos funcionários, com gotejamento na curva inferior e poça no fundo do gabinete.",
+        "cause": "wear_or_failure",
+        "cause_evidence": "A foto IMG_20261027_085128.jpg mostra gotejamento nas conexões roscadas do sifão e poça no gabinete, sem sinal de dano intencional nem de chuva, enchente ou outro evento natural. Indica falha ou desgaste da peça ou das conexões.",
+        "category_fits": true,
+        "symptom_fits": true,
+        "suggested_category": "",
+        "suggested_symptom": "",
+        "classification_note": "Vazamento em sifão de pia é problema de hidráulica, e o sintoma \"Vazamento\" descreve exatamente a queixa mostrada na foto.",
+        "solution": "Troca do sifão de PVC da pia, com vedação das conexões e teste de estanqueidade, usando 1 sifão (item 2), 2 h de mão de obra hidráulica (item 3) e visita técnica (item 1).",
+        "solution_coherent": "yes",
+        "solution_note": "A troca do sifão trata diretamente a peça que vaza na foto, e a mão de obra de 2 h cobre a vedação das conexões e o teste. A foto não mostra problema na tubulação de parede nem na pia, então a solução resolve o problema por completo."
+      }
+    },
+    {
+      "task": "assessment",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "2f4fd9e0df99",
+      "schema_hash": "54e4cbe91987",
+      "start": "2026-12-07T22:33:16.736207",
+      "duration_s": 4.42,
+      "input_tokens": 1575,
+      "output_tokens": 516,
+      "cache_read_tokens": 1935,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.008504,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "summary": "Recomendo aprovar: o orçamento de R$ 358,00 cobre todo o escopo, com visita técnica (item 1), sifão de PVC (item 2) e 2 horas de mão de obra (item 3), que incluem a vedação das conexões e o teste de estanqueidade. A foto mostra vazamento ativo no sifão, com gotejamento na curva inferior e poça no gabinete, e o dano parece restrito ao sifão e às conexões. A quantidade de 1 sifão confere com a foto, os preços dos itens 1, 2 e 3 estão iguais à LPU (+0%) e o valor potencial divergente é R$ 0,00. Como observação, há só uma foto em close, sem foto geral da pia para confirmar o local nem foto mais aberta das conexões, o que não impede a aprovação.",
+        "supplier_message": ""
+      }
+    }
+  ],
+  "duration_s": 29.22,
+  "stage_durations_s": {
+    "checklist": 2.389,
+    "scope": 4.92,
+    "related": 0.001,
+    "quote": 6.134,
+    "contract": 0.005,
+    "photos": 7.24,
+    "documents": 0.001,
+    "coherence": 4.077,
+    "score": 0.002,
+    "assessment": 4.433
+  },
+  "cost_usd": 0.056546,
+  "cost_brl": 0.3053
+}

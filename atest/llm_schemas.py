@@ -447,3 +447,76 @@ class AssessmentText(LlmOutput):
     supplier_message: str = Field(
         description="Ações ao fornecedor, uma por apontamento; vazio se aprovar sem apontamentos ou análise detalhada"
     )
+
+
+# --------------------------------------------------------------------------- contrato do fornecedor
+CoverageKind = Literal["service", "part", "labor"]
+CoverageStatus = Literal["included", "excluded", "limited"]
+
+
+class ExtractedCoverage(LlmOutput):
+    """Uma cobertura do contrato: o que a manutenção contratada inclui (ou exclui) sem cobrança à parte."""
+
+    what: str = Field(description="O serviço, a peça ou a mão de obra, como o contrato descreve (curto)")
+    kind: CoverageKind = Field(description="service = serviço/visita; part = peça ou material; labor = mão de obra")
+    covered: CoverageStatus = Field(
+        description=(
+            "included = já incluído no contrato (não pode ser cobrado à parte); excluded = expressamente fora (pode ser "
+            "cobrado); limited = incluído até um limite (quantidade, valor, frequência)"
+        )
+    )
+    limit: str = Field(description="O limite, quando limited (ex.: 'até 2 visitas por mês'); senão vazio")
+    clause: str = Field(description="Número da cláusula ou item do contrato (ex.: '4.2'); vazio se não houver")
+    page: int = Field(description="Página do PDF onde está, pelo marcador [página N]")
+    excerpt: str = Field(description="Trecho LITERAL do contrato que sustenta a cobertura (copie, não resuma; até 300 caracteres)")
+
+
+class ExtractedPrice(LlmOutput):
+    """Preço contratado de um serviço ou peça."""
+
+    description: str = Field(description="O serviço ou a peça, como o contrato descreve")
+    unit: str = Field(description="Unidade (un, m², h, visita, mês…); vazio se não houver")
+    price: float = Field(description="Preço unitário em R$ (número, sem símbolo)")
+    clause: str = Field(description="Cláusula, item ou anexo; vazio se não houver")
+    page: int = Field(description="Página do PDF, pelo marcador [página N]")
+    excerpt: str = Field(description="Trecho LITERAL com o preço (até 300 caracteres)")
+
+
+class ContractExtraction(LlmOutput):
+    """Saída da tarefa contract_extraction: o que o contrato do fornecedor cobre, com a fonte de cada ponto."""
+
+    supplier_name: str = Field(description="Razão social ou nome da empresa contratada")
+    supplier_cnpj: str = Field(description="CNPJ da contratada; vazio se não aparecer")
+    categories: list[str] = Field(
+        description="Códigos das CATEGORIAS da lista recebida que o contrato atende (o produto, ex.: tesouraria_segura)"
+    )
+    valid_from: str = Field(description="Início da vigência (dd/mm/aaaa); vazio se não aparecer")
+    valid_to: str = Field(description="Fim da vigência (dd/mm/aaaa); vazio se indeterminado ou não aparecer")
+    version: str = Field(description="Número do contrato, aditivo ou versão (ex.: 'Contrato 123/2026 – aditivo 2')")
+    object: str = Field(description="O objeto do contrato em 1 a 3 frases: que serviços e equipamentos ele cobre")
+    coverages: list[ExtractedCoverage] = Field(description="Tudo o que o contrato diz que está incluído, excluído ou limitado")
+    prices: list[ExtractedPrice] = Field(description="Preços contratados (tabela de preços, anexo); vazio se não houver")
+
+
+class ContractItemJudgment(LlmOutput):
+    """Um item do orçamento conferido com o contrato."""
+
+    item: int = Field(description="Número do item do orçamento")
+    coverage: int = Field(
+        description="Número da COBERTURA do contrato que trata exatamente o que o item cobra; 0 se nenhuma"
+    )
+    price: int = Field(description="Número do PREÇO CONTRATADO do mesmo serviço ou peça do item; 0 se nenhum")
+    note: str = Field(description="Uma frase: por que a cobertura ou o preço se aplicam (ou por que nenhum se aplica)")
+
+
+class ContractReview(LlmOutput):
+    """Saída da tarefa contract_check: o pedido está no objeto do contrato e cada item cruza com que cobertura/preço."""
+
+    object_fits: Match = Field(
+        description=(
+            "O serviço pedido no chamado faz parte do objeto do contrato? yes = faz; no = é de outra especialidade ou "
+            "equipamento que o contrato não cobre; undetermined = o objeto não permite dizer. Nunca use partial."
+        )
+    )
+    object_note: str = Field(description="Uma frase justificando object_fits, citando o objeto do contrato")
+    items: list[ContractItemJudgment] = Field(description="Um julgamento por item do orçamento")

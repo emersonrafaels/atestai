@@ -399,6 +399,10 @@ class Dates(DomainModel):
     opening: date
     supplier_submission: date
     manager_review: date | None = None
+    closing: date | None = Field(
+        None,
+        description="encerramento do chamado (quando conhecido): o backtest usa para saber se ele estava aberto numa data",
+    )
 
 
 class AttachmentMeta(DomainModel):
@@ -452,6 +456,16 @@ class Ticket(DomainModel):
     )
     manager: ManagerReview = Field(default_factory=ManagerReview)
     attachments: list[AttachmentMeta] = Field(default_factory=list)
+    import_batch: str = Field(
+        "", max_length=80, description="lote da importação em massa pelo painel (vazio = enviado um a um)"
+    )
+    external_ref: str = Field(
+        "", max_length=80, description="referência do chamado no sistema de origem (ex.: número no Salesforce)"
+    )
+    actual_decision: Recommendation | None = Field(
+        None,
+        description="decisão tomada de fato no sistema de origem (importação em lote): o backtest compara com ela",
+    )
 
     @field_validator("requested_scope")
     @classmethod
@@ -700,6 +714,13 @@ class RelatedTicketsRule(DomainModel):
     def is_open(self, status: str) -> bool:
         return status.strip().lower() not in {s.lower() for s in self.closed_statuses}
 
+    def was_open(self, ticket: Ticket, on: date) -> bool:
+        """O chamado estava aberto na data `on`? Com a data de encerramento, responde pela data (encerrado depois de
+        `on` = aberto naquele dia); sem ela, vale a situação atual (`is_open`)."""
+        if ticket.dates.closing is not None:
+            return ticket.dates.closing > on
+        return self.is_open(ticket.status)
+
 
 class Rubric(DomainModel):
     """Régua do score (config/rubric.toml)."""
@@ -874,8 +895,29 @@ class EvaluatedItem(QuoteItem):
     # item Não LPU: o item da LPU que cumpre a mesma função (ex.: parede removível → parede de drywall)
     similar_lpu: LpuItem | None = None
     expected_quantity_max: float | None = None
+    # preço contratado com o fornecedor (contrato cadastrado): tem prioridade sobre a LPU como referência
+    contract_price: float | None = None
+    contract_clause: str = ""
     amount_at_issue: float = 0.0
     findings: list[Finding] = Field(default_factory=list)
+
+
+class ContractCheck(DomainModel):
+    """Contrato do fornecedor usado na análise (ou o motivo de não haver), gravado no parecer."""
+
+    found: bool = False
+    note: str = Field("", description="por que não há contrato, ou o que o modelo disse do objeto do contrato")
+    contract_id: str | None = None
+    key: str = ""
+    version: str = ""
+    supplier_name: str = ""
+    categories: list[str] = Field(default_factory=list)
+    valid_from: date | None = None
+    valid_to: date | None = None
+    object: str = ""
+    object_fits: str = Field("", description="yes / no / undetermined: o serviço pedido está no objeto do contrato?")
+    pdf_sha: str = ""
+    pdf_name: str = ""
 
 
 class EvaluatedPhoto(DomainModel):
@@ -1090,6 +1132,10 @@ class Assessment(DomainModel):
     coherence: dict[str, Any] | None = Field(
         None,
         description="categoria/sintoma × causa vista nas evidências e solução × problema relatado; None em pareceres antigos",
+    )
+    contract: ContractCheck | None = Field(
+        None,
+        description="contrato do fornecedor para a categoria, conferido com os itens; None em pareceres antigos",
     )
 
     summary: str = ""

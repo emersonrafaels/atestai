@@ -67,8 +67,9 @@ class SimulatedClient:
         timeout_s: float | None = None,
     ) -> tuple[T, LlmCall]:
         start = datetime.now()
-        gt = load_ground_truth(self.cfg.ground_truth_dir, meta["ticket"])
-        if gt is None:
+        # a extração de contrato (admin) não é de um chamado: não há gabarito
+        gt = None if task == "contract_extraction" else load_ground_truth(self.cfg.ground_truth_dir, meta["ticket"])
+        if gt is None and task != "contract_extraction":
             raise FileNotFoundError(
                 f"O modo simulado só funciona com chamados do dataset (que têm gabarito); {meta['ticket']} não tem. Use o modo API."
             )
@@ -293,6 +294,24 @@ class SimulatedClient:
                 }
             )
         return DocumentAnalysis(documents=docs, notes="").model_dump()
+
+    def _contract_check(self, g: GroundTruth, meta: dict) -> dict:
+        """Conferência simulada com o contrato: nenhum item casa com cobertura ou preço (o gabarito não tem contrato)."""
+        return {"object_fits": "undetermined", "object_note": "(simulado: sem conferência com o contrato)", "items": []}
+
+    def _contract_extraction(self, g: GroundTruth | None, meta: dict) -> dict:
+        """Extração simulada: um rascunho vazio, para a pessoa preencher na revisão."""
+        return {
+            "supplier_name": "",
+            "supplier_cnpj": "",
+            "categories": [],
+            "valid_from": "",
+            "valid_to": "",
+            "version": "",
+            "object": "(simulado: preencha a partir do PDF)",
+            "coverages": [],
+            "prices": [],
+        }
 
     def _related_tickets(self, g: GroundTruth, meta: dict) -> dict:
         """Comparação simulada: nenhum chamado é o mesmo problema, salvo quando o gabarito espera a duplicidade

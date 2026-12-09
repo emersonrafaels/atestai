@@ -2,8 +2,9 @@ import {
   ArrowLeft, ArrowRight, BarChart3, Compass, Copy, FileDown, FileText, FlaskConical, Image as ImageIcon, ListChecks,
   Receipt, ScanSearch, Search, Settings, ShieldAlert, SlidersHorizontal, ThumbsDown, X, Zap, type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PANEL_VERSION, versionLabel } from "../version";
+import type { UiConfig } from "../api";
 
 const DONE_KEY = "atest.onboarding.done";
 /** Já viu o onboarding? (primeira visita: abre sozinho) */
@@ -16,7 +17,9 @@ interface Slide {
   kicker: string;
   title: string;
   text: ReactNode;
-  points: { icon: LucideIcon; text: ReactNode }[];
+  points: { icon: LucideIcon; text: ReactNode; when?: (ui: UiConfig) => boolean }[];
+  /** a tela só aparece se o recurso que ela apresenta estiver ligado em [ui] */
+  when?: (ui: UiConfig) => boolean;
 }
 
 const SLIDES: Slide[] = [
@@ -65,7 +68,7 @@ const SLIDES: Slide[] = [
     ],
   },
   {
-    icon: FileDown, tone: "#c62f2f", kicker: "5 · Compartilhe", title: "Exporte o caso e o parecer",
+    icon: FileDown, tone: "#c62f2f", kicker: "5 · Compartilhe", title: "Exporte o caso e o parecer", when: (ui) => ui.actions.export,
     text: <>No topo do chamado, <b>Exportar parecer</b> gera o relatório completo, com fotos e documentos.</>,
     points: [
       { icon: FileDown, text: <><b>PDF</b> para anexar ou enviar; <b>HTML</b> que abre em qualquer navegador</> },
@@ -76,19 +79,29 @@ const SLIDES: Slide[] = [
     icon: Compass, tone: "#2450b8", kicker: "6 · Mais do painel", title: "As outras áreas",
     text: <>Além da Análise, o menu do topo leva a:</>,
     points: [
-      { icon: ListChecks, text: <><b>Cenários</b>: o roteiro de cada caso de demonstração e o que esperar dele</> },
-      { icon: FlaskConical, text: <><b>Validação</b>: a qualidade do Atest.AI contra chamados com gabarito</> },
-      { icon: BarChart3, text: <><b>Operação</b>: volume, custo, tempo e as decisões das pessoas analistas</> },
-      { icon: Settings, text: <><b>Configuração</b>: checklists, régua e cadastros (com usuário e senha)</> },
+      { icon: ListChecks, text: <><b>Cenários</b>: o roteiro de cada caso de demonstração e o que esperar dele</>, when: (ui) => ui.sections.scenarios },
+      { icon: FlaskConical, text: <><b>Validação</b>: a qualidade do Atest.AI contra chamados com gabarito</>, when: (ui) => ui.sections.validation },
+      { icon: BarChart3, text: <><b>Operação</b>: volume, custo, tempo e as decisões das pessoas analistas</>, when: (ui) => ui.sections.metrics },
+      { icon: Settings, text: <><b>Configuração</b>: checklists, régua e cadastros (com usuário e senha)</>, when: (ui) => ui.sections.admin },
     ],
   },
 ];
+
+/** Telas das boas-vindas que valem para esta configuração ([ui]): sem as de recursos escondidos, renumeradas. */
+export function onboardingSlides(ui: UiConfig): Slide[] {
+  let n = 0;
+  return SLIDES
+    .map((s) => ({ ...s, points: s.points.filter((p) => !p.when || p.when(ui)) }))
+    .filter((s) => (!s.when || s.when(ui)) && s.points.length > 0)
+    .map((s) => (/^d+ · /.test(s.kicker) ? { ...s, kicker: s.kicker.replace(/^d+/, String(++n)) } : s));
+}
 
 /**
  * Lightbox de boas-vindas: as principais funções do painel, uma por tela. Abre sozinho na primeira visita e pelo
  * menu Ajuda; a última tela oferece o tour guiado da tela atual.
  */
-export function Onboarding({ onClose, onTour }: { onClose: () => void; onTour: () => void }) {
+export function Onboarding({ ui, onClose, onTour }: { ui: UiConfig; onClose: () => void; onTour: () => void }) {
+  const SLIDES = useMemo(() => onboardingSlides(ui), [ui]);
   const [i, setI] = useState(0);
   const last = i === SLIDES.length - 1;
   const primary = useRef<HTMLButtonElement>(null);
@@ -102,7 +115,7 @@ export function Onboarding({ onClose, onTour }: { onClose: () => void; onTour: (
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [close]);
+  }, [close, SLIDES.length]);
   useEffect(() => { primary.current?.focus(); }, [i]);
 
   const s = SLIDES[i];

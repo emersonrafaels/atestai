@@ -71,6 +71,11 @@ export const FINDING_LABELS: Record<string, string> = {
   unverifiable_quantity: "Quantidade não verificável",
   item_without_photo: "Item sem foto",
   relevant_amount_at_issue: "Teto da nota de Orçamento",
+  item_covered_by_contract: "Item já coberto pelo contrato",
+  limited_contract_coverage: "Coberto pelo contrato até um limite",
+  price_above_contract: "Preço acima do contratado",
+  service_outside_contract: "Serviço fora do contrato",
+  contract_not_checked: "Contrato não conferido",
   // redutor de confiança que não é apontamento da régua (vem da leitura da planilha)
   unreadable_quote: "Orçamento não lido",
   photos_not_analyzed: "Fotos não analisadas pelo modelo",
@@ -162,13 +167,17 @@ export const REDUCER_HELP: Record<string, { what: string; todo: string }> = {
     what: "O modelo não devolveu uma leitura válida dos documentos. Eles não foram conferidos.",
     todo: "Rode a análise de novo ou confira os documentos manualmente.",
   },
+  contract_not_checked: {
+    what: "O modelo não devolveu a conferência dos itens com o contrato do fornecedor: coberturas e preços contratados não foram conferidos.",
+    todo: "Rode a análise de novo ou confira os itens com o contrato manualmente.",
+  },
   coherence_not_checked: {
     what: "O modelo não devolveu a conferência de categoria e solução: a causa do problema (vandalismo, desastre natural) e a coerência da solução não foram conferidas.",
     todo: "Rode a análise de novo ou confira a categoria, o sintoma e a solução manualmente.",
   },
 };
 /** Redutores que vêm de falha de leitura (não são apontamentos e não podem ser marcados como "não procede"). */
-export const READING_REDUCERS = new Set(["unreadable_quote", "photos_not_analyzed", "documents_not_analyzed", "coherence_not_checked"]);
+export const READING_REDUCERS = new Set(["unreadable_quote", "photos_not_analyzed", "documents_not_analyzed", "coherence_not_checked", "contract_not_checked"]);
 export const MOMENT_LABEL: Record<string, string> = { before: "antes", after: "depois", during: "durante", undetermined: "indeterminado" };
 
 // ============================================================================ score: de onde vem cada ponto

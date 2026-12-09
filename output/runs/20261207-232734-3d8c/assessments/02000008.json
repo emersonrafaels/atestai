@@ -1,0 +1,833 @@
+{
+  "ticket_id": "02000008",
+  "workstream": "SISR",
+  "category": "cctv",
+  "symptom": "degraded_image",
+  "maintenance_type": "corrective",
+  "moment": "execution",
+  "branch": {
+    "code": "7142",
+    "name": "Itaú Ag. Liberdade",
+    "environment": "estacionamento"
+  },
+  "supplier": "Fornecedor Beta Sistemas de Segurança Ltda.",
+  "quoted_value": 460.0,
+  "requested_scope": "Câmera do estacionamento com imagem desfocada: limpeza e ajuste de foco.",
+  "generated_at": "2026-12-07T23:28:19.687364",
+  "rubric_version": "2026-12-v15",
+  "prompts_version": "2026-12-v25",
+  "config_signature": "74f7642a07a6",
+  "phase": 2,
+  "mode": "api",
+  "batch_mode": "sync",
+  "models": {
+    "main": "anthropic:claude-sonnet-5-5",
+    "fast": "anthropic:claude-sonnet-5-5"
+  },
+  "run_id": "20261207-232734-3d8c",
+  "record_id": 123,
+  "checklist": {
+    "category": "cctv",
+    "maintenance": "corrective",
+    "moment": "execution",
+    "complete": true,
+    "uploaded": 3,
+    "total": 3,
+    "requirements": [
+      {
+        "id": "quote",
+        "description": "Orçamento na planilha Excel padrão",
+        "met": true,
+        "attachments": [
+          "Orcamento_BET-V0008.xlsx"
+        ]
+      },
+      {
+        "id": "equipment_photo",
+        "description": "Foto do equipamento atendido",
+        "met": true,
+        "attachments": [
+          "IMG_20261028_102122.jpg"
+        ]
+      },
+      {
+        "id": "screen_photo",
+        "description": "Imagem da câmera ou tela do gravador",
+        "met": true,
+        "attachments": [
+          "IMG_20261028_084325.jpg",
+          "IMG_20261028_092443.jpg"
+        ]
+      }
+    ],
+    "missing": []
+  },
+  "attachments": [
+    {
+      "index": 1,
+      "name": "Orcamento_BET-V0008.xlsx",
+      "category": "quote_doc",
+      "moment": "undetermined",
+      "readable": true,
+      "short_description": "Orçamento BET-V0008: 2 itens, R$ 460.00"
+    },
+    {
+      "index": 2,
+      "name": "IMG_20261028_084325.jpg",
+      "category": "cctv_screen_photo",
+      "moment": "before",
+      "readable": true,
+      "short_description": "Imagem de câmera muito desfocada mostrando caixas eletrônicos e piso, estado anterior"
+    },
+    {
+      "index": 3,
+      "name": "IMG_20261028_092443.jpg",
+      "category": "cctv_screen_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Imagem nítida de câmera mostrando caixas eletrônicos, piso e logotipo Itaú"
+    },
+    {
+      "index": 4,
+      "name": "IMG_20261028_102122.jpg",
+      "category": "equipment_photo",
+      "moment": "undetermined",
+      "readable": true,
+      "short_description": "Câmera tipo bullet branca fixada na parede externa, com lente visível"
+    }
+  ],
+  "recommendation": "return_to_supplier",
+  "recommendation_reason": "O fornecedor precisa ajustar: item já coberto pelo contrato do fornecedor",
+  "score": 46,
+  "grades": {
+    "scope": 100,
+    "quote": 0,
+    "photos": 65
+  },
+  "confidence": "high",
+  "confidence_reducers": [],
+  "findings": [
+    {
+      "kind": "item_covered_by_contract",
+      "validation": "quote",
+      "severity": "high",
+      "discount": 35,
+      "description": "Item já coberto pelo contrato do fornecedor",
+      "evidence": "O contrato já inclui serviço “Visita técnica e deslocamento para chamados corretivos” (cláusula 4.1, p. 1): “Visita técnica e deslocamento para atendimento de chamados corretivos, sem limite de visitas.”. A cobertura 1 inclui visita técnica e deslocamento para chamados corretivos, então o item não pode ser cobrado à parte; não há preço contratado para esse serviço.",
+      "reference": "item 1: Visita técnica e deslocamento",
+      "headline": "item 1: já coberto pelo contrato (cláusula 4.1, p. 1)",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 280.0,
+      "absorbed_by": "",
+      "returns": true,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": "100% do orçamento"
+    },
+    {
+      "kind": "item_covered_by_contract",
+      "validation": "quote",
+      "severity": "high",
+      "discount": 35,
+      "description": "Item já coberto pelo contrato do fornecedor",
+      "evidence": "O contrato já inclui serviço “Limpeza de lentes e ajuste de foco e de ângulo das câmeras” (cláusula 4.3, p. 1): “Limpeza de lentes e ajuste de foco e de ângulo das câmeras.”. A cobertura 5 inclui limpeza de lentes e ajuste de foco e de ângulo das câmeras, então o serviço já está incluído no contrato; não há preço contratado para ele.",
+      "reference": "item 2: Limpeza e ajuste de foco da câmera",
+      "headline": "item 2: já coberto pelo contrato (cláusula 4.3, p. 1)",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 180.0,
+      "absorbed_by": "",
+      "returns": true,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": "100% do orçamento"
+    },
+    {
+      "kind": "photo_mismatch",
+      "validation": "photos",
+      "severity": "high",
+      "discount": 23,
+      "description": "Foto não corresponde ao escopo",
+      "evidence": "Captura nítida de câmera em ângulo elevado: caixas eletrônicos Itaú, piso de porcelanato, parede laranja com logotipo Itaú, porta de vidro ao fundo e mobiliário de autoatendimento. É ambiente interno, não estacionamento.. A imagem está nítida, mas mostra o salão interno de autoatendimento, outro ambiente que não o estacionamento do escopo. Não comprova o resultado pedido no local do chamado.",
+      "reference": "IMG_20261028_092443.jpg",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "missing_after_photo",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.333,
+      "extent_label": "1 de 3 fotos"
+    },
+    {
+      "kind": "missing_after_photo",
+      "validation": "photos",
+      "severity": "high",
+      "discount": 35,
+      "description": "Sem foto do serviço concluído",
+      "evidence": "A imagem nítida do Anexo 3 é do salão interno de autoatendimento, não do estacionamento, então não comprova o resultado no local do escopo. O Anexo 2 (desfocado) também mostra a área interna e não há captura do gravador. O Anexo 4 mostra uma câmera externa com lente aparentemente limpa, mas sem imagem e sem confirmação de que seja a do estacionamento. Nenhuma foto mostra imagem nítida e bem enquadrada do estacionamento.",
+      "reference": "",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "relevant_amount_at_issue",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 65,
+      "description": "Teto da nota: parte relevante do orçamento em questão",
+      "evidence": "100% do orçamento em questão (R$ 460,00 de R$ 460,00): a nota de Orçamento fica limitada a 0",
+      "reference": "orçamento",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": "100% do orçamento em questão"
+    }
+  ],
+  "amount_at_issue": 460.0,
+  "amount_at_issue_pct": 100.0,
+  "scope": {
+    "local": "Estacionamento da Itaú Ag. Liberdade (ponto 7142)",
+    "environment": "Câmera do estacionamento com imagem desfocada",
+    "equipment": "Câmera de CFTV do estacionamento",
+    "requested_services": [
+      "limpar a câmera do estacionamento",
+      "ajustar o foco da câmera do estacionamento",
+      "limpar a lente e a cúpula da câmera",
+      "reajustar o foco e o enquadramento da câmera",
+      "conferir a imagem da câmera no gravador"
+    ],
+    "mentioned_quantities": [],
+    "acceptance_criteria": [
+      "A câmera do estacionamento está com a lente e a cúpula limpas",
+      "A imagem da câmera do estacionamento está nítida, sem desfoque",
+      "O enquadramento da câmera cobre a área do estacionamento",
+      "A imagem nítida foi conferida no gravador",
+      "O orçamento cobre apenas limpeza e ajuste de foco e enquadramento, sem troca de equipamento não pedida"
+    ],
+    "expected_evidence": [
+      "Foto ou captura de tela da imagem da câmera do estacionamento nítida e bem enquadrada",
+      "Foto ou captura da imagem exibida no gravador mostrando a câmera do estacionamento com boa nitidez",
+      "Foto da câmera com a lente e a cúpula limpas, instalada no estacionamento",
+      "Foto do estado anterior da câmera ou da imagem desfocada, conforme o checklist",
+      "Documento de conclusão do serviço, conforme o checklist"
+    ],
+    "before_evidence_applicable": true,
+    "consistent_with_category_symptom": true,
+    "coherence_note": "",
+    "vague_scope": false,
+    "vague_reason": ""
+  },
+  "items": [
+    {
+      "n": 1,
+      "description": "Visita técnica e deslocamento",
+      "unit": "vb",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 280.0,
+      "total_value": 280.0,
+      "classification": "compliant",
+      "reason": "A visita técnica e o deslocamento são necessários para o fornecedor ir ao estacionamento da agência executar a limpeza e o ajuste da câmera.",
+      "lpu_code": "SIS-001",
+      "reference_price": 280.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 1.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 280.0,
+      "findings": [
+        {
+          "kind": "item_covered_by_contract",
+          "validation": "quote",
+          "severity": "high",
+          "discount": 35,
+          "description": "Item já coberto pelo contrato do fornecedor",
+          "evidence": "O contrato já inclui serviço “Visita técnica e deslocamento para chamados corretivos” (cláusula 4.1, p. 1): “Visita técnica e deslocamento para atendimento de chamados corretivos, sem limite de visitas.”. A cobertura 1 inclui visita técnica e deslocamento para chamados corretivos, então o item não pode ser cobrado à parte; não há preço contratado para esse serviço.",
+          "reference": "item 1: Visita técnica e deslocamento",
+          "headline": "item 1: já coberto pelo contrato (cláusula 4.1, p. 1)",
+          "lock": false,
+          "reduces_confidence": false,
+          "phase": 1,
+          "amount_at_issue": 280.0,
+          "absorbed_by": "",
+          "returns": true,
+          "review": false,
+          "caveats": false,
+          "extent": 1.0,
+          "extent_label": ""
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "description": "Limpeza e ajuste de foco da câmera",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 180.0,
+      "total_value": 180.0,
+      "classification": "compliant",
+      "reason": "Limpeza e ajuste de foco da câmera é exatamente o serviço pedido para a câmera do estacionamento com imagem desfocada, em quantidade de uma câmera.",
+      "lpu_code": "CFTV-001",
+      "reference_price": 180.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 1.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 180.0,
+      "findings": [
+        {
+          "kind": "item_covered_by_contract",
+          "validation": "quote",
+          "severity": "high",
+          "discount": 35,
+          "description": "Item já coberto pelo contrato do fornecedor",
+          "evidence": "O contrato já inclui serviço “Limpeza de lentes e ajuste de foco e de ângulo das câmeras” (cláusula 4.3, p. 1): “Limpeza de lentes e ajuste de foco e de ângulo das câmeras.”. A cobertura 5 inclui limpeza de lentes e ajuste de foco e de ângulo das câmeras, então o serviço já está incluído no contrato; não há preço contratado para ele.",
+          "reference": "item 2: Limpeza e ajuste de foco da câmera",
+          "headline": "item 2: já coberto pelo contrato (cláusula 4.3, p. 1)",
+          "lock": false,
+          "reduces_confidence": false,
+          "phase": 1,
+          "amount_at_issue": 180.0,
+          "absorbed_by": "",
+          "returns": true,
+          "review": false,
+          "caveats": false,
+          "extent": 1.0,
+          "extent_label": ""
+        }
+      ]
+    }
+  ],
+  "quote_notes": [
+    "Orçamento enxuto, com apenas visita técnica e deslocamento e limpeza com ajuste de foco, sem troca de equipamento nem item fora do pedido. Não há duplicidade entre os itens e as quantidades batem com uma câmera e uma visita. Como o chamado está no retorno após a execução, a comprovação do resultado depende das fotos e do documento de conclusão: imagem nítida e bem enquadrada, imagem no gravador, câmera com lente e cúpula limpas e foto do estado anterior."
+  ],
+  "service_coverage": [
+    {
+      "n": 1,
+      "service": "limpar a câmera do estacionamento",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 2 inclui a limpeza da câmera, que é o serviço pedido."
+    },
+    {
+      "n": 2,
+      "service": "ajustar o foco da câmera do estacionamento",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 2 inclui o ajuste de foco da câmera, que é o serviço pedido."
+    },
+    {
+      "n": 3,
+      "service": "limpar a lente e a cúpula da câmera",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "A limpeza da câmera no item 2 abrange a lente e a cúpula descritas na solução."
+    },
+    {
+      "n": 4,
+      "service": "reajustar o foco e o enquadramento da câmera",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "O ajuste da câmera no item 2 cobre o reajuste de foco e do enquadramento, sem exigir material adicional."
+    },
+    {
+      "n": 5,
+      "service": "conferir a imagem da câmera no gravador",
+      "items": [
+        1,
+        2
+      ],
+      "covered": "yes",
+      "note": "A conferência da imagem no gravador faz parte da visita técnica (item 1) e do ajuste da câmera (item 2), sem cobrança separada."
+    }
+  ],
+  "photos": [
+    {
+      "file": "IMG_20261028_084325.jpg",
+      "environment": "Imagem de câmera de CFTV do interior da agência (área de caixas eletrônicos e piso)",
+      "what_it_shows": "Captura de câmera totalmente desfocada: mostram-se vultos de caixas eletrônicos, piso claro e parede laranja, sem nitidez alguma. Não aparece estacionamento.",
+      "moment": "before",
+      "readable": true,
+      "matches_scope": "partial",
+      "reason": "A imagem desfocada é compatível com o defeito relatado e serve como estado anterior. Porém o enquadramento mostra a área interna de autoatendimento, não um estacionamento, e nada confirma de qual câmera é a captura.",
+      "covered_items": [
+        2
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-28T08:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261028_092443.jpg",
+      "environment": "Imagem de câmera de CFTV do interior da agência (área de autoatendimento)",
+      "what_it_shows": "Captura nítida de câmera em ângulo elevado: caixas eletrônicos Itaú, piso de porcelanato, parede laranja com logotipo Itaú, porta de vidro ao fundo e mobiliário de autoatendimento. É ambiente interno, não estacionamento.",
+      "moment": "after",
+      "readable": true,
+      "matches_scope": "no",
+      "reason": "A imagem está nítida, mas mostra o salão interno de autoatendimento, outro ambiente que não o estacionamento do escopo. Não comprova o resultado pedido no local do chamado.",
+      "covered_items": [],
+      "contradicts_report": "",
+      "exif_date": "2026-10-28T09:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261028_102122.jpg",
+      "environment": "Fachada externa, parede com câmera tipo bullet fixada em suporte e eletroduto",
+      "what_it_shows": "Câmera bullet branca fixada na parede externa, com a lente visível, aparentemente limpa, e um letreiro laranja do banco ao lado. Não há imagem da câmera nem indicação de que seja a do estacionamento.",
+      "moment": "after",
+      "readable": true,
+      "matches_scope": "partial",
+      "reason": "Mostra uma câmera externa com lente aparentemente limpa, o que é compatível com o serviço. Porém não dá para confirmar que é a câmera do estacionamento nem que o foco e o enquadramento foram ajustados. Um modelo bullet também difere da cúpula citada na descrição da solução.",
+      "covered_items": [
+        2
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-28T10:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    }
+  ],
+  "photo_summary": {
+    "has_before_photo": true,
+    "problem_assessment": "O defeito relatado, imagem desfocada na câmera do estacionamento, reduz a capacidade de monitoramento, mas não impede a abertura da agência. Limpeza e ajuste de foco são adequados e proporcionais, e o orçamento (visita e um item de limpeza/ajuste) não traz item excessivo. As fotos, porém, mostram imagens do interior da agência (área de caixas eletrônicos), e não do estacionamento, de modo que não confirmam o local do serviço.",
+    "done_justification": "A imagem nítida do Anexo 3 é do salão interno de autoatendimento, não do estacionamento, então não comprova o resultado no local do escopo. O Anexo 2 (desfocado) também mostra a área interna e não há captura do gravador. O Anexo 4 mostra uma câmera externa com lente aparentemente limpa, mas sem imagem e sem confirmação de que seja a do estacionamento. Nenhuma foto mostra imagem nítida e bem enquadrada do estacionamento.",
+    "done_service": "no",
+    "items_without_photo": [],
+    "quantity_checks": [],
+    "notes": "As imagens de antes (Anexo 2) e depois (Anexo 3) parecem ser da área interna de autoatendimento, o que diverge do local do chamado (estacionamento). Não há captura da tela do gravador nem documento de conclusão do serviço entre os anexos. Recomenda-se solicitar ao fornecedor a imagem do estacionamento antes e depois do ajuste, com a captura do gravador, e a foto da câmera correta instalada no estacionamento. O Anexo 4 mostra câmera tipo bullet, enquanto a descrição fala em cúpula; vale esclarecer o modelo."
+  },
+  "documents": [],
+  "related": {
+    "window_days": 60,
+    "include_still_open": true,
+    "min_probability": 70,
+    "show_probability": 40,
+    "candidates_found": 0,
+    "tickets": [],
+    "skipped": "o conjunto itau fica fora da comparação (agência e data sorteadas pelo gerador)"
+  },
+  "coherence": {
+    "reported_problem": "Câmera de CFTV do estacionamento com imagem desfocada, que exige limpeza e ajuste de foco.",
+    "cause": "wear_or_failure",
+    "cause_evidence": "O escopo fala apenas em imagem desfocada, e a captura da foto IMG_20261028_084325.jpg mostra desfoque total sem sinal de quebra, arrombamento ou fenômeno natural; o desfoque é compatível com sujeira ou desajuste de foco.",
+    "category_fits": true,
+    "symptom_fits": true,
+    "suggested_category": "",
+    "suggested_symptom": "",
+    "classification_note": "Imagem desfocada em câmera de CFTV é problema da especialidade \"Cftv\" e o sintoma \"Imagem com defeito\" descreve bem a queixa, sem indício de vandalismo ou desastre natural.",
+    "solution": "Limpeza da lente e da cúpula, reajuste do foco e do enquadramento e conferência da imagem no gravador, com visita técnica e um item de limpeza e ajuste de foco da câmera.",
+    "solution_coherent": "yes",
+    "solution_note": "A limpeza e o ajuste de foco tratam diretamente a causa provável do desfoque, e o orçamento (itens 1 e 2) se limita a isso, sem troca de equipamento. A confirmação de que o serviço foi feito na câmera do estacionamento depende das evidências: as fotos mostram o interior da agência, e não há captura do gravador nem documento de conclusão.",
+    "ticket_cause": ""
+  },
+  "contract": {
+    "found": true,
+    "note": "O objeto do contrato CT-2026/014 é a manutenção preventiva e corretiva do sistema de CFTV (câmeras, gravadores, fontes, cabeamento e conectores) das agências em São Paulo, e o chamado trata de limpeza e ajuste de foco de uma câmera.",
+    "contract_id": "fornecedor-beta-sistemas-de-seguranca-ltda/20261207-111712.v001",
+    "key": "fornecedor-beta-sistemas-de-seguranca-ltda/20261207-111712",
+    "version": "Contrato CT-2026/014",
+    "supplier_name": "Fornecedor Beta Sistemas de Segurança Ltda.",
+    "categories": [
+      "cctv"
+    ],
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31",
+    "object": "Prestação de serviços de manutenção preventiva e corretiva do sistema de CFTV (câmeras, gravadores, fontes, cabeamento e conectores) das agências e postos de atendimento do CONTRATANTE no Estado de São Paulo, mediante abertura de chamado no sistema de gestão de manutenção.",
+    "object_fits": "yes",
+    "pdf_sha": "92bb770a4de456a3c42b6e457ffb57bf1bce405bcd87c80481a3acf44502df56",
+    "pdf_name": "01_beta_cftv.pdf"
+  },
+  "summary": "Devolver ao fornecedor. O fornecedor precisa ajustar: item já coberto pelo contrato do fornecedor. 5 apontamento(s): item já coberto pelo contrato do fornecedor (item 1: Visita técnica e deslocamento); item já coberto pelo contrato do fornecedor (item 2: Limpeza e ajuste de foco da câmera); foto não corresponde ao escopo (IMG_20261028_092443.jpg); sem foto do serviço concluído (A imagem nítida do Anexo 3 é do salão interno de autoatendimento, não do estacionamento, então não comprova o resultado no local do escopo. O Anexo 2 (desfocado) também mostra a área interna e não há captura do gravador. O Anexo 4 mostra uma câmera externa com lente aparentemente limpa, mas sem imagem e sem confirmação de que seja a do estacionamento. Nenhuma foto mostra imagem nítida e bem enquadrada do estacionamento.). Valor potencial divergente: R$ 460,00 (100% do orçamento). Atenção: Orçamento: Orçamento enxuto, com apenas visita técnica e deslocamento e limpeza com ajuste de foco, sem troca de equipamento nem item fora do pedido. Não há duplicidade entre os itens e as quantidades batem com uma câmera e uma visita. Como o chamado está no retorno após a execução, a comprovação do resultado depende das fotos e do documento de conclusão: imagem nítida e bem enquadrada, imagem no gravador, câmera com lente e cúpula limpas e foto do estado anterior.",
+  "supplier_message": "Remover o item 1: Visita técnica e deslocamento, já coberto pelo contrato; remover o item 2: Limpeza e ajuste de foco da câmera, já coberto pelo contrato; substituir as fotos que não mostram o ambiente do escopo; enviar foto que comprove o serviço concluído; revisar o orçamento: a maior parte do valor está em questão.",
+  "llm_calls": [
+    {
+      "task": "identify_attachments",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "dee683a11802",
+      "schema_hash": "cc0bb58f3035",
+      "start": "2026-12-07T23:27:36.240114",
+      "duration_s": 3.42,
+      "input_tokens": 5837,
+      "output_tokens": 226,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 2325,
+      "cost_usd": 0.019747,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "attachments": [
+          {
+            "index": 2,
+            "category": "cctv_screen_photo",
+            "moment": "before",
+            "readable": true,
+            "short_description": "Imagem de câmera muito desfocada mostrando caixas eletrônicos e piso, estado anterior"
+          },
+          {
+            "index": 3,
+            "category": "cctv_screen_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Imagem nítida de câmera mostrando caixas eletrônicos, piso e logotipo Itaú"
+          },
+          {
+            "index": 4,
+            "category": "equipment_photo",
+            "moment": "undetermined",
+            "readable": true,
+            "short_description": "Câmera tipo bullet branca fixada na parede externa, com lente visível"
+          }
+        ]
+      }
+    },
+    {
+      "task": "scope",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "9588834ce161",
+      "schema_hash": "6e0cef5ecc36",
+      "start": "2026-12-07T23:27:39.679346",
+      "duration_s": 4.87,
+      "input_tokens": 379,
+      "output_tokens": 553,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 3305,
+      "cost_usd": 0.01455,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "local": "Estacionamento da Itaú Ag. Liberdade (ponto 7142)",
+        "environment": "Câmera do estacionamento com imagem desfocada",
+        "equipment": "Câmera de CFTV do estacionamento",
+        "requested_services": [
+          "limpar a câmera do estacionamento",
+          "ajustar o foco da câmera do estacionamento",
+          "limpar a lente e a cúpula da câmera",
+          "reajustar o foco e o enquadramento da câmera",
+          "conferir a imagem da câmera no gravador"
+        ],
+        "mentioned_quantities": [],
+        "acceptance_criteria": [
+          "A câmera do estacionamento está com a lente e a cúpula limpas",
+          "A imagem da câmera do estacionamento está nítida, sem desfoque",
+          "O enquadramento da câmera cobre a área do estacionamento",
+          "A imagem nítida foi conferida no gravador",
+          "O orçamento cobre apenas limpeza e ajuste de foco e enquadramento, sem troca de equipamento não pedida"
+        ],
+        "expected_evidence": [
+          "Foto ou captura de tela da imagem da câmera do estacionamento nítida e bem enquadrada",
+          "Foto ou captura da imagem exibida no gravador mostrando a câmera do estacionamento com boa nitidez",
+          "Foto da câmera com a lente e a cúpula limpas, instalada no estacionamento",
+          "Foto do estado anterior da câmera ou da imagem desfocada, conforme o checklist",
+          "Documento de conclusão do serviço, conforme o checklist"
+        ],
+        "before_evidence_applicable": true,
+        "consistent_with_category_symptom": true,
+        "coherence_note": "",
+        "vague_scope": false,
+        "vague_reason": ""
+      }
+    },
+    {
+      "task": "quote_review",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "92e056ee069d",
+      "schema_hash": "ced1d77792bc",
+      "start": "2026-12-07T23:27:44.622427",
+      "duration_s": 6.51,
+      "input_tokens": 1184,
+      "output_tokens": 899,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 4713,
+      "cost_usd": 0.023141,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "items": [
+          {
+            "n": 1,
+            "classification": "compliant",
+            "reason": "A visita técnica e o deslocamento são necessários para o fornecedor ir ao estacionamento da agência executar a limpeza e o ajuste da câmera.",
+            "expected_quantity_max": 1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "SIS-001",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 2,
+            "classification": "compliant",
+            "reason": "Limpeza e ajuste de foco da câmera é exatamente o serviço pedido para a câmera do estacionamento com imagem desfocada, em quantidade de uma câmera.",
+            "expected_quantity_max": 1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "CFTV-001",
+            "similar_lpu_code": "NO_REFERENCE"
+          }
+        ],
+        "service_coverage": [
+          {
+            "n": 1,
+            "service": "limpar a câmera do estacionamento",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 2 inclui a limpeza da câmera, que é o serviço pedido."
+          },
+          {
+            "n": 2,
+            "service": "ajustar o foco da câmera do estacionamento",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 2 inclui o ajuste de foco da câmera, que é o serviço pedido."
+          },
+          {
+            "n": 3,
+            "service": "limpar a lente e a cúpula da câmera",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "A limpeza da câmera no item 2 abrange a lente e a cúpula descritas na solução."
+          },
+          {
+            "n": 4,
+            "service": "reajustar o foco e o enquadramento da câmera",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "O ajuste da câmera no item 2 cobre o reajuste de foco e do enquadramento, sem exigir material adicional."
+          },
+          {
+            "n": 5,
+            "service": "conferir a imagem da câmera no gravador",
+            "items": [
+              1,
+              2
+            ],
+            "covered": "yes",
+            "note": "A conferência da imagem no gravador faz parte da visita técnica (item 1) e do ajuste da câmera (item 2), sem cobrança separada."
+          }
+        ],
+        "notes": "Orçamento enxuto, com apenas visita técnica e deslocamento e limpeza com ajuste de foco, sem troca de equipamento nem item fora do pedido. Não há duplicidade entre os itens e as quantidades batem com uma câmera e uma visita. Como o chamado está no retorno após a execução, a comprovação do resultado depende das fotos e do documento de conclusão: imagem nítida e bem enquadrada, imagem no gravador, câmera com lente e cúpula limpas e foto do estado anterior."
+      }
+    },
+    {
+      "task": "contract_check",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "cb6ed3d7024b",
+      "schema_hash": "cad41c1b3168",
+      "start": "2026-12-07T23:27:51.163087",
+      "duration_s": 3.53,
+      "input_tokens": 1024,
+      "output_tokens": 298,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 2023,
+      "cost_usd": 0.010086,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "object_fits": "yes",
+        "object_note": "O objeto do contrato CT-2026/014 é a manutenção preventiva e corretiva do sistema de CFTV (câmeras, gravadores, fontes, cabeamento e conectores) das agências em São Paulo, e o chamado trata de limpeza e ajuste de foco de uma câmera.",
+        "items": [
+          {
+            "item": 1,
+            "coverage": 1,
+            "price": 0,
+            "note": "A cobertura 1 inclui visita técnica e deslocamento para chamados corretivos, então o item não pode ser cobrado à parte; não há preço contratado para esse serviço."
+          },
+          {
+            "item": 2,
+            "coverage": 5,
+            "price": 0,
+            "note": "A cobertura 5 inclui limpeza de lentes e ajuste de foco e de ângulo das câmeras, então o serviço já está incluído no contrato; não há preço contratado para ele."
+          }
+        ]
+      }
+    },
+    {
+      "task": "photos",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "20255f150db2",
+      "schema_hash": "e812f8e18dff",
+      "start": "2026-12-07T23:27:54.871242",
+      "duration_s": 11.6,
+      "input_tokens": 6098,
+      "output_tokens": 1401,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 5556,
+      "cost_usd": 0.040096,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "photos": [
+          {
+            "index": 2,
+            "environment": "Imagem de câmera de CFTV do interior da agência (área de caixas eletrônicos e piso)",
+            "what_it_shows": "Captura de câmera totalmente desfocada: mostram-se vultos de caixas eletrônicos, piso claro e parede laranja, sem nitidez alguma. Não aparece estacionamento.",
+            "moment": "before",
+            "readable": true,
+            "matches_scope": "partial",
+            "reason": "A imagem desfocada é compatível com o defeito relatado e serve como estado anterior. Porém o enquadramento mostra a área interna de autoatendimento, não um estacionamento, e nada confirma de qual câmera é a captura.",
+            "covered_items": [
+              2
+            ],
+            "contradicts_report": ""
+          },
+          {
+            "index": 3,
+            "environment": "Imagem de câmera de CFTV do interior da agência (área de autoatendimento)",
+            "what_it_shows": "Captura nítida de câmera em ângulo elevado: caixas eletrônicos Itaú, piso de porcelanato, parede laranja com logotipo Itaú, porta de vidro ao fundo e mobiliário de autoatendimento. É ambiente interno, não estacionamento.",
+            "moment": "after",
+            "readable": true,
+            "matches_scope": "no",
+            "reason": "A imagem está nítida, mas mostra o salão interno de autoatendimento, outro ambiente que não o estacionamento do escopo. Não comprova o resultado pedido no local do chamado.",
+            "covered_items": [],
+            "contradicts_report": ""
+          },
+          {
+            "index": 4,
+            "environment": "Fachada externa, parede com câmera tipo bullet fixada em suporte e eletroduto",
+            "what_it_shows": "Câmera bullet branca fixada na parede externa, com a lente visível, aparentemente limpa, e um letreiro laranja do banco ao lado. Não há imagem da câmera nem indicação de que seja a do estacionamento.",
+            "moment": "after",
+            "readable": true,
+            "matches_scope": "partial",
+            "reason": "Mostra uma câmera externa com lente aparentemente limpa, o que é compatível com o serviço. Porém não dá para confirmar que é a câmera do estacionamento nem que o foco e o enquadramento foram ajustados. Um modelo bullet também difere da cúpula citada na descrição da solução.",
+            "covered_items": [
+              2
+            ],
+            "contradicts_report": ""
+          }
+        ],
+        "has_before_photo": true,
+        "problem_assessment": "O defeito relatado, imagem desfocada na câmera do estacionamento, reduz a capacidade de monitoramento, mas não impede a abertura da agência. Limpeza e ajuste de foco são adequados e proporcionais, e o orçamento (visita e um item de limpeza/ajuste) não traz item excessivo. As fotos, porém, mostram imagens do interior da agência (área de caixas eletrônicos), e não do estacionamento, de modo que não confirmam o local do serviço.",
+        "done_justification": "A imagem nítida do Anexo 3 é do salão interno de autoatendimento, não do estacionamento, então não comprova o resultado no local do escopo. O Anexo 2 (desfocado) também mostra a área interna e não há captura do gravador. O Anexo 4 mostra uma câmera externa com lente aparentemente limpa, mas sem imagem e sem confirmação de que seja a do estacionamento. Nenhuma foto mostra imagem nítida e bem enquadrada do estacionamento.",
+        "done_service": "no",
+        "items_without_photo": [],
+        "quantity_checks": [],
+        "notes": "As imagens de antes (Anexo 2) e depois (Anexo 3) parecem ser da área interna de autoatendimento, o que diverge do local do chamado (estacionamento). Não há captura da tela do gravador nem documento de conclusão do serviço entre os anexos. Recomenda-se solicitar ao fornecedor a imagem do estacionamento antes e depois do ajuste, com a captura do gravador, e a foto da câmera correta instalada no estacionamento. O Anexo 4 mostra câmera tipo bullet, enquanto a descrição fala em cúpula; vale esclarecer o modelo."
+      }
+    },
+    {
+      "task": "coherence",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "3e024ad8c774",
+      "schema_hash": "59b133b00691",
+      "start": "2026-12-07T23:28:06.909786",
+      "duration_s": 4.37,
+      "input_tokens": 2330,
+      "output_tokens": 513,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 3417,
+      "cost_usd": 0.018333,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "reported_problem": "Câmera de CFTV do estacionamento com imagem desfocada, que exige limpeza e ajuste de foco.",
+        "cause": "wear_or_failure",
+        "cause_evidence": "O escopo fala apenas em imagem desfocada, e a captura da foto IMG_20261028_084325.jpg mostra desfoque total sem sinal de quebra, arrombamento ou fenômeno natural; o desfoque é compatível com sujeira ou desajuste de foco.",
+        "category_fits": true,
+        "symptom_fits": true,
+        "suggested_category": "",
+        "suggested_symptom": "",
+        "classification_note": "Imagem desfocada em câmera de CFTV é problema da especialidade \"Cftv\" e o sintoma \"Imagem com defeito\" descreve bem a queixa, sem indício de vandalismo ou desastre natural.",
+        "solution": "Limpeza da lente e da cúpula, reajuste do foco e do enquadramento e conferência da imagem no gravador, com visita técnica e um item de limpeza e ajuste de foco da câmera.",
+        "solution_coherent": "yes",
+        "solution_note": "A limpeza e o ajuste de foco tratam diretamente a causa provável do desfoque, e o orçamento (itens 1 e 2) se limita a isso, sem troca de equipamento. A confirmação de que o serviço foi feito na câmera do estacionamento depende das evidências: as fotos mostram o interior da agência, e não há captura do gravador nem documento de conclusão."
+      }
+    }
+  ],
+  "duration_s": 43.76,
+  "stage_durations_s": {
+    "checklist": 3.729,
+    "scope": 4.886,
+    "related": 0.001,
+    "quote": 6.587,
+    "contract": 3.554,
+    "photos": 12.199,
+    "documents": 0.001,
+    "coherence": 4.389,
+    "score": 0.004,
+    "assessment": 8.391
+  },
+  "cost_usd": 0.125953,
+  "cost_brl": 0.6801
+}

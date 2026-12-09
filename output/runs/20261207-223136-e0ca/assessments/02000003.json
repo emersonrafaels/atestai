@@ -1,0 +1,850 @@
+{
+  "ticket_id": "02000003",
+  "workstream": "SETA",
+  "category": "lighting",
+  "symptom": "poor_lighting",
+  "maintenance_type": "corrective",
+  "moment": "execution",
+  "branch": {
+    "code": "7142",
+    "name": "Itaú Ag. Liberdade",
+    "environment": "corredor"
+  },
+  "supplier": "Fornecedor Gama Instalações Elétricas Ltda.",
+  "quoted_value": 235.0,
+  "requested_scope": "Trocar as 5 lâmpadas tubulares queimadas do corredor.",
+  "generated_at": "2026-12-07T22:32:42.456093",
+  "rubric_version": "2026-12-v15",
+  "prompts_version": "2026-12-v25",
+  "config_signature": "74f7642a07a6",
+  "phase": 2,
+  "mode": "api",
+  "batch_mode": "sync",
+  "models": {
+    "main": "anthropic:claude-sonnet-5-5",
+    "fast": "anthropic:claude-sonnet-5-5"
+  },
+  "run_id": "20261207-223136-e0ca",
+  "record_id": 115,
+  "checklist": {
+    "category": "lighting",
+    "maintenance": "corrective",
+    "moment": "execution",
+    "complete": true,
+    "uploaded": 6,
+    "total": 6,
+    "requirements": [
+      {
+        "id": "quote",
+        "description": "Orçamento na planilha Excel padrão",
+        "met": true,
+        "attachments": [
+          "Orcamento_GAM-V0003.xlsx"
+        ]
+      },
+      {
+        "id": "before_photo",
+        "description": "Foto do ambiente antes do serviço",
+        "met": true,
+        "attachments": [
+          "IMG_20261026_085046.jpg"
+        ]
+      },
+      {
+        "id": "label_photo",
+        "description": "Foto da etiqueta do modelo instalado",
+        "met": true,
+        "attachments": [
+          "IMG_20261030_105651.jpg"
+        ]
+      },
+      {
+        "id": "after_photo",
+        "description": "Foto do ambiente depois do serviço",
+        "met": true,
+        "attachments": [
+          "IMG_20261030_094748.jpg"
+        ]
+      },
+      {
+        "id": "removed_items_photo",
+        "description": "Foto das luminárias retiradas",
+        "met": true,
+        "attachments": [
+          "IMG_20261030_115559.jpg"
+        ]
+      },
+      {
+        "id": "certificate",
+        "description": "Termo de conclusão assinado pela agência",
+        "met": true,
+        "attachments": [
+          "IMG_20261031_190500.jpg"
+        ]
+      }
+    ],
+    "missing": []
+  },
+  "attachments": [
+    {
+      "index": 1,
+      "name": "Orcamento_GAM-V0003.xlsx",
+      "category": "quote_doc",
+      "moment": "undetermined",
+      "readable": true,
+      "short_description": "Orçamento GAM-V0003: 2 itens, R$ 235.00"
+    },
+    {
+      "index": 2,
+      "name": "IMG_20261026_085046.jpg",
+      "category": "room_before_photo",
+      "moment": "before",
+      "readable": true,
+      "short_description": "Ambiente de escritório escuro, com iluminação do teto apagada, antes do serviço"
+    },
+    {
+      "index": 3,
+      "name": "IMG_20261030_094748.jpg",
+      "category": "room_after_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Teto com painéis de LED acesos, sprinkler e detector de fumaça"
+    },
+    {
+      "index": 4,
+      "name": "IMG_20261030_105651.jpg",
+      "category": "label_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Etiqueta de lâmpada LED tubular T8 18W, 120 cm, lote 2609-118"
+    },
+    {
+      "index": 5,
+      "name": "IMG_20261030_115559.jpg",
+      "category": "removed_items_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Luminárias e lâmpadas tubulares retiradas empilhadas no chão"
+    },
+    {
+      "index": 6,
+      "name": "IMG_20261031_190500.jpg",
+      "category": "completion_certificate_doc",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Termo de conclusão de serviço assinado e carimbado pela agência, 31/10/2026"
+    }
+  ],
+  "recommendation": "approve_with_caveats",
+  "recommendation_reason": "Score entre 70 e 84",
+  "score": 77,
+  "grades": {
+    "scope": 85,
+    "quote": 85,
+    "photos": 65
+  },
+  "confidence": "high",
+  "confidence_reducers": [],
+  "findings": [
+    {
+      "kind": "photo_mismatch",
+      "validation": "photos",
+      "severity": "high",
+      "discount": 22,
+      "description": "Foto não corresponde ao escopo",
+      "evidence": "Três painéis de luz quadrados acesos no forro, sprinkler, detector de fumaça e câmera ao fundo. Não há lâmpadas tubulares.. As luminárias são painéis LED quadrados embutidos, não lâmpadas tubulares T8. Não dá para ver as 5 lâmpadas trocadas nem confirmar que é o corredor.",
+      "reference": "IMG_20261030_094748.jpg",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "missing_after_photo",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.25,
+      "extent_label": "1 de 4 fotos"
+    },
+    {
+      "kind": "missing_after_photo",
+      "validation": "photos",
+      "severity": "high",
+      "discount": 35,
+      "description": "Sem foto do serviço concluído",
+      "evidence": "Nenhuma foto mostra o resultado pedido. O Anexo 3 exibe painéis LED quadrados acesos, não as lâmpadas tubulares T8 instaladas, e não confirma o corredor. O Anexo 4 é só uma etiqueta de embalagem. O Anexo 5 mostra material descartado, não o resultado. O local do corredor não é confirmado em nenhuma foto.",
+      "reference": "",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "miscategorized_ticket",
+      "validation": "scope",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Categoria ou sintoma não correspondem ao problema",
+      "evidence": "Aberto como \"Iluminação / Iluminação deficiente\". O problema são lâmpadas tubulares queimadas, e o cadastro tem o sintoma específico \"Lâmpada queimada\", mais preciso que o sintoma \"Iluminação deficiente\"; a categoria \"Iluminação\" serve. O correto seria o sintoma \"Lâmpada queimada\"",
+      "reference": "Iluminação / Iluminação deficiente",
+      "headline": "Aberto como Iluminação / Iluminação deficiente → correto: Iluminação / Lâmpada queimada",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": true,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "solution_partially_coherent",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Solução resolve só parte do problema relatado",
+      "evidence": "No papel, o orçamento (5 lâmpadas T8 e mão de obra de troca) resolve o problema das lâmpadas queimadas. As fotos não comprovam isso: o antes mostra um escritório e não o corredor, o Anexo 3 mostra painéis LED embutidos sem lâmpadas tubulares, e o Anexo 5 mostra várias luminárias completas retiradas, o que sugere serviço diferente do orçado. Não há foto do corredor com as 5 lâmpadas novas acesas, e o certificado de conclusão está com a descrição da solução cortada.",
+      "reference": "solução",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": true,
+      "extent": 1.0,
+      "extent_label": ""
+    }
+  ],
+  "amount_at_issue": 0.0,
+  "amount_at_issue_pct": 0.0,
+  "scope": {
+    "local": "Corredor",
+    "environment": "Corredor da agência (Itaú Ag. Liberdade, ponto 7142)",
+    "equipment": "Lâmpadas tubulares",
+    "requested_services": [
+      "trocar as lâmpadas tubulares queimadas do corredor"
+    ],
+    "mentioned_quantities": [
+      {
+        "description": "lâmpadas tubulares queimadas a trocar no corredor",
+        "quantity": 5.0,
+        "unit": "unidade"
+      }
+    ],
+    "acceptance_criteria": [
+      "As 5 lâmpadas tubulares queimadas do corredor foram substituídas por lâmpadas novas",
+      "As lâmpadas novas estão instaladas e acesas no corredor",
+      "O corredor apresenta iluminação normal, sem lâmpadas queimadas ou apagadas",
+      "O serviço foi feito no corredor, que é o local informado no chamado"
+    ],
+    "expected_evidence": [
+      "Foto do corredor com as 5 lâmpadas tubulares novas instaladas e acesas",
+      "Foto que mostre o corredor bem iluminado, sem pontos apagados",
+      "Foto do antes mostrando as lâmpadas queimadas ou apagadas no corredor, conforme o checklist",
+      "Documento de conclusão do serviço, conforme o checklist"
+    ],
+    "before_evidence_applicable": true,
+    "consistent_with_category_symptom": true,
+    "coherence_note": "",
+    "vague_scope": false,
+    "vague_reason": ""
+  },
+  "items": [
+    {
+      "n": 1,
+      "description": "Lâmpada LED tubular T8 18W",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 5.0,
+      "unit_value": 22.0,
+      "total_value": 110.0,
+      "classification": "compliant",
+      "reason": "As 5 lâmpadas tubulares T8 18 W são as peças novas para substituir as 5 queimadas do corredor, conforme o pedido.",
+      "lpu_code": "ELE-008",
+      "reference_price": 22.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 5.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    },
+    {
+      "n": 2,
+      "description": "Mão de obra troca de lâmpada",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 5.0,
+      "unit_value": 25.0,
+      "total_value": 125.0,
+      "classification": "compliant",
+      "reason": "Mão de obra de troca de lâmpada, uma por lâmpada substituída, necessária para executar a troca das 5 lâmpadas pedidas.",
+      "lpu_code": "ELE-009",
+      "reference_price": 25.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 5.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    }
+  ],
+  "quote_notes": [
+    "Orçamento enxuto e coerente com o escopo: 5 lâmpadas e 5 trocas, sem itens extras nem duplicidade. Não há item de visita técnica ou deslocamento, o que não prejudica a conferência. Por ser retorno após a execução, a comprovação depende das fotos do corredor com as 5 lâmpadas novas acesas, da foto do antes e do documento de conclusão, que não foram analisados nesta conferência dos itens."
+  ],
+  "service_coverage": [
+    {
+      "n": 1,
+      "service": "trocar as lâmpadas tubulares queimadas do corredor",
+      "items": [
+        1,
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 1 fornece as 5 lâmpadas novas e o item 2 cobre a mão de obra da troca das 5 unidades, o que atende por completo o pedido."
+    }
+  ],
+  "photos": [
+    {
+      "file": "IMG_20261026_085046.jpg",
+      "environment": "Área de escritório/backoffice com mesas, arquivos e impressora, luzes apagadas",
+      "what_it_shows": "Ambiente interno escuro, com luminárias de forro apagadas, mesas, gaveteiros e impressora. Não parece um corredor.",
+      "moment": "before",
+      "readable": true,
+      "matches_scope": "partial",
+      "reason": "Foto tirada em 26/10/2026, após a abertura (25/10) e antes do envio. Mostra luminárias apagadas e serve como antes. O ambiente é de escritório, não de corredor, e não permite confirmar o local nem contar as 5 lâmpadas queimadas.",
+      "covered_items": [],
+      "contradicts_report": "",
+      "exif_date": "2026-10-26T08:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261030_094748.jpg",
+      "environment": "Forro de gesso com luminárias de painel embutidas, sprinkler e detector de fumaça",
+      "what_it_shows": "Três painéis de luz quadrados acesos no forro, sprinkler, detector de fumaça e câmera ao fundo. Não há lâmpadas tubulares.",
+      "moment": "after",
+      "readable": true,
+      "matches_scope": "no",
+      "reason": "As luminárias são painéis LED quadrados embutidos, não lâmpadas tubulares T8. Não dá para ver as 5 lâmpadas trocadas nem confirmar que é o corredor.",
+      "covered_items": [],
+      "contradicts_report": "",
+      "exif_date": "2026-10-30T09:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261030_105651.jpg",
+      "environment": "Etiqueta de embalagem",
+      "what_it_shows": "Etiqueta 'Lâmpada LED tubular T8 18W', modelo T8-120-18W, 120 cm, 6500 K, base G13, lote 2609-118, fabricação 09/2026.",
+      "moment": "undetermined",
+      "readable": true,
+      "matches_scope": "partial",
+      "reason": "A etiqueta confirma o modelo orçado, mas não mostra lâmpadas instaladas, a quantidade nem o local. Não é prova de instalação.",
+      "covered_items": [
+        1
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-30T10:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261030_115559.jpg",
+      "environment": "Piso de área interna (provável depósito ou corredor), material descartado empilhado",
+      "what_it_shows": "Várias luminárias de sobrepor com aletas e lâmpadas tubulares fluorescentes brancas retiradas, empilhadas no piso junto à parede.",
+      "moment": "after",
+      "readable": true,
+      "matches_scope": "partial",
+      "reason": "Mostra material retirado, com luminárias completas e vários tubos, mais do que 5 lâmpadas. Não prova a instalação das novas nem o local. Indica que foram removidas luminárias inteiras, o que não estava no escopo (troca de lâmpadas).",
+      "covered_items": [],
+      "contradicts_report": "",
+      "exif_date": "2026-10-30T11:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    }
+  ],
+  "photo_summary": {
+    "has_before_photo": true,
+    "problem_assessment": "O escopo pedia a troca de 5 lâmpadas tubulares queimadas no corredor, de baixo risco e sem impedir a abertura da agência. A única foto do antes (Anexo 2) mostra um escritório escuro, não um corredor, e não dá para contar as lâmpadas queimadas. O Anexo 5 mostra luminárias inteiras retiradas, mais do que a simples troca de 5 lâmpadas, e o Anexo 3 mostra painéis LED embutidos, não tubulares. As fotos sugerem que a intervenção foi diferente da orçada.",
+    "done_justification": "Nenhuma foto mostra o resultado pedido. O Anexo 3 exibe painéis LED quadrados acesos, não as lâmpadas tubulares T8 instaladas, e não confirma o corredor. O Anexo 4 é só uma etiqueta de embalagem. O Anexo 5 mostra material descartado, não o resultado. O local do corredor não é confirmado em nenhuma foto.",
+    "done_service": "no",
+    "items_without_photo": [
+      1
+    ],
+    "quantity_checks": [
+      {
+        "item": 1,
+        "what_was_counted": "Lâmpadas LED tubulares T8 18W instaladas e acesas",
+        "per_photo": "Anexo 2: 0 (luminárias apagadas, sem lâmpadas novas); Anexo 3: 0 (painéis LED quadrados, não tubulares); Anexo 4: 0 (só etiqueta da embalagem); Anexo 5: 0 (tubos usados retirados, não instalados)",
+        "count_seen": 0.0,
+        "estimated_quantity": 0.0,
+        "reasoning": "Nenhuma foto mostra lâmpada tubular T8 nova instalada; a quantidade cobrada de 5 unidades não é evidenciada."
+      }
+    ],
+    "notes": "A foto do antes (Anexo 2) mostra um ambiente de escritório, e não é possível confirmar que seja o corredor. O Anexo 3 mostra painéis LED embutidos, incompatíveis com lâmpadas tubulares T8. O Anexo 5 mostra várias luminárias completas retiradas, o que sugere um serviço diferente do orçado. O item 2 (mão de obra) não exige foto. Recomenda-se pedir ao fornecedor fotos do corredor com as 5 lâmpadas tubulares novas acesas e esclarecer a retirada das luminárias. O documento de conclusão não foi anexado entre as fotos."
+  },
+  "documents": [
+    {
+      "file": "IMG_20261031_190500.jpg",
+      "kind": "completion_certificate",
+      "handwritten": false,
+      "legible": "yes",
+      "transcription": "TERMO DE CONCLUSÃO DE SERVIÇO. Chamado: 02000003. Agência: Itaú Ag. Liberdade (7142). Fornecedor: Fornecedor Gama Instalações Elét… Serviço: Trocar as 5 lâmpadas tubulares que… Data: 31/10/2026. Declaramos que o serviço acima foi executado e conferido no local, nas condições descritas. [assinatura manuscrita] AG. (carimbo oval) Assinatura do responsável pela agência",
+      "issuer": "Fornecedor Gama Instalações Elétricas Ltda.",
+      "service_date": "31/10/2026",
+      "start_time": "",
+      "end_time": "",
+      "branch": "7142 - Itaú Ag. Liberdade",
+      "problem": "",
+      "solution": "Trocar as 5 lâmpadas tubulares que… (texto cortado no documento)",
+      "has_signature": true,
+      "service_status": "yes",
+      "prices": [],
+      "answers": [],
+      "matches_ticket": "yes",
+      "divergences": [],
+      "reason": "O termo cita o chamado 02000003, a agência Liberdade (7142), o fornecedor Gama e o serviço de trocar as 5 lâmpadas tubulares, com declaração de execução, assinatura e carimbo da agência em 31/10/2026."
+    }
+  ],
+  "related": {
+    "window_days": 60,
+    "include_still_open": true,
+    "min_probability": 70,
+    "show_probability": 40,
+    "candidates_found": 0,
+    "tickets": [],
+    "skipped": "o conjunto itau fica fora da comparação (agência e data sorteadas pelo gerador)"
+  },
+  "coherence": {
+    "reported_problem": "Cinco lâmpadas tubulares queimadas no corredor da agência, deixando a iluminação deficiente.",
+    "cause": "wear_or_failure",
+    "cause_evidence": "O escopo fala em lâmpadas tubulares queimadas, o que indica fim de vida útil; nenhuma foto ou resposta aponta vandalismo ou desastre natural.",
+    "category_fits": true,
+    "symptom_fits": false,
+    "suggested_category": "",
+    "suggested_symptom": "lampada_queimada",
+    "classification_note": "O problema são lâmpadas tubulares queimadas, e o cadastro tem o sintoma específico \"Lâmpada queimada\", mais preciso que o sintoma \"Iluminação deficiente\"; a categoria \"Iluminação\" serve.",
+    "solution": "Troca de 5 lâmpadas LED tubulares T8 18W com mão de obra (itens 1 e 2 do orçamento), conforme o escopo e o certificado de conclusão.",
+    "solution_coherent": "partial",
+    "solution_note": "No papel, o orçamento (5 lâmpadas T8 e mão de obra de troca) resolve o problema das lâmpadas queimadas. As fotos não comprovam isso: o antes mostra um escritório e não o corredor, o Anexo 3 mostra painéis LED embutidos sem lâmpadas tubulares, e o Anexo 5 mostra várias luminárias completas retiradas, o que sugere serviço diferente do orçado. Não há foto do corredor com as 5 lâmpadas novas acesas, e o certificado de conclusão está com a descrição da solução cortada.",
+    "ticket_cause": ""
+  },
+  "contract": {
+    "found": false,
+    "note": "Sem contrato publicado de Fornecedor Gama Instalações Elétricas Ltda. para Iluminação vigente em 25/10/2026",
+    "contract_id": null,
+    "key": "",
+    "version": "",
+    "supplier_name": "",
+    "categories": [],
+    "valid_from": null,
+    "valid_to": null,
+    "object": "",
+    "object_fits": "",
+    "pdf_sha": "",
+    "pdf_name": ""
+  },
+  "summary": "Recomendo aprovar com ressalvas: o orçamento cobre o escopo (item 1 com 5 lâmpadas T8 18W a R$ 22,00 e item 2 com mão de obra de 5 trocas a R$ 25,00, ambos iguais à LPU, sem valor divergente), mas as fotos não comprovam o resultado. O Anexo 3 mostra painéis LED quadrados embutidos e nenhuma lâmpada tubular instalada (0 de 5 cobradas), e a foto do antes (Anexo 2) mostra um escritório, não o corredor. O Anexo 5 mostra luminárias completas retiradas, o que sugere serviço diferente do orçado, e o Anexo 4 é só uma etiqueta de embalagem. O certificado de conclusão está com a descrição da solução cortada, e o chamado foi aberto com o sintoma \"Iluminação deficiente\" quando o mais preciso seria \"Lâmpada queimada\".",
+  "supplier_message": "Enviar foto do corredor com as 5 lâmpadas tubulares T8 novas instaladas e acesas, que permita identificar o local; enviar foto do antes que mostre o corredor e as lâmpadas queimadas; esclarecer a retirada das luminárias completas vista no Anexo 5 e informar se houve serviço além das 5 trocas orçadas; explicar por que o Anexo 3 mostra painéis LED quadrados embutidos e não lâmpadas tubulares; reenviar o certificado de conclusão com a descrição da solução completa.",
+  "llm_calls": [
+    {
+      "task": "identify_attachments",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "dee683a11802",
+      "schema_hash": "cc0bb58f3035",
+      "start": "2026-12-07T22:31:39.225517",
+      "duration_s": 18.89,
+      "input_tokens": 9085,
+      "output_tokens": 347,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 2325,
+      "cost_usd": 0.027453,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "attachments": [
+          {
+            "index": 2,
+            "category": "room_before_photo",
+            "moment": "before",
+            "readable": true,
+            "short_description": "Ambiente de escritório escuro, com iluminação do teto apagada, antes do serviço"
+          },
+          {
+            "index": 3,
+            "category": "room_after_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Teto com painéis de LED acesos, sprinkler e detector de fumaça"
+          },
+          {
+            "index": 4,
+            "category": "label_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Etiqueta de lâmpada LED tubular T8 18W, 120 cm, lote 2609-118"
+          },
+          {
+            "index": 5,
+            "category": "removed_items_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Luminárias e lâmpadas tubulares retiradas empilhadas no chão"
+          },
+          {
+            "index": 6,
+            "category": "completion_certificate_doc",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Termo de conclusão de serviço assinado e carimbado pela agência, 31/10/2026"
+          }
+        ]
+      }
+    },
+    {
+      "task": "scope",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "9588834ce161",
+      "schema_hash": "6e0cef5ecc36",
+      "start": "2026-12-07T22:31:58.125139",
+      "duration_s": 4.4,
+      "input_tokens": 301,
+      "output_tokens": 466,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 3305,
+      "cost_usd": 0.013525,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "local": "Corredor",
+        "environment": "Corredor da agência (Itaú Ag. Liberdade, ponto 7142)",
+        "equipment": "Lâmpadas tubulares",
+        "requested_services": [
+          "trocar as lâmpadas tubulares queimadas do corredor"
+        ],
+        "mentioned_quantities": [
+          {
+            "description": "lâmpadas tubulares queimadas a trocar no corredor",
+            "quantity": 5.0,
+            "unit": "unidade"
+          }
+        ],
+        "acceptance_criteria": [
+          "As 5 lâmpadas tubulares queimadas do corredor foram substituídas por lâmpadas novas",
+          "As lâmpadas novas estão instaladas e acesas no corredor",
+          "O corredor apresenta iluminação normal, sem lâmpadas queimadas ou apagadas",
+          "O serviço foi feito no corredor, que é o local informado no chamado"
+        ],
+        "expected_evidence": [
+          "Foto do corredor com as 5 lâmpadas tubulares novas instaladas e acesas",
+          "Foto que mostre o corredor bem iluminado, sem pontos apagados",
+          "Foto do antes mostrando as lâmpadas queimadas ou apagadas no corredor, conforme o checklist",
+          "Documento de conclusão do serviço, conforme o checklist"
+        ],
+        "before_evidence_applicable": true,
+        "consistent_with_category_symptom": true,
+        "coherence_note": "",
+        "vague_scope": false,
+        "vague_reason": ""
+      }
+    },
+    {
+      "task": "quote_review",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "365141022c49",
+      "schema_hash": "ced1d77792bc",
+      "start": "2026-12-07T22:32:02.593845",
+      "duration_s": 5.46,
+      "input_tokens": 927,
+      "output_tokens": 568,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 4982,
+      "cost_usd": 0.019989,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "items": [
+          {
+            "n": 1,
+            "classification": "compliant",
+            "reason": "As 5 lâmpadas tubulares T8 18 W são as peças novas para substituir as 5 queimadas do corredor, conforme o pedido.",
+            "expected_quantity_max": 5.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "ELE-008",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 2,
+            "classification": "compliant",
+            "reason": "Mão de obra de troca de lâmpada, uma por lâmpada substituída, necessária para executar a troca das 5 lâmpadas pedidas.",
+            "expected_quantity_max": 5.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "ELE-009",
+            "similar_lpu_code": "NO_REFERENCE"
+          }
+        ],
+        "service_coverage": [
+          {
+            "n": 1,
+            "service": "trocar as lâmpadas tubulares queimadas do corredor",
+            "items": [
+              1,
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 1 fornece as 5 lâmpadas novas e o item 2 cobre a mão de obra da troca das 5 unidades, o que atende por completo o pedido."
+          }
+        ],
+        "notes": "Orçamento enxuto e coerente com o escopo: 5 lâmpadas e 5 trocas, sem itens extras nem duplicidade. Não há item de visita técnica ou deslocamento, o que não prejudica a conferência. Por ser retorno após a execução, a comprovação depende das fotos do corredor com as 5 lâmpadas novas acesas, da foto do antes e do documento de conclusão, que não foram analisados nesta conferência dos itens."
+      }
+    },
+    {
+      "task": "photos",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "20255f150db2",
+      "schema_hash": "e812f8e18dff",
+      "start": "2026-12-07T22:32:08.220044",
+      "duration_s": 14.18,
+      "input_tokens": 7648,
+      "output_tokens": 1745,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 5556,
+      "cost_usd": 0.046636,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "photos": [
+          {
+            "index": 2,
+            "environment": "Área de escritório/backoffice com mesas, arquivos e impressora, luzes apagadas",
+            "what_it_shows": "Ambiente interno escuro, com luminárias de forro apagadas, mesas, gaveteiros e impressora. Não parece um corredor.",
+            "moment": "before",
+            "readable": true,
+            "matches_scope": "partial",
+            "reason": "Foto tirada em 26/10/2026, após a abertura (25/10) e antes do envio. Mostra luminárias apagadas e serve como antes. O ambiente é de escritório, não de corredor, e não permite confirmar o local nem contar as 5 lâmpadas queimadas.",
+            "covered_items": [],
+            "contradicts_report": ""
+          },
+          {
+            "index": 3,
+            "environment": "Forro de gesso com luminárias de painel embutidas, sprinkler e detector de fumaça",
+            "what_it_shows": "Três painéis de luz quadrados acesos no forro, sprinkler, detector de fumaça e câmera ao fundo. Não há lâmpadas tubulares.",
+            "moment": "after",
+            "readable": true,
+            "matches_scope": "no",
+            "reason": "As luminárias são painéis LED quadrados embutidos, não lâmpadas tubulares T8. Não dá para ver as 5 lâmpadas trocadas nem confirmar que é o corredor.",
+            "covered_items": [],
+            "contradicts_report": ""
+          },
+          {
+            "index": 4,
+            "environment": "Etiqueta de embalagem",
+            "what_it_shows": "Etiqueta 'Lâmpada LED tubular T8 18W', modelo T8-120-18W, 120 cm, 6500 K, base G13, lote 2609-118, fabricação 09/2026.",
+            "moment": "undetermined",
+            "readable": true,
+            "matches_scope": "partial",
+            "reason": "A etiqueta confirma o modelo orçado, mas não mostra lâmpadas instaladas, a quantidade nem o local. Não é prova de instalação.",
+            "covered_items": [
+              1
+            ],
+            "contradicts_report": ""
+          },
+          {
+            "index": 5,
+            "environment": "Piso de área interna (provável depósito ou corredor), material descartado empilhado",
+            "what_it_shows": "Várias luminárias de sobrepor com aletas e lâmpadas tubulares fluorescentes brancas retiradas, empilhadas no piso junto à parede.",
+            "moment": "after",
+            "readable": true,
+            "matches_scope": "partial",
+            "reason": "Mostra material retirado, com luminárias completas e vários tubos, mais do que 5 lâmpadas. Não prova a instalação das novas nem o local. Indica que foram removidas luminárias inteiras, o que não estava no escopo (troca de lâmpadas).",
+            "covered_items": [],
+            "contradicts_report": ""
+          }
+        ],
+        "has_before_photo": true,
+        "problem_assessment": "O escopo pedia a troca de 5 lâmpadas tubulares queimadas no corredor, de baixo risco e sem impedir a abertura da agência. A única foto do antes (Anexo 2) mostra um escritório escuro, não um corredor, e não dá para contar as lâmpadas queimadas. O Anexo 5 mostra luminárias inteiras retiradas, mais do que a simples troca de 5 lâmpadas, e o Anexo 3 mostra painéis LED embutidos, não tubulares. As fotos sugerem que a intervenção foi diferente da orçada.",
+        "done_justification": "Nenhuma foto mostra o resultado pedido. O Anexo 3 exibe painéis LED quadrados acesos, não as lâmpadas tubulares T8 instaladas, e não confirma o corredor. O Anexo 4 é só uma etiqueta de embalagem. O Anexo 5 mostra material descartado, não o resultado. O local do corredor não é confirmado em nenhuma foto.",
+        "done_service": "no",
+        "items_without_photo": [
+          1
+        ],
+        "quantity_checks": [
+          {
+            "item": 1,
+            "what_was_counted": "Lâmpadas LED tubulares T8 18W instaladas e acesas",
+            "per_photo": "Anexo 2: 0 (luminárias apagadas, sem lâmpadas novas); Anexo 3: 0 (painéis LED quadrados, não tubulares); Anexo 4: 0 (só etiqueta da embalagem); Anexo 5: 0 (tubos usados retirados, não instalados)",
+            "count_seen": 0.0,
+            "estimated_quantity": 0.0,
+            "reasoning": "Nenhuma foto mostra lâmpada tubular T8 nova instalada; a quantidade cobrada de 5 unidades não é evidenciada."
+          }
+        ],
+        "notes": "A foto do antes (Anexo 2) mostra um ambiente de escritório, e não é possível confirmar que seja o corredor. O Anexo 3 mostra painéis LED embutidos, incompatíveis com lâmpadas tubulares T8. O Anexo 5 mostra várias luminárias completas retiradas, o que sugere um serviço diferente do orçado. O item 2 (mão de obra) não exige foto. Recomenda-se pedir ao fornecedor fotos do corredor com as 5 lâmpadas tubulares novas acesas e esclarecer a retirada das luminárias. O documento de conclusão não foi anexado entre as fotos."
+      }
+    },
+    {
+      "task": "documents",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "32842275beab",
+      "schema_hash": "3e468d67db1f",
+      "start": "2026-12-07T22:32:24.546977",
+      "duration_s": 6.85,
+      "input_tokens": 2501,
+      "output_tokens": 654,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 4820,
+      "cost_usd": 0.023592,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "documents": [
+          {
+            "index": 6,
+            "kind": "completion_certificate",
+            "handwritten": false,
+            "legible": "yes",
+            "transcription": "TERMO DE CONCLUSÃO DE SERVIÇO. Chamado: 02000003. Agência: Itaú Ag. Liberdade (7142). Fornecedor: Fornecedor Gama Instalações Elét… Serviço: Trocar as 5 lâmpadas tubulares que… Data: 31/10/2026. Declaramos que o serviço acima foi executado e conferido no local, nas condições descritas. [assinatura manuscrita] AG. (carimbo oval) Assinatura do responsável pela agência",
+            "issuer": "Fornecedor Gama Instalações Elétricas Ltda.",
+            "service_date": "31/10/2026",
+            "start_time": "",
+            "end_time": "",
+            "branch": "7142 - Itaú Ag. Liberdade",
+            "problem": "",
+            "solution": "Trocar as 5 lâmpadas tubulares que… (texto cortado no documento)",
+            "has_signature": true,
+            "service_status": "yes",
+            "prices": [],
+            "answers": [],
+            "matches_ticket": "yes",
+            "divergences": [],
+            "reason": "O termo cita o chamado 02000003, a agência Liberdade (7142), o fornecedor Gama e o serviço de trocar as 5 lâmpadas tubulares, com declaração de execução, assinatura e carimbo da agência em 31/10/2026."
+          }
+        ],
+        "notes": "O termo de conclusão está assinado e carimbado pela agência, datado de 31/10/2026 (mesma data do envio do fornecedor), e declara que o serviço foi executado e conferido no local. O texto do serviço aparece cortado (\"Trocar as 5 lâmpadas tubulares que…\"), mas o início bate com o escopo. O documento não cita o corredor nem traz horário; a comprovação do resultado (5 lâmpadas novas acesas no corredor) depende das fotos."
+      }
+    },
+    {
+      "task": "coherence",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "3e024ad8c774",
+      "schema_hash": "59b133b00691",
+      "start": "2026-12-07T22:32:31.419110",
+      "duration_s": 5.81,
+      "input_tokens": 2431,
+      "output_tokens": 560,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 3417,
+      "cost_usd": 0.019005,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "reported_problem": "Cinco lâmpadas tubulares queimadas no corredor da agência, deixando a iluminação deficiente.",
+        "cause": "wear_or_failure",
+        "cause_evidence": "O escopo fala em lâmpadas tubulares queimadas, o que indica fim de vida útil; nenhuma foto ou resposta aponta vandalismo ou desastre natural.",
+        "category_fits": true,
+        "symptom_fits": false,
+        "suggested_category": "",
+        "suggested_symptom": "lampada_queimada",
+        "classification_note": "O problema são lâmpadas tubulares queimadas, e o cadastro tem o sintoma específico \"Lâmpada queimada\", mais preciso que o sintoma \"Iluminação deficiente\"; a categoria \"Iluminação\" serve.",
+        "solution": "Troca de 5 lâmpadas LED tubulares T8 18W com mão de obra (itens 1 e 2 do orçamento), conforme o escopo e o certificado de conclusão.",
+        "solution_coherent": "partial",
+        "solution_note": "No papel, o orçamento (5 lâmpadas T8 e mão de obra de troca) resolve o problema das lâmpadas queimadas. As fotos não comprovam isso: o antes mostra um escritório e não o corredor, o Anexo 3 mostra painéis LED embutidos sem lâmpadas tubulares, e o Anexo 5 mostra várias luminárias completas retiradas, o que sugere serviço diferente do orçado. Não há foto do corredor com as 5 lâmpadas novas acesas, e o certificado de conclusão está com a descrição da solução cortada."
+      }
+    },
+    {
+      "task": "assessment",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "2f4fd9e0df99",
+      "schema_hash": "54e4cbe91987",
+      "start": "2026-12-07T22:32:37.246919",
+      "duration_s": 5.2,
+      "input_tokens": 2161,
+      "output_tokens": 545,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 1935,
+      "cost_usd": 0.014609,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "summary": "Recomendo aprovar com ressalvas: o orçamento cobre o escopo (item 1 com 5 lâmpadas T8 18W a R$ 22,00 e item 2 com mão de obra de 5 trocas a R$ 25,00, ambos iguais à LPU, sem valor divergente), mas as fotos não comprovam o resultado. O Anexo 3 mostra painéis LED quadrados embutidos e nenhuma lâmpada tubular instalada (0 de 5 cobradas), e a foto do antes (Anexo 2) mostra um escritório, não o corredor. O Anexo 5 mostra luminárias completas retiradas, o que sugere serviço diferente do orçado, e o Anexo 4 é só uma etiqueta de embalagem. O certificado de conclusão está com a descrição da solução cortada, e o chamado foi aberto com o sintoma \"Iluminação deficiente\" quando o mais preciso seria \"Lâmpada queimada\".",
+        "supplier_message": "Enviar foto do corredor com as 5 lâmpadas tubulares T8 novas instaladas e acesas, que permita identificar o local; enviar foto do antes que mostre o corredor e as lâmpadas queimadas; esclarecer a retirada das luminárias completas vista no Anexo 5 e informar se houve serviço além das 5 trocas orçadas; explicar por que o Anexo 3 mostra painéis LED quadrados embutidos e não lâmpadas tubulares; reenviar o certificado de conclusão com a descrição da solução completa."
+      }
+    }
+  ],
+  "duration_s": 63.83,
+  "stage_durations_s": {
+    "checklist": 19.482,
+    "scope": 4.405,
+    "related": 0.001,
+    "quote": 5.533,
+    "contract": 0.005,
+    "photos": 16.421,
+    "documents": 6.921,
+    "coherence": 5.824,
+    "score": 0.002,
+    "assessment": 5.215
+  },
+  "cost_usd": 0.164809,
+  "cost_brl": 0.89
+}

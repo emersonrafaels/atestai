@@ -1,0 +1,906 @@
+{
+  "ticket_id": "02000010",
+  "workstream": "SISR",
+  "category": "cctv_and_alarm",
+  "symptom": "preventive_maintenance",
+  "maintenance_type": "preventive",
+  "moment": "execution",
+  "branch": {
+    "code": "3967",
+    "name": "Itaú Ag. Santo Amaro",
+    "environment": "agência inteira"
+  },
+  "supplier": "Fornecedor Iota Segurança Eletrônica Ltda.",
+  "quoted_value": 565.0,
+  "requested_scope": "Preventiva semestral do sistema de segurança da agência: teste das 5 câmeras e dos sensores do alarme, com relatório.",
+  "generated_at": "2026-12-07T23:29:12.846745",
+  "rubric_version": "2026-12-v15",
+  "prompts_version": "2026-12-v25",
+  "config_signature": "74f7642a07a6",
+  "phase": 2,
+  "mode": "api",
+  "batch_mode": "sync",
+  "models": {
+    "main": "anthropic:claude-sonnet-5-5",
+    "fast": "anthropic:claude-sonnet-5-5"
+  },
+  "run_id": "20261207-232734-3d8c",
+  "record_id": 124,
+  "checklist": {
+    "category": "cctv_and_alarm",
+    "maintenance": "preventive",
+    "moment": "execution",
+    "complete": true,
+    "uploaded": 4,
+    "total": 4,
+    "requirements": [
+      {
+        "id": "quote",
+        "description": "Orçamento na planilha Excel padrão",
+        "met": true,
+        "attachments": [
+          "Orcamento_IOT-V0010.xlsx"
+        ]
+      },
+      {
+        "id": "screen_photo",
+        "description": "Tela do gravador com as câmeras testadas",
+        "met": true,
+        "attachments": [
+          "IMG_20261030_084549.jpg"
+        ]
+      },
+      {
+        "id": "panel_photo",
+        "description": "Foto da central de alarme ou do teclado",
+        "met": true,
+        "attachments": [
+          "IMG_20261030_095243.jpg"
+        ]
+      },
+      {
+        "id": "report",
+        "description": "Relatório da preventiva",
+        "met": true,
+        "attachments": [
+          "IMG_20261031_190300.jpg"
+        ]
+      }
+    ],
+    "missing": []
+  },
+  "attachments": [
+    {
+      "index": 1,
+      "name": "Orcamento_IOT-V0010.xlsx",
+      "category": "quote_doc",
+      "moment": "undetermined",
+      "readable": true,
+      "short_description": "Orçamento IOT-V0010: 3 itens, R$ 565.00"
+    },
+    {
+      "index": 2,
+      "name": "IMG_20261030_084549.jpg",
+      "category": "cctv_screen_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Monitor do gravador exibindo as 5 câmeras com imagem nítida"
+    },
+    {
+      "index": 3,
+      "name": "IMG_20261030_095243.jpg",
+      "category": "alarm_panel_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Central de alarme GIGA e teclado com LEDs acesos na parede"
+    },
+    {
+      "index": 4,
+      "name": "IMG_20261031_190300.jpg",
+      "category": "completion_certificate_doc",
+      "moment": "undetermined",
+      "readable": true,
+      "short_description": "Relatório de preventiva com declaração de conclusão, assinatura e carimbo da agência"
+    }
+  ],
+  "recommendation": "return_to_supplier",
+  "recommendation_reason": "O fornecedor precisa ajustar: serviço pedido no chamado sem item no orçamento",
+  "score": 75,
+  "grades": {
+    "scope": 58,
+    "quote": 85,
+    "photos": 74
+  },
+  "confidence": "medium",
+  "confidence_reducers": [
+    "after_photo_unconfirmed_location"
+  ],
+  "findings": [
+    {
+      "kind": "scope_not_quoted",
+      "validation": "scope",
+      "severity": "critical",
+      "discount": 42,
+      "description": "Serviço pedido no chamado sem item no orçamento",
+      "evidence": "Pedido no chamado sem item no orçamento: Verificar a gravação no NVR; Verificar a comunicação da central",
+      "reference": "escopo × orçamento",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": true,
+      "review": false,
+      "caveats": false,
+      "extent": 0.417,
+      "extent_label": "2 sem item e 1 só em parte de 6 serviços pedidos"
+    },
+    {
+      "kind": "after_photo_unconfirmed_location",
+      "validation": "photos",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Foto do depois sem local confirmado",
+      "evidence": "O Anexo 2 mostra as 5 câmeras com imagem nítida e funcionando, o que atende a parte das câmeras. A data na tela do NVR (03/10/2026) é anterior à abertura do chamado (28/10) e diverge da data da foto (30/10), o que enfraquece a prova de que o teste foi feito neste atendimento. O Anexo 3 mostra apenas a central de alarme, sem indicar comunicação funcionando. Não há foto de nenhum sensor testado, nem de gravação do NVR, nem o relatório da preventiva com resultado de cada teste. Por isso o resultado só é comprovado em parte.",
+      "reference": "",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": true,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "item_without_photo",
+      "validation": "photos",
+      "severity": "medium",
+      "discount": 11,
+      "description": "Item cobrado sem evidência fotográfica",
+      "evidence": "Nenhuma foto evidencia: 3. Teste preventivo de sensor (5 un)",
+      "reference": "item 3",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.5,
+      "extent_label": "1 de 2 itens"
+    },
+    {
+      "kind": "solution_partially_coherent",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Solução resolve só parte do problema relatado",
+      "evidence": "A solução descrita e o orçamento (visita, 5 testes de câmera e 5 de sensor) são adequados a uma preventiva, mas a comprovação cobre só parte: o relatório atesta apenas as 5 câmeras, sem resultado dos sensores, do NVR e da central, nem relatório fotográfico. A foto do NVR mostra 5 câmeras com imagem, porém com data 03/10/2026 que precisa de esclarecimento, e a foto da central não prova a comunicação.",
+      "reference": "solução",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": true,
+      "extent": 1.0,
+      "extent_label": ""
+    }
+  ],
+  "amount_at_issue": 0.0,
+  "amount_at_issue_pct": 0.0,
+  "scope": {
+    "local": "Agência inteira (Itaú Ag. Santo Amaro, ponto 3967)",
+    "environment": "Sistema de segurança da agência (câmeras, sensores do alarme, NVR e central de alarme)",
+    "equipment": "5 câmeras, sensores do alarme, NVR e central de alarme",
+    "requested_services": [
+      "Realizar a preventiva semestral do sistema de segurança da agência",
+      "Testar as 5 câmeras",
+      "Testar os sensores do alarme",
+      "Verificar a gravação no NVR",
+      "Verificar a comunicação da central",
+      "Emitir relatório da preventiva com registro fotográfico"
+    ],
+    "mentioned_quantities": [
+      {
+        "description": "Câmeras a testar",
+        "quantity": 5.0,
+        "unit": "unidade"
+      }
+    ],
+    "acceptance_criteria": [
+      "As 5 câmeras foram testadas, cada uma com resultado registrado",
+      "Os sensores do alarme foram testados, cada um com resultado registrado",
+      "A gravação no NVR foi verificada e está funcionando",
+      "A comunicação da central de alarme foi verificada e está funcionando",
+      "O relatório da preventiva foi entregue, com relatório fotográfico, cobrindo câmeras, sensores, NVR e central",
+      "O orçamento ou a cobrança corresponde a uma preventiva de teste e verificação, sem itens de troca de peças ou materiais que não foram pedidos"
+    ],
+    "expected_evidence": [
+      "Fotos ou capturas de imagem de cada uma das 5 câmeras mostrando imagem nítida e funcionando",
+      "Foto ou captura da tela do NVR mostrando a gravação em funcionamento",
+      "Fotos dos sensores do alarme testados, com identificação de cada um",
+      "Foto ou registro da central de alarme mostrando a comunicação funcionando",
+      "Relatório da preventiva com relatório fotográfico, assinado ou datado, com o resultado de cada teste"
+    ],
+    "before_evidence_applicable": false,
+    "consistent_with_category_symptom": true,
+    "coherence_note": "",
+    "vague_scope": false,
+    "vague_reason": ""
+  },
+  "items": [
+    {
+      "n": 1,
+      "description": "Visita técnica e deslocamento",
+      "unit": "vb",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 280.0,
+      "total_value": 280.0,
+      "classification": "compliant",
+      "reason": "Visita técnica e deslocamento são necessários para a preventiva presencial na agência.",
+      "lpu_code": "SIS-001",
+      "reference_price": 280.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 1.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    },
+    {
+      "n": 2,
+      "description": "Teste preventivo de câmera",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 5.0,
+      "unit_value": 35.0,
+      "total_value": 175.0,
+      "classification": "compliant",
+      "reason": "Teste preventivo das 5 câmeras, que é exatamente o serviço pedido, com uma unidade por câmera.",
+      "lpu_code": "CFTV-007",
+      "reference_price": 35.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 5.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    },
+    {
+      "n": 3,
+      "description": "Teste preventivo de sensor",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 5.0,
+      "unit_value": 22.0,
+      "total_value": 110.0,
+      "classification": "compliant",
+      "reason": "Teste preventivo dos sensores do alarme, serviço pedido; a quantidade de 5 sensores é plausível, mas o chamado não informa quantos sensores existem.",
+      "lpu_code": "ALA-001",
+      "reference_price": 22.0,
+      "similar_lpu": null,
+      "expected_quantity_max": null,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    }
+  ],
+  "quote_notes": [
+    "Coberto só em parte: Emitir relatório da preventiva com registro fotográfico (O relatório não tem item próprio; pode estar incluído na visita técnica, mas a entrega do relatório fotográfico precisa ser comprovada nos documentos de conclusão.)",
+    "Orçamento enxuto (R$ 565,00), todos os itens são da LPU e aderentes a uma preventiva de teste, sem troca de peças. Pontos de atenção: o chamado não informa o número de sensores do alarme (5 no item 3), e não há item específico para verificação do NVR, da central e para o relatório; devem ser comprovados pelas evidências e pelo relatório de conclusão. Não foram enviadas fotos para análise neste retorno."
+  ],
+  "service_coverage": [
+    {
+      "n": 1,
+      "service": "Realizar a preventiva semestral do sistema de segurança da agência",
+      "items": [
+        1,
+        2,
+        3
+      ],
+      "covered": "yes",
+      "note": "Visita técnica mais os testes de câmeras e sensores formam a preventiva, sem troca de peças ou itens não pedidos."
+    },
+    {
+      "n": 2,
+      "service": "Testar as 5 câmeras",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 2 cobra o teste de 5 câmeras, igual ao número pedido."
+    },
+    {
+      "n": 3,
+      "service": "Testar os sensores do alarme",
+      "items": [
+        3
+      ],
+      "covered": "yes",
+      "note": "O item 3 cobra o teste de 5 sensores; o chamado não informa o total de sensores, então a quantidade não pode ser confrontada."
+    },
+    {
+      "n": 4,
+      "service": "Verificar a gravação no NVR",
+      "items": [],
+      "covered": "no",
+      "note": "Não há item específico para verificar o NVR; pode estar incluído na visita técnica ou nos testes, mas o orçamento não deixa isso claro e a evidência deve comprovar a verificação."
+    },
+    {
+      "n": 5,
+      "service": "Verificar a comunicação da central",
+      "items": [],
+      "covered": "no",
+      "note": "Não há item específico para a comunicação da central de alarme; só pode ser aceito se estiver incluído na visita técnica ou nos testes, e depende da evidência apresentada."
+    },
+    {
+      "n": 6,
+      "service": "Emitir relatório da preventiva com registro fotográfico",
+      "items": [
+        1
+      ],
+      "covered": "partial",
+      "note": "O relatório não tem item próprio; pode estar incluído na visita técnica, mas a entrega do relatório fotográfico precisa ser comprovada nos documentos de conclusão."
+    }
+  ],
+  "photos": [
+    {
+      "file": "IMG_20261030_084549.jpg",
+      "environment": "Tela de monitor do sistema de CFTV (mosaico do NVR) com imagens internas da agência e do estacionamento externo",
+      "what_it_shows": "Mosaico com 5 câmeras, todas com imagem nítida: CAM 01 e CAM 02 mostram a área dos caixas eletrônicos, CAM 03 e CAM 05 o estacionamento externo, CAM 04 o backoffice com mesas e cadeiras. A tela exibe a data 03/10/2026 10:41:07.",
+      "moment": "undetermined",
+      "readable": true,
+      "matches_scope": "yes",
+      "reason": "As 5 câmeras aparecem com imagem nítida e funcionando, com a identidade visual do Itaú, o que confere com o escopo. O momento fica indeterminado: o rótulo da foto diz 30/10/2026, mas a data na tela do NVR é 03/10/2026, anterior à abertura do chamado (28/10). Pode ser relógio do NVR desajustado ou imagem antiga. A foto não mostra gravação ou reprodução no NVR, só a imagem ao vivo.",
+      "covered_items": [
+        2
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-30T08:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261030_095243.jpg",
+      "environment": "Corredor interno da agência, com a central de alarme e o teclado na parede",
+      "what_it_shows": "Central de alarme da marca GIGA fechada, com LEDs de status, e teclado com display azul e teclas iluminadas. O texto do display não dá para ler.",
+      "moment": "after",
+      "readable": true,
+      "matches_scope": "partial",
+      "reason": "É a central de alarme do contexto do escopo, mas a foto não comprova a comunicação funcionando: o display está ilegível e não há registro de teste. Também não mostra nenhum sensor testado nem sua identificação.",
+      "covered_items": [],
+      "contradicts_report": "",
+      "exif_date": "2026-10-30T09:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    }
+  ],
+  "photo_summary": {
+    "has_before_photo": false,
+    "problem_assessment": "Trata-se de preventiva semestral, sem defeito relatado e sem impedimento de abertura. Não há problema a avaliar nas fotos. O orçamento (visita, 5 testes de câmera e 5 de sensor) é coerente com o escopo e não traz troca de peças, mas a evidência dos sensores não existe.",
+    "done_justification": "O Anexo 2 mostra as 5 câmeras com imagem nítida e funcionando, o que atende a parte das câmeras. A data na tela do NVR (03/10/2026) é anterior à abertura do chamado (28/10) e diverge da data da foto (30/10), o que enfraquece a prova de que o teste foi feito neste atendimento. O Anexo 3 mostra apenas a central de alarme, sem indicar comunicação funcionando. Não há foto de nenhum sensor testado, nem de gravação do NVR, nem o relatório da preventiva com resultado de cada teste. Por isso o resultado só é comprovado em parte.",
+    "done_service": "partial",
+    "items_without_photo": [
+      3
+    ],
+    "quantity_checks": [
+      {
+        "item": 2,
+        "what_was_counted": "câmeras com imagem nítida no mosaico do NVR",
+        "per_photo": "Anexo 2: 5 (CAM 01 a CAM 05); Anexo 3: 0",
+        "count_seen": 5.0,
+        "estimated_quantity": 5.0,
+        "reasoning": "As 5 câmeras cobradas aparecem identificadas e com imagem nítida no mosaico, o que bate com as 5 un. A ressalva é a data divergente na tela do NVR e a ausência de registro individual do resultado de cada câmera."
+      },
+      {
+        "item": 3,
+        "what_was_counted": "sensores do alarme testados e identificados",
+        "per_photo": "Anexo 2: 0; Anexo 3: 0 (aparece só a central e o teclado)",
+        "count_seen": 0.0,
+        "estimated_quantity": 0.0,
+        "reasoning": "Nenhuma foto mostra sensor, teste de sensor ou identificação de sensor; a central e o teclado não contam como sensores. Portanto, nada comprova as 5 un cobradas."
+      }
+    ],
+    "notes": "Faltam o relatório fotográfico assinado ou datado com resultado de cada teste, a prova da gravação no NVR (tela de reprodução com data e hora corretas), a prova da comunicação da central e as fotos dos sensores com identificação. A data 03/10/2026 na tela do NVR precisa de esclarecimento do fornecedor: relógio desajustado ou imagem de outra data. A foto do antes não se aplica a este escopo."
+  },
+  "documents": [
+    {
+      "file": "IMG_20261031_190300.jpg",
+      "kind": "service_report",
+      "handwritten": false,
+      "legible": "yes",
+      "transcription": "RELATÓRIO DE MANUTENÇÃO PREVENTIVA\nChamado: 02000010\nAgência: Itaú Ag. Santo Amaro (3967)\nCâmeras testadas: 5 de 5 — OK\nData: 31/10/2026\nDeclaramos que o serviço acima foi executado e conferido no local, nas condições descritas.\n[assinatura] [carimbo \"AG.\"]\nAssinatura do responsável pela agência",
+      "issuer": "",
+      "service_date": "31/10/2026",
+      "start_time": "",
+      "end_time": "",
+      "branch": "Itaú Ag. Santo Amaro (3967)",
+      "problem": "",
+      "solution": "Câmeras testadas: 5 de 5 — OK. Declaração de que o serviço foi executado e conferido no local.",
+      "has_signature": true,
+      "service_status": "yes",
+      "prices": [],
+      "answers": [],
+      "matches_ticket": "partial",
+      "divergences": [
+        "O relatório cita apenas as câmeras (5 de 5 testadas, OK); não há resultado dos sensores do alarme, da gravação no NVR nem da comunicação da central, que fazem parte do escopo e dos critérios de aceite.",
+        "Não há relatório fotográfico nem resultado individual por câmera, como o escopo pede.",
+        "O orçamento cobra 5 testes de sensor (item 3), mas o relatório não menciona nenhum sensor testado.",
+        "Não aparece o nome do fornecedor nem horário de atendimento no documento."
+      ],
+      "reason": "Chamado e agência conferem e a execução é declarada com assinatura e carimbo da agência, mas o relatório cobre só as câmeras e não os sensores, o NVR e a central."
+    }
+  ],
+  "related": {
+    "window_days": 60,
+    "include_still_open": true,
+    "min_probability": 70,
+    "show_probability": 40,
+    "candidates_found": 0,
+    "tickets": [],
+    "skipped": "o conjunto itau fica fora da comparação (agência e data sorteadas pelo gerador)"
+  },
+  "coherence": {
+    "reported_problem": "Preventiva semestral do sistema de segurança (5 câmeras, sensores do alarme, NVR e central), sem defeito relatado.",
+    "cause": "undetermined",
+    "cause_evidence": "",
+    "category_fits": true,
+    "symptom_fits": true,
+    "suggested_category": "",
+    "suggested_symptom": "",
+    "classification_note": "Trata-se de preventiva de câmeras, sensores, NVR e central, sem defeito relatado; a categoria \"CFTV e alarme\" e o sintoma \"Manutenção preventiva\" correspondem ao serviço.",
+    "solution": "Teste de cada câmera e sensor, verificação da gravação no NVR e da comunicação da central, com relatório fotográfico; orçamento de visita técnica, 5 testes de câmera e 5 testes de sensor.",
+    "solution_coherent": "partial",
+    "solution_note": "A solução descrita e o orçamento (visita, 5 testes de câmera e 5 de sensor) são adequados a uma preventiva, mas a comprovação cobre só parte: o relatório atesta apenas as 5 câmeras, sem resultado dos sensores, do NVR e da central, nem relatório fotográfico. A foto do NVR mostra 5 câmeras com imagem, porém com data 03/10/2026 que precisa de esclarecimento, e a foto da central não prova a comunicação.",
+    "ticket_cause": ""
+  },
+  "contract": {
+    "found": false,
+    "note": "Sem contrato publicado de Fornecedor Iota Segurança Eletrônica Ltda. para CFTV e alarme vigente em 28/10/2026",
+    "contract_id": null,
+    "key": "",
+    "version": "",
+    "supplier_name": "",
+    "categories": [],
+    "valid_from": null,
+    "valid_to": null,
+    "object": "",
+    "object_fits": "",
+    "pdf_sha": "",
+    "pdf_name": ""
+  },
+  "summary": "Recomendo devolver ao fornecedor: o escopo pede verificar a gravação no NVR e a comunicação da central, e o orçamento não tem item para nenhum dos dois, além de o relatório fotográfico não ter item próprio. Os preços batem com a LPU (visita R$ 280,00, câmera R$ 35,00, sensor R$ 22,00), sem valor divergente (R$ 0,00). O item 2 (5 câmeras) é comprovado pelo Anexo 2, mas a tela do NVR mostra 03/10/2026, anterior à abertura (28/10) e divergente da data da foto (30/10). Nenhuma foto mostra os 5 sensores cobrados no item 3, e o relatório cita só as câmeras, sem resultado de sensores, NVR e central.",
+  "supplier_message": "Enviar fotos dos 5 sensores testados, com identificação de cada um; apresentar a prova da gravação no NVR, com tela de reprodução em data e hora corretas; esclarecer a data 03/10/2026 na tela do NVR (relógio desajustado ou imagem de outra data); comprovar a comunicação da central de alarme, pois a foto enviada mostra só a central; reenviar o relatório da preventiva com resultado individual de cada câmera, de cada sensor, do NVR e da central, com relatório fotográfico, nome do fornecedor e horário de atendimento; informar se a verificação do NVR, da central e o relatório estão incluídos na visita técnica (item 1) ou nos testes, já que não há item específico no orçamento; confirmar o total de sensores do alarme, que o chamado não informa, para validar as 5 unidades do item 3.",
+  "llm_calls": [
+    {
+      "task": "identify_attachments",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "dee683a11802",
+      "schema_hash": "cc0bb58f3035",
+      "start": "2026-12-07T23:28:19.904768",
+      "duration_s": 5.62,
+      "input_tokens": 5860,
+      "output_tokens": 604,
+      "cache_read_tokens": 2325,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.017993,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "attachments": [
+          {
+            "index": 2,
+            "category": "cctv_screen_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Monitor do gravador exibindo as 5 câmeras com imagem nítida"
+          },
+          {
+            "index": 3,
+            "category": "alarm_panel_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Central de alarme GIGA e teclado com LEDs acesos na parede"
+          },
+          {
+            "index": 4,
+            "category": "completion_certificate_doc",
+            "moment": "undetermined",
+            "readable": true,
+            "short_description": "Relatório de preventiva com declaração de conclusão, assinatura e carimbo da agência"
+          }
+        ]
+      }
+    },
+    {
+      "task": "scope",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "9588834ce161",
+      "schema_hash": "6e0cef5ecc36",
+      "start": "2026-12-07T23:28:25.541490",
+      "duration_s": 5.31,
+      "input_tokens": 402,
+      "output_tokens": 682,
+      "cache_read_tokens": 3305,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.007954,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "local": "Agência inteira (Itaú Ag. Santo Amaro, ponto 3967)",
+        "environment": "Sistema de segurança da agência (câmeras, sensores do alarme, NVR e central de alarme)",
+        "equipment": "5 câmeras, sensores do alarme, NVR e central de alarme",
+        "requested_services": [
+          "Realizar a preventiva semestral do sistema de segurança da agência",
+          "Testar as 5 câmeras",
+          "Testar os sensores do alarme",
+          "Verificar a gravação no NVR",
+          "Verificar a comunicação da central",
+          "Emitir relatório da preventiva com registro fotográfico"
+        ],
+        "mentioned_quantities": [
+          {
+            "description": "Câmeras a testar",
+            "quantity": 5.0,
+            "unit": "unidade"
+          }
+        ],
+        "acceptance_criteria": [
+          "As 5 câmeras foram testadas, cada uma com resultado registrado",
+          "Os sensores do alarme foram testados, cada um com resultado registrado",
+          "A gravação no NVR foi verificada e está funcionando",
+          "A comunicação da central de alarme foi verificada e está funcionando",
+          "O relatório da preventiva foi entregue, com relatório fotográfico, cobrindo câmeras, sensores, NVR e central",
+          "O orçamento ou a cobrança corresponde a uma preventiva de teste e verificação, sem itens de troca de peças ou materiais que não foram pedidos"
+        ],
+        "expected_evidence": [
+          "Fotos ou capturas de imagem de cada uma das 5 câmeras mostrando imagem nítida e funcionando",
+          "Foto ou captura da tela do NVR mostrando a gravação em funcionamento",
+          "Fotos dos sensores do alarme testados, com identificação de cada um",
+          "Foto ou registro da central de alarme mostrando a comunicação funcionando",
+          "Relatório da preventiva com relatório fotográfico, assinado ou datado, com o resultado de cada teste"
+        ],
+        "before_evidence_applicable": false,
+        "consistent_with_category_symptom": true,
+        "coherence_note": "",
+        "vague_scope": false,
+        "vague_reason": ""
+      }
+    },
+    {
+      "task": "quote_review",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "92e056ee069d",
+      "schema_hash": "ced1d77792bc",
+      "start": "2026-12-07T23:28:30.891467",
+      "duration_s": 7.18,
+      "input_tokens": 1362,
+      "output_tokens": 1137,
+      "cache_read_tokens": 4713,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.014565,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "items": [
+          {
+            "n": 1,
+            "classification": "compliant",
+            "reason": "Visita técnica e deslocamento são necessários para a preventiva presencial na agência.",
+            "expected_quantity_max": 1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "SIS-001",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 2,
+            "classification": "compliant",
+            "reason": "Teste preventivo das 5 câmeras, que é exatamente o serviço pedido, com uma unidade por câmera.",
+            "expected_quantity_max": 5.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "CFTV-007",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 3,
+            "classification": "compliant",
+            "reason": "Teste preventivo dos sensores do alarme, serviço pedido; a quantidade de 5 sensores é plausível, mas o chamado não informa quantos sensores existem.",
+            "expected_quantity_max": -1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "ALA-001",
+            "similar_lpu_code": "NO_REFERENCE"
+          }
+        ],
+        "service_coverage": [
+          {
+            "n": 1,
+            "service": "Realizar a preventiva semestral do sistema de segurança da agência",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "covered": "yes",
+            "note": "Visita técnica mais os testes de câmeras e sensores formam a preventiva, sem troca de peças ou itens não pedidos."
+          },
+          {
+            "n": 2,
+            "service": "Testar as 5 câmeras",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 2 cobra o teste de 5 câmeras, igual ao número pedido."
+          },
+          {
+            "n": 3,
+            "service": "Testar os sensores do alarme",
+            "items": [
+              3
+            ],
+            "covered": "yes",
+            "note": "O item 3 cobra o teste de 5 sensores; o chamado não informa o total de sensores, então a quantidade não pode ser confrontada."
+          },
+          {
+            "n": 4,
+            "service": "Verificar a gravação no NVR",
+            "items": [],
+            "covered": "no",
+            "note": "Não há item específico para verificar o NVR; pode estar incluído na visita técnica ou nos testes, mas o orçamento não deixa isso claro e a evidência deve comprovar a verificação."
+          },
+          {
+            "n": 5,
+            "service": "Verificar a comunicação da central",
+            "items": [],
+            "covered": "no",
+            "note": "Não há item específico para a comunicação da central de alarme; só pode ser aceito se estiver incluído na visita técnica ou nos testes, e depende da evidência apresentada."
+          },
+          {
+            "n": 6,
+            "service": "Emitir relatório da preventiva com registro fotográfico",
+            "items": [
+              1
+            ],
+            "covered": "partial",
+            "note": "O relatório não tem item próprio; pode estar incluído na visita técnica, mas a entrega do relatório fotográfico precisa ser comprovada nos documentos de conclusão."
+          }
+        ],
+        "notes": "Orçamento enxuto (R$ 565,00), todos os itens são da LPU e aderentes a uma preventiva de teste, sem troca de peças. Pontos de atenção: o chamado não informa o número de sensores do alarme (5 no item 3), e não há item específico para verificação do NVR, da central e para o relatório; devem ser comprovados pelas evidências e pelo relatório de conclusão. Não foram enviadas fotos para análise neste retorno."
+      }
+    },
+    {
+      "task": "photos",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "20255f150db2",
+      "schema_hash": "e812f8e18dff",
+      "start": "2026-12-07T23:28:38.192819",
+      "duration_s": 19.91,
+      "input_tokens": 4673,
+      "output_tokens": 2594,
+      "cache_read_tokens": 5556,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.035842,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "photos": [
+          {
+            "index": 2,
+            "environment": "Tela de monitor do sistema de CFTV (mosaico do NVR) com imagens internas da agência e do estacionamento externo",
+            "what_it_shows": "Mosaico com 5 câmeras, todas com imagem nítida: CAM 01 e CAM 02 mostram a área dos caixas eletrônicos, CAM 03 e CAM 05 o estacionamento externo, CAM 04 o backoffice com mesas e cadeiras. A tela exibe a data 03/10/2026 10:41:07.",
+            "moment": "undetermined",
+            "readable": true,
+            "matches_scope": "yes",
+            "reason": "As 5 câmeras aparecem com imagem nítida e funcionando, com a identidade visual do Itaú, o que confere com o escopo. O momento fica indeterminado: o rótulo da foto diz 30/10/2026, mas a data na tela do NVR é 03/10/2026, anterior à abertura do chamado (28/10). Pode ser relógio do NVR desajustado ou imagem antiga. A foto não mostra gravação ou reprodução no NVR, só a imagem ao vivo.",
+            "covered_items": [
+              2
+            ],
+            "contradicts_report": ""
+          },
+          {
+            "index": 3,
+            "environment": "Corredor interno da agência, com a central de alarme e o teclado na parede",
+            "what_it_shows": "Central de alarme da marca GIGA fechada, com LEDs de status, e teclado com display azul e teclas iluminadas. O texto do display não dá para ler.",
+            "moment": "after",
+            "readable": true,
+            "matches_scope": "partial",
+            "reason": "É a central de alarme do contexto do escopo, mas a foto não comprova a comunicação funcionando: o display está ilegível e não há registro de teste. Também não mostra nenhum sensor testado nem sua identificação.",
+            "covered_items": [],
+            "contradicts_report": ""
+          }
+        ],
+        "has_before_photo": false,
+        "problem_assessment": "Trata-se de preventiva semestral, sem defeito relatado e sem impedimento de abertura. Não há problema a avaliar nas fotos. O orçamento (visita, 5 testes de câmera e 5 de sensor) é coerente com o escopo e não traz troca de peças, mas a evidência dos sensores não existe.",
+        "done_justification": "O Anexo 2 mostra as 5 câmeras com imagem nítida e funcionando, o que atende a parte das câmeras. A data na tela do NVR (03/10/2026) é anterior à abertura do chamado (28/10) e diverge da data da foto (30/10), o que enfraquece a prova de que o teste foi feito neste atendimento. O Anexo 3 mostra apenas a central de alarme, sem indicar comunicação funcionando. Não há foto de nenhum sensor testado, nem de gravação do NVR, nem o relatório da preventiva com resultado de cada teste. Por isso o resultado só é comprovado em parte.",
+        "done_service": "partial",
+        "items_without_photo": [
+          3
+        ],
+        "quantity_checks": [
+          {
+            "item": 2,
+            "what_was_counted": "câmeras com imagem nítida no mosaico do NVR",
+            "per_photo": "Anexo 2: 5 (CAM 01 a CAM 05); Anexo 3: 0",
+            "count_seen": 5.0,
+            "estimated_quantity": 5.0,
+            "reasoning": "As 5 câmeras cobradas aparecem identificadas e com imagem nítida no mosaico, o que bate com as 5 un. A ressalva é a data divergente na tela do NVR e a ausência de registro individual do resultado de cada câmera."
+          },
+          {
+            "item": 3,
+            "what_was_counted": "sensores do alarme testados e identificados",
+            "per_photo": "Anexo 2: 0; Anexo 3: 0 (aparece só a central e o teclado)",
+            "count_seen": 0.0,
+            "estimated_quantity": 0.0,
+            "reasoning": "Nenhuma foto mostra sensor, teste de sensor ou identificação de sensor; a central e o teclado não contam como sensores. Portanto, nada comprova as 5 un cobradas."
+          }
+        ],
+        "notes": "Faltam o relatório fotográfico assinado ou datado com resultado de cada teste, a prova da gravação no NVR (tela de reprodução com data e hora corretas), a prova da comunicação da central e as fotos dos sensores com identificação. A data 03/10/2026 na tela do NVR precisa de esclarecimento do fornecedor: relógio desajustado ou imagem de outra data. A foto do antes não se aplica a este escopo."
+      }
+    },
+    {
+      "task": "documents",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "32842275beab",
+      "schema_hash": "3e468d67db1f",
+      "start": "2026-12-07T23:28:58.429103",
+      "duration_s": 5.7,
+      "input_tokens": 2842,
+      "output_tokens": 731,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 4820,
+      "cost_usd": 0.025044,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "documents": [
+          {
+            "index": 4,
+            "kind": "service_report",
+            "handwritten": false,
+            "legible": "yes",
+            "transcription": "RELATÓRIO DE MANUTENÇÃO PREVENTIVA\nChamado: 02000010\nAgência: Itaú Ag. Santo Amaro (3967)\nCâmeras testadas: 5 de 5 — OK\nData: 31/10/2026\nDeclaramos que o serviço acima foi executado e conferido no local, nas condições descritas.\n[assinatura] [carimbo \"AG.\"]\nAssinatura do responsável pela agência",
+            "issuer": "",
+            "service_date": "31/10/2026",
+            "start_time": "",
+            "end_time": "",
+            "branch": "Itaú Ag. Santo Amaro (3967)",
+            "problem": "",
+            "solution": "Câmeras testadas: 5 de 5 — OK. Declaração de que o serviço foi executado e conferido no local.",
+            "has_signature": true,
+            "service_status": "yes",
+            "prices": [],
+            "answers": [],
+            "matches_ticket": "partial",
+            "divergences": [
+              "O relatório cita apenas as câmeras (5 de 5 testadas, OK); não há resultado dos sensores do alarme, da gravação no NVR nem da comunicação da central, que fazem parte do escopo e dos critérios de aceite.",
+              "Não há relatório fotográfico nem resultado individual por câmera, como o escopo pede.",
+              "O orçamento cobra 5 testes de sensor (item 3), mas o relatório não menciona nenhum sensor testado.",
+              "Não aparece o nome do fornecedor nem horário de atendimento no documento."
+            ],
+            "reason": "Chamado e agência conferem e a execução é declarada com assinatura e carimbo da agência, mas o relatório cobre só as câmeras e não os sensores, o NVR e a central."
+          }
+        ],
+        "notes": "Documento único, impresso, legível, datado de 31/10/2026 (mesma data do envio do fornecedor). Declara execução e tem assinatura do responsável pela agência com carimbo. Cobertura parcial do escopo: só as câmeras aparecem. Faltam sensores, NVR, central e o relatório fotográfico."
+      }
+    },
+    {
+      "task": "coherence",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "3e024ad8c774",
+      "schema_hash": "59b133b00691",
+      "start": "2026-12-07T23:29:04.154070",
+      "duration_s": 3.66,
+      "input_tokens": 2482,
+      "output_tokens": 468,
+      "cache_read_tokens": 3417,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.009986,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "reported_problem": "Preventiva semestral do sistema de segurança (5 câmeras, sensores do alarme, NVR e central), sem defeito relatado.",
+        "cause": "undetermined",
+        "cause_evidence": "",
+        "category_fits": true,
+        "symptom_fits": true,
+        "suggested_category": "",
+        "suggested_symptom": "",
+        "classification_note": "Trata-se de preventiva de câmeras, sensores, NVR e central, sem defeito relatado; a categoria \"CFTV e alarme\" e o sintoma \"Manutenção preventiva\" correspondem ao serviço.",
+        "solution": "Teste de cada câmera e sensor, verificação da gravação no NVR e da comunicação da central, com relatório fotográfico; orçamento de visita técnica, 5 testes de câmera e 5 testes de sensor.",
+        "solution_coherent": "partial",
+        "solution_note": "A solução descrita e o orçamento (visita, 5 testes de câmera e 5 de sensor) são adequados a uma preventiva, mas a comprovação cobre só parte: o relatório atesta apenas as 5 câmeras, sem resultado dos sensores, do NVR e da central, nem relatório fotográfico. A foto do NVR mostra 5 câmeras com imagem, porém com data 03/10/2026 que precisa de esclarecimento, e a foto da central não prova a comunicação."
+      }
+    },
+    {
+      "task": "assessment",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "2f4fd9e0df99",
+      "schema_hash": "54e4cbe91987",
+      "start": "2026-12-07T23:29:07.837951",
+      "duration_s": 5.0,
+      "input_tokens": 2907,
+      "output_tokens": 583,
+      "cache_read_tokens": 1935,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.011838,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "summary": "Recomendo devolver ao fornecedor: o escopo pede verificar a gravação no NVR e a comunicação da central, e o orçamento não tem item para nenhum dos dois, além de o relatório fotográfico não ter item próprio. Os preços batem com a LPU (visita R$ 280,00, câmera R$ 35,00, sensor R$ 22,00), sem valor divergente (R$ 0,00). O item 2 (5 câmeras) é comprovado pelo Anexo 2, mas a tela do NVR mostra 03/10/2026, anterior à abertura (28/10) e divergente da data da foto (30/10). Nenhuma foto mostra os 5 sensores cobrados no item 3, e o relatório cita só as câmeras, sem resultado de sensores, NVR e central.",
+        "supplier_message": "Enviar fotos dos 5 sensores testados, com identificação de cada um; apresentar a prova da gravação no NVR, com tela de reprodução em data e hora corretas; esclarecer a data 03/10/2026 na tela do NVR (relógio desajustado ou imagem de outra data); comprovar a comunicação da central de alarme, pois a foto enviada mostra só a central; reenviar o relatório da preventiva com resultado individual de cada câmera, de cada sensor, do NVR e da central, com relatório fotográfico, nome do fornecedor e horário de atendimento; informar se a verificação do NVR, da central e o relatório estão incluídos na visita técnica (item 1) ou nos testes, já que não há item específico no orçamento; confirmar o total de sensores do alarme, que o chamado não informa, para validar as 5 unidades do item 3."
+      }
+    }
+  ],
+  "duration_s": 53.15,
+  "stage_durations_s": {
+    "checklist": 5.826,
+    "scope": 5.327,
+    "related": 0.002,
+    "quote": 7.214,
+    "contract": 0.004,
+    "photos": 20.262,
+    "documents": 5.795,
+    "coherence": 3.675,
+    "score": 0.004,
+    "assessment": 5.019
+  },
+  "cost_usd": 0.123222,
+  "cost_brl": 0.6654
+}

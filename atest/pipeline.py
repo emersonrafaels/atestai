@@ -13,11 +13,12 @@ from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import Any
 
-from .analysis import AnalysisContext, AnalysisStage
+from .analysis import AnalysisContext, AnalysisScope, AnalysisStage
 from .assessment import AssessmentStage
 from .checklist import ChecklistStage
 from .coherence import CoherenceStage
 from .config import Settings
+from .contracts import ContractStage
 from .costs import CostCalculator
 from .documents import DocumentStage
 from .domain import Assessment, Stage
@@ -53,6 +54,7 @@ class Orchestrator:
         client: LlmClient,
         photo_index: PhotoIndex | None = None,
         stages: Sequence[AnalysisStage] | None = None,
+        scope: AnalysisScope | None = None,
     ):
         """
         Args:
@@ -62,6 +64,7 @@ class Orchestrator:
             photo_index: índice de fotos de outros chamados, para detectar reaproveitamento. Só é usado na Fase 2
                 da régua ([pipeline.phase] >= 2); na Fase 1 é ignorado.
             stages: etapas a executar, em ordem; None usa `default_stages`.
+            scope: o que a comparação com outros chamados enxerga (backtest); None = toda a base, situação atual.
         """
         self.cfg = cfg
         self.references = references
@@ -71,6 +74,7 @@ class Orchestrator:
         self.costs = CostCalculator(cfg)
         # Reaproveitamento de fotos é da Fase 2 da régua: na Fase 1 o índice é descartado mesmo se vier pronto.
         index = photo_index if cfg.pipeline.phase >= 2 else None
+        self.scope = scope or AnalysisScope()
         self.stages = list(stages) if stages is not None else self.default_stages(index)
 
     def default_stages(self, photo_index: PhotoIndex | None) -> list[AnalysisStage]:
@@ -81,15 +85,16 @@ class Orchestrator:
             photo_index: índice de fotos repassado à etapa de fotos (None desliga a checagem de reaproveitamento).
 
         Returns:
-            Checklist → escopo → chamados da agência → orçamento → fotos → documentos → categoria e solução → score →
+            Checklist → escopo → chamados da agência → orçamento → contrato do fornecedor → fotos → documentos → categoria e solução → score →
             parecer.
         """
         args = (self.cfg, self.references, self.scorer)
         return [
             ChecklistStage(*args),
             ScopeStage(*args),
-            RelatedTicketsStage(*args),
+            RelatedTicketsStage(*args, scope=self.scope),
             QuoteStage(*args),
+            ContractStage(*args),
             PhotoStage(*args, index=photo_index),
             DocumentStage(*args),
             CoherenceStage(*args),
@@ -250,6 +255,7 @@ class Orchestrator:
                 if ctx.coherence
                 else None
             ),
+            "contract": ctx.contract,
             "summary": ctx.text.summary,
             "supplier_message": ctx.text.supplier_message,
         }

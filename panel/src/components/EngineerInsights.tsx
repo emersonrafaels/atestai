@@ -58,18 +58,20 @@ function quantityStatus(checks: QuantityCheck[], p: Assessment): Status {
 /** Como o preço de cada item foi comparado: LPU, item similar da LPU, anúncio anexado ou nada. */
 function priceView(p: Assessment) {
   const has = (kind: string, n: number) => p.findings.some((f) => f.kind === kind && itemRef(n)(f) && !(kind === "similar_lpu_item" && f.amount_at_issue <= 0));
-  const lpu = p.items.filter((i) => i.reference_price);
-  const similar = p.items.filter((i) => !i.reference_price && i.similar_lpu);
+  // preço contratado com o fornecedor tem prioridade sobre a LPU
+  const contract = p.items.filter((i) => i.contract_price);
+  const lpu = p.items.filter((i) => i.reference_price && !i.contract_price);
+  const similar = p.items.filter((i) => !i.reference_price && !i.contract_price && i.similar_lpu);
   const market = (p.documents ?? []).flatMap((d) =>
     d.prices.filter((x) => x.quote_item > 0 && x.value > 0 && p.items.some((i) => i.n === x.quote_item)).map((x) => ({ ...x, file: d.file })));
   const marketItems = new Set(market.map((m) => m.quote_item));
-  const unref = p.items.filter((i) => !i.reference_price && !i.similar_lpu && !marketItems.has(i.n));
-  const isAbove = (i: EvaluatedItem) => ["price_above_reference", "price_above_market", "similar_lpu_item"].some((k) => has(k, i.n));
-  return { has, lpu, similar, market, unref, above: p.items.filter(isAbove) };
+  const unref = p.items.filter((i) => !i.reference_price && !i.contract_price && !i.similar_lpu && !marketItems.has(i.n));
+  const isAbove = (i: EvaluatedItem) => ["price_above_reference", "price_above_market", "similar_lpu_item", "price_above_contract"].some((k) => has(k, i.n));
+  return { has, contract, lpu, similar, market, unref, above: p.items.filter(isAbove) };
 }
 
 function priceStatus(v: ReturnType<typeof priceView>): Status {
-  const compared = v.lpu.length + v.similar.length + v.market.length;
+  const compared = v.contract.length + v.lpu.length + v.similar.length + v.market.length;
   if (v.above.length) return { tone: "bad", headline: `${itens(v.above.length)} acima` };
   if (compared === 0) return { tone: "neutral", headline: "sem referência" };
   const check = v.similar.length + v.unref.length;
@@ -308,12 +310,17 @@ function PriceRow({ item, bad, children, sub }: { item: EvaluatedItem; bad: bool
   );
 }
 
-/** 3. Preço × LPU, × item similar da LPU (itens Não LPU) e × preço de mercado anexado. */
+/** 3. Preço × contrato do fornecedor, × LPU, × item similar da LPU (itens Não LPU) e × preço de mercado anexado. */
 function PriceCard({ p, v, s, goTo }: { p: Assessment; v: ReturnType<typeof priceView>; s: Status; goTo: GoTo }) {
-  const compared = v.lpu.length + v.similar.length + v.market.length;
+  const compared = v.contract.length + v.lpu.length + v.similar.length + v.market.length;
   const toQuote = [...new Set([...v.above, ...v.similar, ...v.unref].map((i) => i.n))];
   // uma linha por comparação; as que estão acima da referência sobem para o topo
   const rows: { key: string; item: EvaluatedItem; bad: boolean; text: React.ReactNode; sub?: React.ReactNode }[] = [
+    ...v.contract.map((i) => ({
+      key: `c${i.n}`, item: i, bad: v.has("price_above_contract", i.n),
+      text: `${brl(i.unit_value)} × contratado ${brl(i.contract_price!)} (${pct(i.unit_value, i.contract_price!)})`,
+      sub: <>Preço do contrato de {p.contract?.supplier_name || "o fornecedor"}{i.contract_clause && ` · ${i.contract_clause}`}</>,
+    })),
     ...v.lpu.map((i) => ({
       key: `l${i.n}`, item: i, bad: v.has("price_above_reference", i.n),
       text: `${brl(i.unit_value)} × LPU ${brl(i.reference_price!)} (${pct(i.unit_value, i.reference_price!)})`,

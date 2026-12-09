@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import logging
+import threading
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+from .analysis import AnalysisScope
 from .attachments import HashCache
 from .config import ROOT, BatchMode, Mode, Settings
 from .costs import CostCalculator
@@ -43,6 +45,8 @@ class BatchResult(BaseModel):
         evaluation: comparação simples com o gabarito (acertos por recomendação, por tipo de apontamento).
         validation: relatório de validação completo (métricas, intervalos e portão de qualidade).
         output_folder: pasta em output/runs/<run_id>/ onde as saídas foram gravadas.
+        interrupted: a execução parou antes do fim (a pedido ou por falha); os chamados pendentes rodam ao retomar.
+        pending: chamados que não chegaram a rodar (ficam para a retomada).
     """
 
     run_id: str
@@ -52,6 +56,8 @@ class BatchResult(BaseModel):
     evaluation: Evaluation | None = None
     validation: ValidationReport | None = None
     output_folder: Path | None = None
+    interrupted: bool = False
+    pending: list[str] = Field(default_factory=list)
 
     @property
     def tokens(self) -> tuple[int, int]:
@@ -116,8 +122,11 @@ class ComponentFactory:
             self._hash_caches[file] = HashCache(file)
         return self._hash_caches[file]
 
-    def photo_index(self) -> PhotoIndex | None:
+    def photo_index(self, scope: AnalysisScope | None = None) -> PhotoIndex | None:
         """Índice de fotos do histórico e dos chamados atuais (só na Fase 2 da régua).
+
+        Args:
+            scope: chamados que entram no índice (backtest); None = todos.
 
         Returns:
             O índice com os hashes de todas as fotos (usando o cache de hashes do processo); None na Fase 1.
@@ -130,24 +139,39 @@ class ComponentFactory:
         # Na Fase 1 da régua não há checagem de reaproveitamento: evita o custo de indexar todas as fotos.
         if self.cfg.pipeline.phase < 2:
             return None
+        history = self.cfg.history_dir.resolve()
         return PhotoIndex.from_folders(
             self.cfg.history_dir,
             self.cfg.tickets_dir,
             crops=self.cfg.rubric.hash_crops,
             cache=self.hash_cache(),
+            only=(
+                None
+                if scope is None or scope.tickets is None
+                else lambda tid, folder: scope.sees(
+                    tid, "history" if folder.resolve() == history else "tickets"
+                )
+            ),
         )
 
-    def orchestrator(self, client: LlmClient | None = None) -> Orchestrator:
+    def orchestrator(
+        self, client: LlmClient | None = None, scope: AnalysisScope | None = None
+    ) -> Orchestrator:
         """Orquestrador com as referências, o cliente e o índice de fotos da configuração.
 
         Args:
             client: cliente de LLM a usar; None cria o da configuração (ver `client`).
+            scope: o que a comparação com outros chamados enxerga (backtest); None = toda a base, situação atual.
 
         Returns:
             Um `Orchestrator` pronto para analisar chamados.
         """
         return Orchestrator(
-            self.cfg, References(self.cfg), client or self.client(), self.photo_index()
+            self.cfg,
+            References(self.cfg),
+            client or self.client(),
+            self.photo_index(scope),
+            scope=scope,
         )
 
 
@@ -272,6 +296,11 @@ class BatchRunner:
         on_progress: OnProgress | None = None,
         on_complete: OnComplete | None = None,
         label: str = "",
+        chronological: bool = False,
+        same_day_parallel: bool = True,
+        options: dict | None = None,
+        resume: bool = False,
+        stop: threading.Event | None = None,
     ) -> BatchResult:
         """Roda os chamados (todos ou os ids pedidos) e devolve o resultado da execução.
 
@@ -284,6 +313,18 @@ class BatchRunner:
             on_progress: chamado a cada etapa de cada chamado com (id do chamado, etapa).
             on_complete: chamado ao fim de cada chamado com (id, parecer ou None, erro ou None).
             label: rótulo livre da execução, gravado no banco (ex.: "validação · scenarios").
+            chronological: analisa em ordem de abertura (backtest): os chamados abertos num dia só começam depois que
+                os de dias anteriores terminaram, como se a base fosse crescendo com o tempo.
+            same_day_parallel: na ordem cronológica, os chamados abertos no mesmo dia rodam juntos (em paralelo);
+                False = um de cada vez.
+            options: configuração da execução gravada no banco (ex.: as opções do backtest).
+            resume: retoma a execução `run_id` do checkpoint: os chamados com parecer gravado nela não rodam de novo
+                (os que deram erro rodam), e o resultado final junta os pareceres de antes e os novos. Exige banco.
+            stop: sinal de parada: os chamados em andamento terminam e são gravados, os demais ficam pendentes e a
+                execução fica "interrompida" no banco, pronta para retomar.
+
+        Checkpoint: cada parecer é gravado no banco assim que fica pronto, e os erros também; se a execução parar
+        (a pedido, por falha ou porque o processo caiu), `resume=True` continua de onde parou.
 
         Returns:
             O `BatchResult` com pareceres, erros, lotes enviados, avaliação e pasta de saída.
@@ -302,9 +343,21 @@ class BatchRunner:
         result = BatchResult(run_id=run_id or new_run_id())
         mode = "simulated" if self.client.simulated else "api"
         batch_mode = "batch" if self.client.via_batch else "sync"
+        all_ids = [p.name for p in folders]
 
+        if resume:
+            # Retomada: parte do checkpoint gravado (pareceres prontos e erros); só os demais chamados rodam.
+            row = self.database.run(run_id) if self.database and run_id else None
+            if row is None:
+                raise ValueError("só dá para retomar uma execução gravada no banco")
+            result.assessments = [p for p in self.database.run_assessments(run_id) if p.ticket_id in set(all_ids)]
+            done = {p.ticket_id for p in result.assessments}
+            # erros de antes ficam registrados até o chamado rodar de novo (e saem se ele der certo)
+            result.errors = {k: v for k, v in (row["errors"] or {}).items() if k in set(all_ids) and k not in done}
+            folders = [p for p in folders if p.name not in done]
+            self.database.reopen_run(run_id)
         # Registra a execução como "em andamento" no banco, para o painel acompanhar.
-        if self.database:
+        elif self.database:
             self.database.create_run(
                 result.run_id,
                 mode=mode,
@@ -312,21 +365,38 @@ class BatchRunner:
                 phase=self.cfg.pipeline.phase,
                 environment=self.cfg.environment,
                 models={"main": self.cfg.models.main, "fast": self.cfg.models.fast},
-                tickets=[p.name for p in folders],
+                tickets=all_ids,
                 label=label,
                 signature=self.cfg.signature(),
+                options=options,
             )
         # Todo log emitido dentro deste bloco leva o id da execução.
         with context(run=result.run_id):
             event(
-                "run_start",
+                "run_resume" if resume else "run_start",
                 tickets=len(folders),
+                already_done=len(result.assessments),
                 mode=mode,
                 batch_mode=batch_mode,
                 phase=self.cfg.pipeline.phase,
             )
             # 1. Analisa os chamados (em paralelo); erros ficam em result.errors sem derrubar o lote.
-            self._analyze_all(folders, result, on_progress, on_complete)
+            waves = (
+                self.chronological_waves(folders, same_day_parallel)
+                if chronological
+                else [folders]
+            )
+            try:
+                self._analyze_all(waves, result, on_progress, on_complete, stop)
+            except BaseException:
+                # Falha que derrubou a execução inteira: fica interrompida, com o checkpoint, para retomar.
+                result.interrupted = True
+                self._interrupt(result, all_ids)
+                raise
+            if result.interrupted:
+                # Parada a pedido: o que terminou está gravado; o resto fica pendente até retomar.
+                self._interrupt(result, all_ids)
+                return result
             # 2. Compara com o gabarito, quando houver.
             self._evaluate(result)
             # 3. Grava pareceres, CSVs e relatórios em output/runs/<run_id>/.
@@ -335,30 +405,87 @@ class BatchRunner:
             self._complete(result)
         return result
 
+    @staticmethod
+    def chronological_waves(
+        folders: list[Path], same_day_parallel: bool = True
+    ) -> list[list[Path]]:
+        """Ondas de execução em ordem de abertura (a mais antiga primeiro; no mesmo dia, por id).
+
+        Args:
+            folders: pastas dos chamados.
+            same_day_parallel: uma onda por dia de abertura; False = uma onda por chamado (um de cada vez).
+
+        Returns:
+            As ondas, na ordem em que devem rodar.
+        """
+        dated = sorted(
+            ((load_ticket(p).data.dates.opening, p.name, p) for p in folders),
+            key=lambda x: (x[0], x[1]),
+        )
+        if not same_day_parallel:
+            return [[p] for _, _, p in dated]
+        waves: dict = {}
+        for day, _, p in dated:
+            waves.setdefault(day, []).append(p)
+        return list(waves.values())
+
     def _analyze_all(
+        self,
+        waves: list[list[Path]],
+        result: BatchResult,
+        on_progress: OnProgress | None,
+        on_complete: OnComplete | None,
+        stop: threading.Event | None = None,
+    ) -> None:
+        """Analisa os chamados, onda a onda (cada onda em paralelo), e acumula pareceres e erros em `result`.
+
+        No modo síncrono usa [pipeline.parallel] threads. Na Message Batches API, uma thread por chamado da onda: todos
+        os pipelines precisam estar ativos ao mesmo tempo para que cada rodada de chamadas vire um único lote.
+
+        Args:
+            waves: grupos de pastas; uma onda só começa quando a anterior termina (fora do backtest, uma onda só).
+            result: resultado da execução, completado aqui (`assessments`, `errors`, `api_batches`).
+            on_progress: repassado ao orquestrador.
+            on_complete: chamado ao fim de cada chamado, com o parecer ou o erro.
+            stop: sinal de parada; marca `result.interrupted` e não começa mais nenhum chamado.
+        """
+        client = self.client
+        via_batch_api = isinstance(client, BatchClient)
+        try:
+            for wave in waves:
+                if stop and stop.is_set():
+                    result.interrupted = True
+                    break
+                if wave:
+                    self._analyze_wave(wave, result, on_progress, on_complete, stop)
+        finally:
+            # No lote: guarda os ids dos lotes enviados e encerra a thread coordenadora (uma vez, no fim).
+            if via_batch_api:
+                result.api_batches = list(client.batches)
+                client.close()
+        # Os chamados terminam fora de ordem: ordena para as saídas ficarem estáveis.
+        result.assessments.sort(key=lambda p: p.ticket_id)
+
+    def _analyze_wave(
         self,
         folders: list[Path],
         result: BatchResult,
         on_progress: OnProgress | None,
         on_complete: OnComplete | None,
+        stop: threading.Event | None = None,
     ) -> None:
-        """Analisa os chamados em paralelo e acumula pareceres e erros em `result`.
+        """Analisa um grupo de chamados em paralelo; um chamado com erro não derruba os outros.
 
-        No modo síncrono usa [pipeline.parallel] threads. Na Message Batches API, uma thread por chamado: todos os
-        pipelines precisam estar ativos ao mesmo tempo para que cada rodada de chamadas vire um único lote.
-
-        Args:
-            folders: pastas dos chamados a analisar.
-            result: resultado da execução, completado aqui (`assessments`, `errors`, `api_batches`).
-            on_progress: repassado ao orquestrador.
-            on_complete: chamado ao fim de cada chamado, com o parecer ou o erro.
+        Com `stop` acionado, os chamados que ainda não começaram são pulados (ficam pendentes); os em andamento terminam.
         """
         # no modo batch, todos os pipelines rodam juntos para que cada rodada de chamadas vire um único lote
         client = self.client
         via_batch_api = isinstance(client, BatchClient)
         workers = max(1, len(folders)) if via_batch_api else self.cfg.pipeline.parallel
 
-        def analyze(folder: Path) -> Assessment:
+        def analyze(folder: Path) -> Assessment | None:
+            if stop and stop.is_set():  # parada pedida: não começa (fica para a retomada)
+                return None
             # No lote, o coordenador precisa saber quantos pipelines estão ativos para fechar cada rodada na hora certa.
             if via_batch_api:
                 client.register_pipeline()
@@ -385,21 +512,39 @@ class BatchRunner:
                         extra={"ticket_error": ticket_id},
                     )
                     result.errors[ticket_id] = error_message(e)
+                    if self.database:  # checkpoint dos erros
+                        self.database.save_run_errors(result.run_id, result.errors)
                     if on_complete:
                         on_complete(ticket_id, None, result.errors[ticket_id])
                     continue
-                # Grava o parecer assim que fica pronto: o painel mostra os resultados durante a execução.
+                if assessment is None:  # pulado pela parada
+                    result.interrupted = True
+                    continue
+                # Grava o parecer assim que fica pronto (checkpoint): o painel mostra os resultados durante a execução
+                # e, se a execução parar, a retomada não roda este chamado de novo.
                 if self.database:
                     self.database.save_assessment(assessment)
+                    if result.errors.pop(ticket_id, None) is not None:  # erro de antes, resolvido na retomada
+                        self.database.save_run_errors(result.run_id, result.errors)
                 result.assessments.append(assessment)
                 if on_complete:
                     on_complete(ticket_id, assessment, None)
-        # No lote: guarda os ids dos lotes enviados e encerra a thread coordenadora.
-        if via_batch_api:
-            result.api_batches = list(client.batches)
-            client.close()
-        # Os chamados terminam fora de ordem: ordena para as saídas ficarem estáveis.
-        result.assessments.sort(key=lambda p: p.ticket_id)
+
+    def _interrupt(self, result: BatchResult, all_ids: list[str]) -> None:
+        """Fecha a execução como interrompida: pendentes em `result.pending`, totais até ali e status no banco."""
+        done = {p.ticket_id for p in result.assessments}
+        result.pending = [t for t in all_ids if t not in done and t not in result.errors]
+        tokens_in, tokens_out = result.tokens
+        if self.database:
+            self.database.interrupt_run(
+                result.run_id,
+                input_tokens=tokens_in,
+                output_tokens=tokens_out,
+                cost_usd=result.cost_usd,
+                cost_brl=self.costs.to_brl(result.cost_usd),
+                errors=result.errors,
+            )
+        event("run_interrupted", assessments=len(done), errors=len(result.errors), pending=len(result.pending))
 
     def _evaluate(self, result: BatchResult) -> None:
         """Compara com o gabarito (quando há) e gera o relatório de validação."""

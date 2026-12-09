@@ -6,14 +6,19 @@ import { InfoTip, Tooltip } from "./ui/Tooltip";
 import { InfoBox } from "./ui/InfoBox";
 import { ProviderPicker, findChoice, initialProvider } from "./ui/ProviderPicker";
 import { Card, Kpi, Meter, SectionNav, type DeltaInfo } from "./ui/Panel";
+import { BacktestView } from "./BacktestView";
 
 interface Props {
   config: AppSettings;
   openCase: (runId: string, ticket: string) => void;
+  /** sub-aba Backtest ([ui.sections] backtest) */
+  backtest?: boolean;
 }
 
 /** Validação em lote: roda um conjunto inteiro e mede o produto contra o gabarito, com a leitura de ciência de dados. */
-export function ValidationView({ config, openCase }: Props) {
+export function ValidationView({ config, openCase, backtest: showBacktest = true }: Props) {
+  const [tabRaw, setTab] = useState<"gate" | "backtest">("gate");
+  const tab = showBacktest ? tabRaw : "gate";
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [dataset, setDataset] = useState(config.validation.dataset);
   const [sample, setSample] = useState<number | null>(null);
@@ -67,7 +72,7 @@ export function ValidationView({ config, openCase }: Props) {
       timer.current = window.setInterval(async () => {
         const e = await api.execution(ex.id, true);
         setRun(e);
-        if (e.status === "completed") {
+        if (e.status !== "running") {
           window.clearInterval(timer.current!);
           setTimeout(async () => {
             try { setReport(await api.validation(ex.id)); } catch (er) { setError((er as Error).message); }
@@ -96,10 +101,22 @@ export function ValidationView({ config, openCase }: Props) {
 
   return (
     <div className="mx-auto max-w-[1240px] space-y-6 px-6 py-6">
-      <div>
-        <h2 className="largo text-[28px] font-bold">Validação em lote</h2>
-        <p className="text-sm text-muted">Roda um conjunto de chamados com gabarito e mede o Atest.AI como um modelo: concordância, erros por tipo, calibração do score e custo.</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="largo text-[28px] font-bold">{tab === "gate" ? "Validação em lote" : "Backtest"}</h2>
+          <p className="text-sm text-muted">{tab === "gate"
+            ? "Roda um conjunto de chamados com gabarito e mede o Atest.AI como um modelo: concordância, erros por tipo, calibração do score e custo."
+            : "Reanalisa chamados já encerrados em ordem de abertura e mostra o que o Atest.AI teria decidido, comparado com a decisão real."}</p>
+        </div>
+        {showBacktest && <div role="tablist" aria-label="Tipo de validação" className="flex rounded-lg bg-paper p-0.5 text-sm">
+          {([["gate", "Com gabarito"], ["backtest", "Backtest"]] as const).map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+              className={`rounded-md px-4 py-1.5 ${tab === k ? "bg-sheet font-semibold text-blueprint shadow-sm" : "text-muted hover:text-ink"}`}>{l}</button>
+          ))}
+        </div>}
       </div>
+
+      {tab === "backtest" ? <BacktestView config={config} openCase={openCase} /> : <>
 
       <InfoBox id="validacao" title="Como ler esta tela">
         1. Configure e rode uma validação. 2. Veja se o <b>portão de qualidade</b> passou. 3. Clique na matriz de confusão ou num tipo de apontamento para filtrar os <b>casos divergentes</b> e abrir o parecer de cada um.
@@ -185,6 +202,7 @@ export function ValidationView({ config, openCase }: Props) {
       )}
 
       {history.length > 0 && <History history={history} current={execution?.id ?? null} open={open} config={config} />}
+      </>}
     </div>
   );
 }

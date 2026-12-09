@@ -21,7 +21,7 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
-from .analysis import AnalysisContext, AnalysisStage
+from .analysis import AnalysisContext, AnalysisScope, AnalysisStage
 from .domain import (
     RelatedTicket,
     RelatedTicketsCheck,
@@ -78,6 +78,7 @@ class Candidate:
     entry: PoolEntry
     days_apart: int  # positivo = aberto antes do chamado em análise
     in_window: bool
+    status_text: str = ""  # situação como o modelo lê; no backtest, a da data de abertura do chamado em análise
 
     @property
     def data(self) -> Ticket:
@@ -89,6 +90,7 @@ def find_candidates(
     pool: list[PoolEntry],
     rule: RelatedTicketsRule,
     skip_datasets: list[str] | None = None,
+    scope: AnalysisScope | None = None,
 ) -> list[Candidate]:
     """Chamados da mesma agência dentro dos critérios da régua, dos mais próximos para os mais distantes.
 
@@ -97,6 +99,8 @@ def find_candidates(
         pool: chamados atuais e do histórico.
         rule: [rubric.related_tickets] (janela, ainda abertos, situações encerradas).
         skip_datasets: conjuntos que ficam fora da comparação ([pipeline] related_skip_datasets).
+        scope: chamados visíveis e se "segue aberto" vale na data de abertura deste (backtest); None = toda a base,
+            situação atual.
 
     Returns:
         Todos os que entram (o limite `max_candidates` é aplicado por quem chama): primeiro os da mesma categoria
@@ -104,10 +108,13 @@ def find_candidates(
         para a mais distante.
     """
     skip = set(skip_datasets or ())
+    scope = scope or AnalysisScope()
     out: list[Candidate] = []
     for e in pool:
         other = e.ticket.data
         if other.ticket_id == current.ticket_id or other.dataset in skip:
+            continue
+        if not scope.sees(other.ticket_id, e.source):
             continue
         if not current.branch.same_as(other.branch):
             continue
@@ -117,11 +124,13 @@ def find_candidates(
         in_window = abs(days) <= rule.window_days
         still_open = (
             rule.include_still_open
-            and rule.is_open(other.status)
+            and is_open_for(other, current, rule, scope)
             and days > rule.window_days
         )
         if in_window or still_open:
-            out.append(Candidate(e, days, in_window))
+            out.append(
+                Candidate(e, days, in_window, status_as_seen(other, current, rule, scope))
+            )
     out.sort(
         key=lambda c: (
             c.data.category != current.category and abs(c.days_apart) > CLOSE_DAYS,
@@ -129,6 +138,27 @@ def find_candidates(
         )
     )
     return out
+
+
+def is_open_for(
+    other: Ticket, current: Ticket, rule: RelatedTicketsRule, scope: AnalysisScope | None
+) -> bool:
+    """O outro chamado conta como aberto para este? No backtest (point_in_time), na data de abertura deste."""
+    if scope is not None and scope.point_in_time:
+        return rule.was_open(other, current.dates.opening)
+    return rule.is_open(other.status)
+
+
+def status_as_seen(
+    other: Ticket, current: Ticket, rule: RelatedTicketsRule, scope: AnalysisScope | None
+) -> str:
+    """Situação do outro chamado no prompt. No backtest não vaza o futuro: com a data de encerramento, diz se estava
+    aberto na abertura deste; sem ela, fica a situação atual (a única conhecida)."""
+    if scope is not None and scope.point_in_time and other.dates.closing is not None:
+        if rule.was_open(other, current.dates.opening):
+            return "aberto nesta data"
+        return f"encerrado em {other.dates.closing:%d/%m/%Y}"
+    return status_label(other.status)
 
 
 def quote_lines(ticket: LoadedTicket) -> list[str]:
@@ -159,7 +189,7 @@ def describe(c: Candidate) -> str:
     )
     items = quote_lines(c.entry.ticket)
     return (
-        f"--- Chamado {d.ticket_id} | aberto em {d.dates.opening:%d/%m/%Y} ({when}) | situação: {status_label(d.status)}\n"
+        f"--- Chamado {d.ticket_id} | aberto em {d.dates.opening:%d/%m/%Y} ({when}) | situação: {c.status_text or status_label(d.status)}\n"
         f"Esteira {d.workstream.value} | Categoria: {d.category.label} | Sintoma: {d.symptom.label} | "
         f"Momento: {'aprovação do orçamento' if d.moment.value == 'quote' else 'atestação do serviço'}\n"
         f"Local do chamado: {location_label(d.branch.environment) or 'não informado'} | Fornecedor: {d.supplier.name}"
@@ -184,14 +214,22 @@ class RelatedTicketsStage(AnalysisStage):
     name = "related"
     progress = Stage.RELATED
 
-    def __init__(self, *args, pool: list[PoolEntry] | None = None, **kwargs):
+    def __init__(
+        self,
+        *args,
+        pool: list[PoolEntry] | None = None,
+        scope: AnalysisScope | None = None,
+        **kwargs,
+    ):
         """
         Args:
             *args, **kwargs: os de `AnalysisStage` (cfg, references, scorer).
             pool: chamados de onde sair a comparação; None lê as pastas de chamados e do histórico na primeira vez.
+            scope: o que a comparação enxerga (backtest); None = toda a base, situação atual.
         """
         super().__init__(*args, **kwargs)
         self._pool = pool
+        self.scope = scope or AnalysisScope()
 
     def pool(self) -> list[PoolEntry]:
         """Chamados atuais e do histórico (lidos uma vez por orquestrador, ou seja, por execução)."""
@@ -244,7 +282,7 @@ class RelatedTicketsStage(AnalysisStage):
             check.skipped = f"o conjunto {ticket.dataset} fica fora da comparação (agência e data sorteadas pelo gerador)"
             return
 
-        found = find_candidates(ticket, self.pool(), rule, skip)
+        found = find_candidates(ticket, self.pool(), rule, skip, self.scope)
         check.candidates_found = len(found)
         candidates = found[: rule.max_candidates]
         if not candidates:
@@ -278,13 +316,14 @@ class RelatedTicketsStage(AnalysisStage):
             check.skipped = (
                 "o modelo não respondeu à comparação com os chamados da agência"
             )
-            check.tickets = [self._related(c, None, rule) for c in candidates]
+            check.tickets = [self._related(c, None, rule, ticket, self.scope) for c in candidates]
             ctx.confidence_reducers.append("related_not_checked")
             return
 
         by_id = {j.ticket_id.strip(): j for j in review.judgments}
         related = [
-            self._related(c, by_id.get(c.data.ticket_id), rule) for c in candidates
+            self._related(c, by_id.get(c.data.ticket_id), rule, ticket, self.scope)
+            for c in candidates
         ]
         related.sort(key=lambda r: (-r.probability, abs(r.days_apart)))
         check.tickets = related
@@ -307,7 +346,11 @@ class RelatedTicketsStage(AnalysisStage):
 
     @staticmethod
     def _related(
-        c: Candidate, j: RelatedTicketJudgment | None, rule: RelatedTicketsRule
+        c: Candidate,
+        j: RelatedTicketJudgment | None,
+        rule: RelatedTicketsRule,
+        current: Ticket,
+        scope: AnalysisScope,
     ) -> RelatedTicket:
         d = c.data
         probability = j.probability if j else 0
@@ -316,7 +359,7 @@ class RelatedTicketsStage(AnalysisStage):
             source=c.entry.source,
             opening=d.dates.opening,
             status=d.status,
-            is_open=rule.is_open(d.status),
+            is_open=is_open_for(d, current, rule, scope),
             category=d.category.value,
             category_label=d.category.label,
             symptom_label=d.symptom.label,

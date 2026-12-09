@@ -1,13 +1,18 @@
-import { FileSpreadsheet, Loader2, Paperclip, Upload, X } from "lucide-react";
+import { FileSpreadsheet, Layers, Loader2, Paperclip, Upload, X } from "lucide-react";
 import { cloneElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { InfoBox } from "./ui/InfoBox";
 import { InfoTip } from "./ui/Tooltip";
 import { api, type TicketSummary, type AppSettings } from "../api";
+import { BatchImport } from "./BatchImport";
 
 interface Props {
   config: AppSettings;
   close: () => void;
   created: (c: TicketSummary) => void;
+  /** chamados criados por um lote */
+  imported: (ids: string[]) => void;
+  /** botão "Cadastrar em lote" ([ui.run_bar] batch_import) */
+  allowBatch?: boolean;
 }
 
 const field = "w-full rounded-md border border-line bg-sheet px-2.5 py-1.5 disabled:opacity-60";
@@ -47,7 +52,8 @@ function Section({ n, title, children }: { n: number; title: string; children: R
 }
 
 /** Envio de um chamado novo pela tela: classificação, descrição, agência/fornecedor, planilha com os itens e fotos/documentos. */
-export function NewTicket({ config, close, created }: Props) {
+export function NewTicket({ config, close, created, imported, allowBatch = true }: Props) {
+  const [batchMode, setBatchMode] = useState(false);
   // cadastro: só itens ativos; a esteira filtra categorias e locais, e a categoria filtra os sintomas
   const [workstream, setWorkstream] = useState<"SETA" | "SISR">("SETA");
   const categories = config.categories.filter((c) => c.enabled !== false && (!c.workstreams?.length || c.workstreams.includes(workstream)));
@@ -68,10 +74,11 @@ export function NewTicket({ config, close, created }: Props) {
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
+    if (batchMode) return; // o lote cuida do próprio Esc (cancela a importação pendente)
     const esc = (e: KeyboardEvent) => e.key === "Escape" && !sending && close();
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
-  }, [close, sending]);
+  }, [close, sending, batchMode]);
 
   const send = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -95,6 +102,8 @@ export function NewTicket({ config, close, created }: Props) {
     }
   };
 
+  if (batchMode) return <BatchImport config={config} close={close} single={() => setBatchMode(false)} imported={imported} />;
+
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="titulo-novo" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/60 p-6">
       <form ref={form} onSubmit={send} className="w-full max-w-3xl rounded-2xl bg-sheet shadow-2xl">
@@ -105,7 +114,16 @@ export function NewTicket({ config, close, created }: Props) {
               Envie um chamado real ou de teste para analisar no modo API. Campos com <span className="text-bad">*</span> são obrigatórios.
             </p>
           </div>
-          <button type="button" aria-label="Fechar" onClick={close} className="rounded-full p-1.5 hover:bg-paper"><X size={18} /></button>
+          <div className="flex items-center gap-2">
+            {allowBatch && (
+              <button type="button" onClick={() => setBatchMode(true)} disabled={sending}
+                title="Vários chamados de uma vez: planilha com os dados e os caminhos do orçamento e das fotos de cada um"
+                className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm hover:border-ink/25">
+                <Layers size={15} /> Cadastrar em lote
+              </button>
+            )}
+            <button type="button" aria-label="Fechar" onClick={close} className="rounded-full p-1.5 hover:bg-paper"><X size={18} /></button>
+          </div>
         </header>
 
         <div className="grid gap-6 px-6 py-5 text-sm">

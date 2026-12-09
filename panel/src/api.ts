@@ -64,6 +64,14 @@ export interface TicketSummary {
   status?: string;
   /** ainda aberto, pelas situações encerradas da régua */
   is_open?: boolean | null;
+  /** data de encerramento (AAAA-MM-DD), quando conhecida */
+  closed_at?: string | null;
+  /** lote da importação em massa (vazio = enviado um a um ou do dataset) */
+  import_batch?: string;
+  /** referência no sistema de origem */
+  external_ref?: string;
+  /** decisão real informada na importação */
+  actual_decision?: Recommendation | null;
   expected: Expected | null;
   /** tipos de cenário de teste que o gabarito descreve (atest/scenarios.py) */
   tags?: string[];
@@ -153,6 +161,9 @@ export interface EvaluatedItem extends QuoteItem {
   /** item Não LPU: o item da LPU que cumpre a mesma função (ex.: parede removível → parede de drywall) */
   similar_lpu?: LpuItem | null;
   expected_quantity_max: number | null;
+  /** preço contratado com o fornecedor (tem prioridade sobre a LPU) e a cláusula/página */
+  contract_price?: number | null;
+  contract_clause?: string;
   amount_at_issue: number;
   findings: Finding[];
 }
@@ -287,6 +298,8 @@ export interface Assessment {
   related?: RelatedTicketsCheck | null;
   /** categoria/sintoma × causa vista nas evidências e solução × problema (pareceres antigos não têm) */
   coherence?: CoherenceReview | null;
+  /** contrato do fornecedor para a categoria (pareceres antigos não têm) */
+  contract?: ContractCheck | null;
   summary: string;
   supplier_message: string;
   llm_calls: LlmCall[];
@@ -349,6 +362,8 @@ export interface Comparison {
 }
 
 export interface TicketState {
+  /** data de abertura (AAAA-MM-DD) */
+  opened_at?: string | null;
   ticket_id: string;
   recommendation: Recommendation | null;
   score: number | null;
@@ -364,7 +379,10 @@ export interface Run {
   id: string;
   created_at: string;
   completed_at: string | null;
-  status: "running" | "completed";
+  /** interrupted: parou antes do fim (a pedido ou por falha); dá para retomar do checkpoint */
+  status: "running" | "completed" | "interrupted";
+  /** parada pedida: os chamados em andamento estão terminando */
+  stopping?: boolean;
   mode: "api" | "simulated";
   batch_mode: "sync" | "batch";
   phase: number;
@@ -387,6 +405,7 @@ export interface Run {
   signature: string;
   simulated_noise: number;
   has_validation: boolean;
+  backtest?: BacktestOptions | null;
 }
 
 /** Item do cadastro (categoria, sintoma ou local), como vem de /api/config e do portal. */
@@ -439,6 +458,24 @@ export interface AppSettings {
   provider_choices?: ProviderChoice[];
   /** revisão do contrato com o servidor; ausente ou menor = servidor antigo rodando */
   panel_api?: number;
+  /** lote: o manifesto pode citar caminhos do disco da máquina do servidor */
+  import_local_paths?: boolean;
+  /** o que o painel mostra ([ui] de config/settings.toml + ajustes do portal); ausente = servidor antigo, tudo visível */
+  ui?: UiConfig;
+}
+
+export type ViewName = "analysis" | "scenarios" | "validation" | "metrics" | "admin";
+
+/** Seção [ui] da configuração: seções, abas, barra de execução, lista, ações e ajuda que aparecem no painel. */
+export interface UiConfig {
+  default_view: ViewName;
+  notice: string;
+  sections: { scenarios: boolean; validation: boolean; backtest: boolean; metrics: boolean; admin: boolean };
+  ticket_tabs: { scope: boolean; related: boolean; quote: boolean; photos: boolean; documents: boolean; calls: boolean };
+  run_bar: { provider: boolean; models: boolean; send_mode: boolean; new_ticket: boolean; batch_import: boolean };
+  ticket_list: { default_dataset: string; hidden_datasets: string[] };
+  actions: { export: boolean; delete_uploaded: boolean };
+  help: { environment_badge: boolean; api_badge: boolean; help_menu: boolean; onboarding: boolean };
 }
 
 /** Provedor oferecido no seletor do painel, com os modelos que ele preenche ao ser escolhido. */
@@ -699,6 +736,359 @@ export interface RunRequest {
   provider?: string;
   /** executa o agente de novo, sem reaproveitar respostas salvas no cache */
   refresh?: boolean;
+  /** roda como backtest (ordem de abertura, base de comparação, situação na data) */
+  backtest?: BacktestOptions | null;
+}
+
+// ============================================================================ backtest
+export interface BacktestOptions {
+  /** em ordem de abertura (mais antigo → mais novo), em ondas por dia */
+  chronological: boolean;
+  /** na ordem cronológica, os abertos no mesmo dia rodam juntos */
+  same_day_parallel: boolean;
+  /** base da comparação (duplicidade na agência e fotos reaproveitadas) */
+  universe: "all" | "selection";
+  /** "segue aberto" pela data de encerramento, não pela situação de hoje */
+  point_in_time: boolean;
+}
+
+export interface BacktestFinding {
+  kind: string;
+  /** nome do tipo na régua */
+  label: string;
+  validation: string;
+  severity: string;
+  discount: number;
+  headline: string;
+  description: string;
+  evidence: string;
+  reference: string;
+  amount_at_issue: number;
+  extent_label: string;
+  lock: boolean;
+  /** tipo que absorveu este (não desconta) */
+  absorbed_by: string;
+  item: number | null;
+  /** o gabarito esperava este tipo? (null = chamado sem gabarito) */
+  expected: "yes" | "optional" | "no" | null;
+}
+
+export interface BacktestItem {
+  n: number;
+  description: string;
+  unit: string;
+  lpu: boolean;
+  quantity: number;
+  unit_value: number;
+  total_value: number;
+  classification: string;
+  reason: string;
+  lpu_code: string;
+  /** contrato, senão LPU */
+  reference_price: number | null;
+  reference_source: "contract" | "lpu" | "";
+  unit_diff: number | null;
+  overprice: number;
+  /** fração */
+  overprice_pct: number | null;
+  expected_quantity_max: number | null;
+  excess_quantity: number;
+  amount_at_issue: number;
+  findings: string[];
+}
+
+export interface BacktestRow {
+  ticket_id: string;
+  opened_at: string | null;
+  closed_at: string | null;
+  branch: string;
+  workstream: string;
+  category: string;
+  category_label: string;
+  symptom_label: string;
+  moment: string;
+  maintenance_type: string;
+  supplier: string;
+  /** orçado: total da planilha lida (base do % em questão); sem planilha, o valor do chamado */
+  quoted_value: number | null;
+  /** valor orçado cadastrado no chamado */
+  registered_value: number | null;
+  import_batch: string;
+  external_ref: string;
+  status: "done" | "error" | "missing";
+  error: string | null;
+  assessment_id: number | null;
+  recommendation: Recommendation | null;
+  recommendation_reason: string;
+  score: number | null;
+  grades: Record<string, number> | null;
+  confidence: string | null;
+  confidence_reducers: string[];
+  amount_at_issue: number;
+  /** 0–100 */
+  amount_at_issue_pct: number;
+  findings: string[];
+  finding_details: BacktestFinding[];
+  items: BacktestItem[];
+  overprice: number;
+  checklist_complete: boolean | null;
+  checklist_missing: string[];
+  n_photos: number;
+  related_compared: number;
+  duplicates: string[];
+  reused_photo: boolean;
+  summary: string;
+  supplier_message: string;
+  expected: Recommendation | null;
+  expected_score: number | null;
+  expected_amount_at_issue: number | null;
+  missed_findings: string[];
+  extra_findings: string[];
+  actual: Recommendation | null;
+  duration_s: number;
+  llm_calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number;
+  cost_brl: number;
+}
+
+export interface BacktestAgreement {
+  n: number;
+  exact: number;
+  direction: number;
+  /** a referência deixou seguir e o Atest.AI parou */
+  extra_stops: number;
+  /** a referência parou e o Atest.AI deixou seguir */
+  missed_stops: number;
+  kappa: number | null;
+  stop_precision: number | null;
+  stop_recall: number | null;
+}
+
+export interface BacktestMatrix {
+  classes: Recommendation[];
+  /** linhas = referência, colunas = Atest.AI */
+  counts: number[][];
+}
+
+export interface BacktestScore {
+  n: number;
+  mean: number | null;
+  median: number | null;
+  stdev: number | null;
+  p10: number | null;
+  p25: number | null;
+  p75: number | null;
+  p90: number | null;
+  min: number | null;
+  max: number | null;
+  /** faixas 0–9 … 90–100 */
+  histogram: number[];
+  grades: Record<string, number | null>;
+  by_recommendation: Partial<Record<Recommendation, number>>;
+  confidence: Record<string, number>;
+  confidence_reducers: Record<string, number>;
+  gt_n: number;
+  gt_mae: number | null;
+  gt_bias: number | null;
+}
+
+export interface BacktestKind {
+  kind: string;
+  label: string;
+  validation: string;
+  severity: string;
+  n_findings: number;
+  n_tickets: number;
+  share_tickets: number;
+  absorbed: number;
+  locks: number;
+  avg_discount: number | null;
+  amount_at_issue: number;
+  actual_n: number;
+  actual_stopped: number;
+  gt_tp: number;
+  gt_fp: number;
+  gt_fn: number;
+  gt_precision: number | null;
+  gt_recall: number | null;
+}
+
+export interface BacktestGroup {
+  key: string;
+  label: string;
+  n: number;
+  done: number;
+  stops: number;
+  stop_rate: number | null;
+  avg_score: number | null;
+  quoted: number;
+  amount_at_issue: number;
+  findings: number;
+  top_findings: string[];
+  actual_n: number;
+  actual_direction: number | null;
+}
+
+export interface BacktestQuote {
+  tickets: number;
+  items: number;
+  by_classification: Record<string, number>;
+  lpu_items: number;
+  non_lpu_items: number;
+  items_with_reference: number;
+  items_above_reference: number;
+  overprice_total: number;
+  overprice_pct_of_quoted: number | null;
+  items_above_max_quantity: number;
+  quoted_total: number;
+  amount_at_issue_total: number;
+  amount_at_issue_pct_of_quoted: number | null;
+  tickets_with_amount_at_issue: number;
+  top_overpriced: { ticket_id: string; item: number; description: string; unit_value: number; reference_price: number | null; quantity: number; overprice: number; overprice_pct: number | null }[];
+  gt_n: number;
+  gt_expected_total: number;
+  gt_obtained_total: number;
+  gt_mae: number | null;
+  gt_bias: number | null;
+}
+
+export interface BacktestOperations {
+  calls: number;
+  from_cache: number;
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_tokens: number;
+  cost_usd: number;
+  cost_brl: number;
+  avg_cost_brl: number | null;
+  duration_avg_s: number | null;
+  duration_p50_s: number | null;
+  duration_p95_s: number | null;
+  stage_avg_s: Record<string, number>;
+  models: string[];
+  by_task: { task: string; calls: number; from_cache: number; models: string[]; input_tokens: number; output_tokens: number; cost_usd: number; avg_duration_s: number | null; p95_duration_s: number | null }[];
+  errors: Record<string, number>;
+}
+
+export interface BacktestMeta {
+  label: string;
+  mode: string;
+  batch_mode: string;
+  models: Record<string, string>;
+  signature: string;
+  rubric_version: string;
+  prompts_version: string;
+  phase: number | null;
+  created_at: string | null;
+  completed_at: string | null;
+  /** fora de "completed", o relatório é parcial (execução em andamento ou interrompida) */
+  status: "running" | "completed" | "interrupted";
+}
+
+export interface BacktestReport {
+  run_id: string;
+  meta: BacktestMeta;
+  options: BacktestOptions | null;
+  n: number;
+  done: number;
+  errors: number;
+  period: [string, string] | null;
+  by_recommendation: Partial<Record<Recommendation, number>>;
+  stops: number;
+  quoted_total: number;
+  amount_at_issue_total: number;
+  duplicates_flagged: number;
+  reused_photos: number;
+  cost_brl: number;
+  ground_truth: BacktestAgreement;
+  actual_decision: BacktestAgreement;
+  matrix_ground_truth: BacktestMatrix;
+  matrix_actual: BacktestMatrix;
+  score: BacktestScore;
+  kinds: BacktestKind[];
+  quote: BacktestQuote;
+  operations: BacktestOperations;
+  by_category: BacktestGroup[];
+  by_workstream: BacktestGroup[];
+  by_supplier: BacktestGroup[];
+  months: { month: string; n: number; by_recommendation: Partial<Record<Recommendation, number>>; stops: number; quoted: number; amount_at_issue: number; avg_score: number | null }[];
+  rows: BacktestRow[];
+}
+
+export interface BacktestSide {
+  run_id: string;
+  meta: BacktestMeta;
+  stops: number;
+  avg_score: number | null;
+  amount_at_issue: number;
+  findings: number;
+  cost_brl: number;
+  duration_avg_s: number | null;
+  actual: BacktestAgreement;
+  ground_truth: BacktestAgreement;
+}
+
+/** Duas rodadas lado a lado: A = a outra (referência), B = a aberta. */
+export interface BacktestComparison {
+  a: BacktestSide;
+  b: BacktestSide;
+  n_common: number;
+  only_a: number;
+  only_b: number;
+  same_recommendation: number;
+  same_direction: number;
+  score_delta_mean: number | null;
+  score_abs_delta_mean: number | null;
+  kinds_delta: Record<string, number>;
+  changed: {
+    ticket_id: string; opened_at: string | null; category_label: string;
+    recommendation_a: Recommendation | null; recommendation_b: Recommendation | null;
+    score_a: number | null; score_b: number | null; amount_a: number; amount_b: number;
+    added: string[]; removed: string[]; reference: Recommendation | null;
+  }[];
+}
+
+/** Arquivo do relatório do backtest (Excel com todas as abas, ou JSON com os pareceres completos). */
+export const backtestExportUrl = (id: string, format: "xlsx" | "json", compare?: string | null) =>
+  `/api/runs/${id}/backtest/export?${new URLSearchParams({ format, ...(compare ? { compare } : {}) })}`;
+
+export interface BacktestSummary extends RunSummary {
+  options: { backtest?: BacktestOptions } | null;
+}
+
+// ============================================================================ chamados em lote
+export interface ImportRow {
+  line: number;
+  ref: string;
+  ok: boolean;
+  errors: string[];
+  warnings: string[];
+  ticket_id: string | null;
+  workstream: string;
+  category_label: string;
+  symptom_label: string;
+  branch: string;
+  supplier: string;
+  opened_on: string | null;
+  closed_on: string | null;
+  quote_file: string;
+  quote_total: number | null;
+  n_items: number;
+  n_photos: number;
+  n_documents: number;
+  actual_decision: Recommendation | null;
+}
+
+export interface ImportReport {
+  token: string;
+  batch: string;
+  committed: boolean;
+  rows: ImportRow[];
+  unknown_columns: string[];
+  uploaded_files: number;
+  created: string[];
 }
 
 // Tipos de erro de validação do FastAPI/Pydantic → português (a mensagem original vem em inglês).
@@ -771,6 +1161,10 @@ export const api = {
   ticket: (id: string) => ask<TicketDetail>(`/api/tickets/${id}`),
   run: (p: RunRequest) => ask<Run>("/api/runs", { method: "POST", body: JSON.stringify(p) }),
   execution: (id: string, light = false) => ask<Run>(`/api/runs/${id}${light ? "?light=true" : ""}`),
+  /** Para no próximo checkpoint: os chamados em andamento terminam e ficam gravados. */
+  stopRun: (id: string) => ask<Run>(`/api/runs/${id}/stop`, { method: "POST" }),
+  /** Retoma do checkpoint (só os chamados sem parecer e os que deram erro); `force` ignora mudança de configuração. */
+  resumeRun: (id: string, force = false) => ask<Run>(`/api/runs/${id}/resume${force ? "?force=true" : ""}`, { method: "POST" }),
   datasets: () => ask<Dataset[]>("/api/datasets"),
   scenarios: () => ask<ScenarioTag[]>("/api/scenarios"),
   guide: () => ask<DemoGuide>("/api/guide"),
@@ -787,6 +1181,14 @@ export const api = {
   metrics: () => ask<OperationsView>("/api/metrics"),
   sendTicket: (data: FormData) => ask<TicketSummary>("/api/tickets", { method: "POST", body: data }),
   deleteTicket: (id: string) => ask<void>(`/api/tickets/${id}`, { method: "DELETE" }),
+  importStart: (data: FormData) => ask<{ token: string; batch: string; rows: number; unknown_columns: string[] }>("/api/imports", { method: "POST", body: data }),
+  importFiles: (token: string, data: FormData) => ask<{ received: number; total: number }>(`/api/imports/${token}/files`, { method: "POST", body: data }),
+  importPlan: (token: string) => ask<ImportReport>(`/api/imports/${token}/plan`, { method: "POST" }),
+  importCommit: (token: string) => ask<ImportReport>(`/api/imports/${token}/commit?only_valid=true`, { method: "POST" }),
+  importCancel: (token: string) => ask<void>(`/api/imports/${token}`, { method: "DELETE" }),
+  backtests: () => ask<BacktestSummary[]>("/api/backtests"),
+  backtest: (id: string) => ask<BacktestReport>(`/api/runs/${id}/backtest`),
+  backtestCompare: (id: string, other: string) => ask<BacktestComparison>(`/api/runs/${id}/backtest/compare/${other}`),
   reuse: (id: string, file: string, origin: string, originFile: string) =>
     ask<ReuseComparison>(`/api/tickets/${id}/reuse?${new URLSearchParams({ file, origin, origin_file: originFile })}`),
 };
@@ -881,7 +1283,7 @@ export interface SectionState<T> {
 }
 
 export interface AdminOverview {
-  sections: { rubric: SectionState<RubricConfig>; checklists: SectionState<ChecklistsConfig>; catalog: SectionState<CatalogConfig> };
+  sections: { rubric: SectionState<RubricConfig>; checklists: SectionState<ChecklistsConfig>; catalog: SectionState<CatalogConfig>; ui?: SectionState<UiConfig> };  // ui: ausente em servidor antigo
   catalog: {
     categories: (Required<Option> & { tickets: number; usage: CatalogUsage; symptoms_seen: string[] })[];
     symptoms: (Required<Option> & { tickets: number; usage: CatalogUsage })[];
@@ -899,7 +1301,7 @@ export interface AdminOverview {
 
 export interface AdminHistoryItem {
   id: number;
-  section: "rubric" | "checklists" | "catalog";
+  section: AdminSection;
   author: string;
   comment: string;
   summary: string[];
@@ -936,8 +1338,10 @@ export interface AdminUser {
   last_login: string | null;
 }
 
+export type AdminSection = "rubric" | "checklists" | "catalog" | "ui";
+
 /** Revisão da API que este front-end espera (atest/api.py: PANEL_API). */
-export const PANEL_API = 9;
+export const PANEL_API = 11;
 export const serverOutdated = (c: AppSettings | null) => !!c && (c.panel_api ?? 0) < PANEL_API;
 
 const TOKEN_KEY = "atest.admin.token";
@@ -953,7 +1357,10 @@ export const adminSession = {
 async function askAdmin<T>(url: string, init?: RequestInit): Promise<T> {
   const token = adminSession.get();
   try {
-    return await ask<T>(url, { ...init, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+    const auth: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+    // upload (FormData): o navegador põe o Content-Type com o boundary
+    const headers: Record<string, string> = init?.body instanceof FormData ? auth : { "Content-Type": "application/json", ...auth };
+    return await ask<T>(url, { ...init, headers });
   } catch (e) {
     if ((e as Error).message.startsWith("Sessão expirada")) {
       adminSession.clear();
@@ -969,9 +1376,9 @@ export const adminApi = {
   logout: () => askAdmin<void>("/api/admin/logout", { method: "POST" }),
   me: () => askAdmin<{ username: string }>("/api/admin/me"),
   overview: () => askAdmin<AdminOverview>("/api/admin/overview"),
-  save: (section: "rubric" | "checklists" | "catalog", data: unknown, comment: string) =>
+  save: (section: AdminSection, data: unknown, comment: string) =>
     askAdmin<AdminOverview>(`/api/admin/config/${section}`, { method: "PUT", body: JSON.stringify({ data, comment }) }),
-  reset: (section: "rubric" | "checklists" | "catalog", comment: string) =>
+  reset: (section: AdminSection, comment: string) =>
     askAdmin<AdminOverview>(`/api/admin/config/${section}/reset`, { method: "POST", body: JSON.stringify({ comment }) }),
   restore: (id: number, comment: string) =>
     askAdmin<AdminOverview>(`/api/admin/history/${id}/restore`, { method: "POST", body: JSON.stringify({ comment }) }),
@@ -984,7 +1391,81 @@ export const adminApi = {
     askAdmin<AdminUser[]>("/api/admin/users", { method: "POST", body: JSON.stringify({ username, password }) }),
   changePassword: (current: string, next: string) =>
     askAdmin<void>("/api/admin/password", { method: "POST", body: JSON.stringify({ current, new: next }) }),
+  contracts: () => askAdmin<Contract[]>("/api/admin/contracts"),
+  uploadContract: (file: File, mode: "api" | "simulated") => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("mode", mode);
+    return askAdmin<Contract>("/api/admin/contracts", { method: "POST", body: form });
+  },
+  saveContract: (c: Contract) => askAdmin<Contract>(`/api/admin/contracts/${encodeURIComponent(c.id)}`, { method: "PUT", body: JSON.stringify(c) }),
+  publishContract: (id: string) => askAdmin<Contract>(`/api/admin/contracts/${encodeURIComponent(id)}/publish`, { method: "POST" }),
+  deleteContract: (id: string) => askAdmin<void>(`/api/admin/contracts/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
+
+/** PDF do contrato, aberto na página (o visualizador do navegador entende #page=N). */
+export const contractPdfUrl = (sha: string, page?: number) => `/api/contracts/pdf/${sha}${page ? `#page=${page}` : ""}`;
+
+// ---- contratos dos fornecedores (cadastro no admin; o parecer grava o usado)
+export type CoverageKind = "service" | "part" | "labor";
+export type CoverageStatus = "included" | "excluded" | "limited";
+export interface ContractCoverage {
+  what: string;
+  kind: CoverageKind;
+  covered: CoverageStatus;
+  limit: string;
+  clause: string;
+  page: number;
+  excerpt: string;
+  /** o trecho não foi achado no texto do PDF: conferir */
+  check: boolean;
+}
+export interface ContractPrice {
+  description: string;
+  unit: string;
+  price: number;
+  clause: string;
+  page: number;
+  excerpt: string;
+  check: boolean;
+}
+export interface Contract {
+  /** "<chave>.v<NNN>": a pasta do contrato em data/references/contracts e o arquivo da versão */
+  id: string;
+  key: string;
+  status: "draft" | "published";
+  supplier_name: string;
+  supplier_cnpj: string;
+  categories: string[];
+  workstream: string;
+  valid_from: string | null;
+  valid_to: string | null;
+  version: string;
+  object: string;
+  coverages: ContractCoverage[];
+  prices: ContractPrice[];
+  pdf_sha: string;
+  pdf_name: string;
+  author: string;
+  created_at: string | null;
+  published_at: string | null;
+}
+export interface ContractCheck {
+  found: boolean;
+  note: string;
+  contract_id: string | null;
+  key: string;
+  version: string;
+  supplier_name: string;
+  categories: string[];
+  valid_from: string | null;
+  valid_to: string | null;
+  object: string;
+  /** o serviço pedido está no objeto do contrato? */
+  object_fits: "" | "yes" | "no" | "undetermined";
+  pdf_sha: string;
+  pdf_name: string;
+}
 
 /** Etapa "Categoria e solução": a causa vista nas evidências, se categoria e sintoma servem e se a solução resolve. */
 export type Cause = "vandalism" | "natural_disaster" | "wear_or_failure" | "other" | "undetermined";

@@ -3,7 +3,7 @@
 # aqui (ex.: vague_scope, "yes"/"no") precisam bater com esse esquema.
 
 [default.prompts]
-version = "2026-12-v24"  # v24: textos livres só em português, sem jargão em inglês (catch-all, fallback), categoria e sintoma pelo nome do cadastro; chamados da agência só os abertos ANTES deste (o duplicado é o mais novo); v23: categoria e solução (coherence): categoria/sintoma conferidos com a causa vista nas evidências (vandalismo, desastre natural) e solução × problema relatado; v22: relatório em PDF no formato checklist da SISR (fotos extraídas do PDF com a pergunta e a resposta ao lado; perguntas e respostas lidas nos documentos); v21: item fora da LPU (Não LPU) indica o item similar da LPU (similar_lpu_code); v20: o resumo começa repetindo a recomendação da régua com as mesmas palavras; v19: a tabela de preços é sempre chamada de LPU (nunca "tabela de referência"); v18: comparação com chamados da mesma agência (related_tickets) e agência por nome e/ou código; v17: olhar de engenheiro em todas as tarefas, cobertura serviço a serviço, contagem obrigatória dos itens físicos e racional técnico no parecer; v16: o que se espera em cada etapa (aprovação do orçamento não cobra foto do depois); v15: serviços sem item não incluem mão de obra, visita ou deslocamento; v14: serviços pedidos sem item, prova de execução nos documentos, mesmo produto no preço de mercado e observações no parecer; v13: textos livres em português simples, sem nomes de campos; v12: contagem somando as fotos (quantity_checks) e item de deslocamento; v11: itens fora da LPU marcados no orçamento; v10: leitura de documentos (OCR) e anexo de preço de mercado; v9: resumo do chamado traz a descrição da solução, quando informada; v8: resumo do chamado diz se o problema impede a abertura da agência; v7: resumo do chamado chama o ambiente de "Local do chamado"; v6: items_without_photo inclui item com mais unidades cobradas do que as fotos mostram; v5: fotos com done_service (yes/partial/no), local só reprova se contradito, data de cada foto; v4: "valor em questão" passa a ser "valor potencial divergente"; v3: esquema em inglês, texto em português
+version = "2026-12-v25"  # v25: contrato do fornecedor (extração no admin e conferência dos itens com coberturas e preços contratados); v24: textos livres só em português, sem jargão em inglês (catch-all, fallback), categoria e sintoma pelo nome do cadastro; chamados da agência só os abertos ANTES deste (o duplicado é o mais novo); v23: categoria e solução (coherence): categoria/sintoma conferidos com a causa vista nas evidências (vandalismo, desastre natural) e solução × problema relatado; v22: relatório em PDF no formato checklist da SISR (fotos extraídas do PDF com a pergunta e a resposta ao lado; perguntas e respostas lidas nos documentos); v21: item fora da LPU (Não LPU) indica o item similar da LPU (similar_lpu_code); v20: o resumo começa repetindo a recomendação da régua com as mesmas palavras; v19: a tabela de preços é sempre chamada de LPU (nunca "tabela de referência"); v18: comparação com chamados da mesma agência (related_tickets) e agência por nome e/ou código; v17: olhar de engenheiro em todas as tarefas, cobertura serviço a serviço, contagem obrigatória dos itens físicos e racional técnico no parecer; v16: o que se espera em cada etapa (aprovação do orçamento não cobra foto do depois); v15: serviços sem item não incluem mão de obra, visita ou deslocamento; v14: serviços pedidos sem item, prova de execução nos documentos, mesmo produto no preço de mercado e observações no parecer; v13: textos livres em português simples, sem nomes de campos; v12: contagem somando as fotos (quantity_checks) e item de deslocamento; v11: itens fora da LPU marcados no orçamento; v10: leitura de documentos (OCR) e anexo de preço de mercado; v9: resumo do chamado traz a descrição da solução, quando informada; v8: resumo do chamado diz se o problema impede a abertura da agência; v7: resumo do chamado chama o ambiente de "Local do chamado"; v6: items_without_photo inclui item com mais unidades cobradas do que as fotos mostram; v5: fotos com done_service (yes/partial/no), local só reprova se contradito, data de cada foto; v4: "valor em questão" passa a ser "valor potencial divergente"; v3: esquema em inglês, texto em português
 
 engineer = """
 Você trabalha com o olhar de um ENGENHEIRO DE MANUTENÇÃO que aprova orçamentos e atesta serviços de agências bancárias
@@ -247,6 +247,34 @@ itens do orçamento, leitura das fotos, documentos e as perguntas e respostas de
    Não repita a conferência item a item do orçamento (já feita): julgue se o conjunto resolve o problema.
 Use só o que está nos dados. Nos textos livres, escreva em português simples para a pessoa analista, sem nomes de campos
 nem valores em inglês, e cite a evidência (foto, pergunta do relatório, item do orçamento).
+"""
+
+contract_check = """
+Você confere o orçamento de um chamado com o CONTRATO de manutenção do fornecedor para essa categoria. O contrato diz o
+que a manutenção contratada já inclui (não pode ser cobrado à parte), o que exclui (pode ser cobrado), o que tem
+limite, e os preços contratados.
+- object_fits: o serviço pedido faz parte do objeto do contrato? no só quando é claramente outra especialidade ou outro
+  equipamento que o contrato não cobre.
+- Para CADA item do orçamento: coverage = o número da cobertura que trata EXATAMENTE o que o item cobra (mesmo serviço,
+  peça ou mão de obra). Se o contrato inclui só a mão de obra e o item é a peça, a cobertura de mão de obra não serve.
+  Cobertura genérica ("manutenção corretiva") só serve para item de serviço ou mão de obra daquela manutenção, nunca
+  para peça. Na dúvida, 0.
+- price = o número do preço contratado do mesmo serviço ou peça (mesma especificação); 0 se não houver.
+- note: uma frase citando a cobertura ou o preço usados.
+"""
+
+contract_extraction = """
+Você lê o CONTRATO de manutenção de um fornecedor (texto do PDF, com marcadores [página N]) e extrai o que a análise
+dos chamados precisa. Não invente: tudo o que você extrair precisa estar no texto.
+- supplier_name / supplier_cnpj: a empresa CONTRATADA (não o banco contratante).
+- categories: os códigos da lista de categorias recebida que o contrato atende (o produto: ex. tesouraria_segura,
+  electrical). Só códigos da lista.
+- valid_from / valid_to: a vigência (dd/mm/aaaa). version: número do contrato, aditivo ou versão.
+- object: o objeto do contrato em 1 a 3 frases.
+- coverages: cada serviço, peça ou mão de obra que o contrato diz estar INCLUÍDO no preço da manutenção, EXCLUÍDO ou
+  incluído ATÉ UM LIMITE. Uma linha por coisa (não junte peças diferentes). Copie em excerpt o trecho literal e indique a
+  página pelo marcador [página N] e a cláusula.
+- prices: a tabela de preços contratados (serviço ou peça, unidade, preço unitário em R$), com página e cláusula.
 """
 
 assessment = """

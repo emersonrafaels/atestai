@@ -2,7 +2,7 @@
 # Alterar aqui muda notas, score e recomendação sem tocar no código. Suba a versão a cada mudança.
 
 [default.rubric]
-version = "2026-11-v14"  # v14: categoria/sintoma conferidos com as evidências (vandalismo e desastre natural abertos com a causa errada levam à análise detalhada) e coerência da solução com o problema relatado; v13: item Não LPU com similar na LPU (preço comparado ao do similar; no máximo aprovar com ressalvas); v12: apontamento "preço sem referência para comparar" (leva no máximo a aprovar com ressalvas) e até 12 chamados da agência comparados; v11: janela de duplicidade da agência passa de 5 para 60 dias; v10: chamados da mesma agência (janela de dias + ainda abertos) e possível chamado duplicado, que leva à análise detalhada (review); v9: desconto proporcional ao que foi enviado (fração de fotos, itens, serviços, documentos ou valor), valor em questão limita a nota de Orçamento, faltas do fornecedor devolvem (serviço pedido sem item, item fora do escopo ou duplicado; 30% ou mais do orçamento em questão) e "serviço pedido sem item" deixa de reduzir a confiança; v8: serviço pedido sem item no orçamento, serviço executado antes da aprovação, valor em questão limita "Aprovar" e tolerância própria para preço de mercado; v7: quantidade cobrada acima do que as fotos mostram; v6: leitura de documentos (OCR): documento ilegível, de outro chamado, com data fora da janela e preço acima do mercado; v5: escopo vago alto, quantidade não verificável, item sem foto e valor divergente relevante; v4: absorção entre tipos (absorbs) e foto do depois com local não confirmado; v3: chaves em inglês
+version = "2026-12-v15"  # v15: contrato do fornecedor por categoria (item já coberto, cobertura com limite, preço acima do contratado, que tem prioridade sobre a LPU, e serviço fora do objeto do contrato); v14: categoria/sintoma conferidos com as evidências (vandalismo e desastre natural abertos com a causa errada levam à análise detalhada) e coerência da solução com o problema relatado; v13: item Não LPU com similar na LPU (preço comparado ao do similar; no máximo aprovar com ressalvas); v12: apontamento "preço sem referência para comparar" (leva no máximo a aprovar com ressalvas) e até 12 chamados da agência comparados; v11: janela de duplicidade da agência passa de 5 para 60 dias; v10: chamados da mesma agência (janela de dias + ainda abertos) e possível chamado duplicado, que leva à análise detalhada (review); v9: desconto proporcional ao que foi enviado (fração de fotos, itens, serviços, documentos ou valor), valor em questão limita a nota de Orçamento, faltas do fornecedor devolvem (serviço pedido sem item, item fora do escopo ou duplicado; 30% ou mais do orçamento em questão) e "serviço pedido sem item" deixa de reduzir a confiança; v8: serviço pedido sem item no orçamento, serviço executado antes da aprovação, valor em questão limita "Aprovar" e tolerância própria para preço de mercado; v7: quantidade cobrada acima do que as fotos mostram; v6: leitura de documentos (OCR): documento ilegível, de outro chamado, com data fora da janela e preço acima do mercado; v5: escopo vago alto, quantidade não verificável, item sem foto e valor divergente relevante; v4: absorção entre tipos (absorbs) e foto do depois com local não confirmado; v3: chaves em inglês
 
 # peso de cada validação no score (somam 100)
 weights = { scope = 20, quote = 40, photos = 40 }
@@ -187,6 +187,35 @@ validation = "quote"
 severity = "medium"
 amount_at_issue = "excess"
 description = "Preço acima do valor de mercado apresentado em documento"
+
+# contrato do fornecedor para a categoria do chamado (cadastrado e publicado no admin)
+[default.rubric.finding_types.item_covered_by_contract]
+extent = "value"
+returns = true  # cobra à parte o que o contrato já inclui: o fornecedor tira o item do orçamento
+validation = "quote"
+severity = "high"
+amount_at_issue = "item"
+description = "Item já coberto pelo contrato do fornecedor"
+
+[default.rubric.finding_types.limited_contract_coverage]
+extent = "items"
+caveats = true  # o contrato cobre até um limite: a pessoa analista confere se este item passa dele
+validation = "quote"
+severity = "low"
+description = "Item coberto pelo contrato até um limite"
+
+[default.rubric.finding_types.price_above_contract]
+extent = "value"
+validation = "quote"
+severity = "medium"
+amount_at_issue = "excess"
+description = "Preço acima do preço contratado"
+
+[default.rubric.finding_types.service_outside_contract]
+validation = "scope"
+severity = "high"
+review = true  # o fornecedor executa um serviço que não é do contrato dele: a pessoa analista confere
+description = "Serviço fora do objeto do contrato do fornecedor"
 
 [default.rubric.finding_types.price_not_comparable]
 extent = "items"

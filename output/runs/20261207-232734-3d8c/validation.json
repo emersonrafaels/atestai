@@ -1,0 +1,374 @@
+{
+  "n": 4,
+  "no_ground_truth": 0,
+  "classes": [
+    "approve",
+    "approve_with_caveats",
+    "detailed_review",
+    "return_to_supplier",
+    "return_locked",
+    "checklist_returned"
+  ],
+  "matrix": [
+    [
+      0,
+      0,
+      0,
+      2,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "accuracy": {
+    "value": 0.25,
+    "ci_low": 0.0,
+    "ci_high": 0.75
+  },
+  "balanced_accuracy": 0.5,
+  "kappa": 0.07692307692307693,
+  "problem_catch": {
+    "tp": 1,
+    "fp": 3,
+    "fn": 0,
+    "tn": 0,
+    "precision": 0.25,
+    "recall": 1.0,
+    "f1": 0.4,
+    "specificity": 0.0
+  },
+  "problem_catch_f1_ci": {
+    "value": 0.4,
+    "ci_low": 0.4,
+    "ci_high": 0.8571428571428571
+  },
+  "checklist_accuracy": 0.75,
+  "findings": [
+    {
+      "kind": "relevant_amount_at_issue",
+      "support": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "kind": "missing_after_photo",
+      "support": 1,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    {
+      "kind": "unjustified_replacement",
+      "support": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null
+    },
+    {
+      "kind": "spreadsheet_mismatch",
+      "support": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "kind": "item_covered_by_contract",
+      "support": 0,
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "photo_mismatch",
+      "support": 0,
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "after_photo_unconfirmed_location",
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "solution_partially_coherent",
+      "support": 0,
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "scope_not_quoted",
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "item_without_photo",
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "price_above_contract",
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "out_of_scope_item",
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "kind": "unverifiable_quantity",
+      "support": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null
+    }
+  ],
+  "findings_micro": {
+    "tp": 2,
+    "fp": 14,
+    "fn": 2,
+    "tn": 0,
+    "precision": 0.125,
+    "recall": 0.5,
+    "f1": 0.2,
+    "specificity": 0.0
+  },
+  "finding_macro_f1": 0.5555555555555555,
+  "score_pairs": [
+    {
+      "ticket_id": "02000008",
+      "expected": 100,
+      "obtained": 46
+    },
+    {
+      "ticket_id": "02000010",
+      "expected": 100,
+      "obtained": 75
+    },
+    {
+      "ticket_id": "02000018",
+      "expected": 53,
+      "obtained": 46
+    }
+  ],
+  "score_mae": 28.666666666666668,
+  "score_rmse": 34.59287017098562,
+  "score_bias": -28.666666666666668,
+  "score_pearson": 0.5,
+  "expected_amount_at_issue": 2300.0,
+  "obtained_amount_at_issue": 3220.0,
+  "amount_at_issue_mae": 230.0,
+  "by_category": [
+    {
+      "name": "alarm",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "cctv_and_alarm",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "cctv",
+      "n": 2,
+      "hits": 1,
+      "accuracy": 0.5
+    }
+  ],
+  "by_service_template": [
+    {
+      "name": "sensor",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "preventive",
+      "n": 1,
+      "hits": 0,
+      "accuracy": 0.0
+    },
+    {
+      "name": "camera",
+      "n": 2,
+      "hits": 1,
+      "accuracy": 0.5
+    }
+  ],
+  "operations": {
+    "latency_p50_s": 42.025,
+    "latency_p95_s": 51.741499999999995,
+    "avg_cost_brl": 0.4813,
+    "p95_cost_brl": 0.677895,
+    "total_cost_brl": 1.9252,
+    "avg_input_tokens": 15395.5,
+    "avg_output_tokens": 3942.75
+  },
+  "mismatches": [
+    {
+      "ticket_id": "02000008",
+      "category": "Cftv",
+      "expected": "approve",
+      "obtained": "return_to_supplier",
+      "expected_score": 100,
+      "obtained_score": 46,
+      "missed": [],
+      "extra": [
+        "item_covered_by_contract",
+        "missing_after_photo",
+        "photo_mismatch",
+        "relevant_amount_at_issue"
+      ]
+    },
+    {
+      "ticket_id": "02000009",
+      "category": "Alarme",
+      "expected": "approve",
+      "obtained": "checklist_returned",
+      "expected_score": 100,
+      "obtained_score": null,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "ticket_id": "02000010",
+      "category": "CFTV e alarme",
+      "expected": "approve",
+      "obtained": "return_to_supplier",
+      "expected_score": 100,
+      "obtained_score": 75,
+      "missed": [],
+      "extra": [
+        "after_photo_unconfirmed_location",
+        "item_without_photo",
+        "scope_not_quoted",
+        "solution_partially_coherent"
+      ]
+    }
+  ],
+  "gate": [
+    {
+      "metric": "Acurácia da recomendação",
+      "value": 0.25,
+      "limit": 0.85,
+      "direction": ">=",
+      "passed": false
+    },
+    {
+      "metric": "Kappa de Cohen",
+      "value": 0.07692307692307693,
+      "limit": 0.75,
+      "direction": ">=",
+      "passed": false
+    },
+    {
+      "metric": "F1 dos apontamentos (micro)",
+      "value": 0.2,
+      "limit": 0.8,
+      "direction": ">=",
+      "passed": false
+    },
+    {
+      "metric": "Erro médio do score",
+      "value": 28.666666666666668,
+      "limit": 8.0,
+      "direction": "<=",
+      "passed": false
+    }
+  ],
+  "gate_passed": false
+}

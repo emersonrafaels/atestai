@@ -475,3 +475,94 @@ def test_upload_with_items_only_and_items_template(admin_cfg, tmp_path):
         )
     finally:
         assert c.delete(f"/api/tickets/{tid}").status_code == 204
+
+
+# ============================================================================ painel ([ui])
+def test_ui_section_saves_only_the_diff_and_follows_the_file(admin_cfg):
+    """O portal guarda só o que mudou: o resto continua seguindo o TOML do ambiente."""
+    c = TestClient(create_app(admin_cfg))
+    h = _login(c)
+    assert c.get("/api/config").json()["ui"]["sections"]["scenarios"] is True
+
+    ui = c.get("/api/admin/overview", headers=h).json()["sections"]["ui"]["data"]
+    ui["sections"]["scenarios"] = False
+    ui["ticket_tabs"]["calls"] = False
+    ui["notice"] = "  Homologação  "
+    r = c.put("/api/admin/config/ui", json={"data": ui, "comment": "produção"}, headers=h)
+    assert r.status_code == 200, r.text
+    sec = r.json()["sections"]["ui"]
+    assert sec["overridden"] and sec["data"]["notice"] == "Homologação"
+    cfg_ui = c.get("/api/config").json()["ui"]
+    assert cfg_ui["sections"]["scenarios"] is False and cfg_ui["ticket_tabs"]["calls"] is False
+
+    store = AdminStore(Database(admin_cfg.database_file), admin_cfg.admin)
+    assert store.latest("ui")["data"] == {
+        "notice": "Homologação",
+        "sections": {"scenarios": False},
+        "ticket_tabs": {"calls": False},
+    }
+    hist = c.get("/api/admin/history", headers=h).json()[0]
+    assert hist["section"] == "ui" and any("Seção Cenários: visível → escondido" in s for s in hist["summary"])
+
+    # o arquivo do ambiente muda uma chave que o portal não tocou: ela vale; a que o portal mudou continua dele
+    prod = admin_cfg.with_overrides(**{"ui.sections.validation": False, "ui.sections.scenarios": True})
+    eff = store.apply(prod)
+    assert eff.ui.sections.validation is False and eff.ui.sections.scenarios is False
+    assert eff.signature() == prod.signature()  # o painel não muda a análise
+
+    # salvar uma versão igual ao arquivo volta ao padrão; restaurar uma versão antiga (parcial) funciona
+    base = c.get("/api/admin/overview", headers=h).json()["sections"]["ui"]["base"]
+    r = c.put("/api/admin/config/ui", json={"data": base, "comment": "igual"}, headers=h)
+    assert not r.json()["sections"]["ui"]["overridden"]
+    r = c.post(f"/api/admin/history/{hist['id']}/restore", json={"comment": "de novo"}, headers=h)
+    assert r.json()["sections"]["ui"]["data"]["sections"]["scenarios"] is False
+    r = c.post("/api/admin/config/ui/reset", json={"comment": "padrão"}, headers=h)
+    assert c.get("/api/config").json()["ui"]["sections"]["scenarios"] is True
+
+
+def test_ui_section_rules(admin_cfg):
+    ui = admin_cfg.ui.model_dump(mode="json")
+    bad = copy.deepcopy(ui)
+    bad["sections"]["admin"] = False
+    with pytest.raises(AdminError, match="só pode ser escondida pelo arquivo"):
+        validate_section("ui", bad, admin_cfg)
+    bad = copy.deepcopy(ui)
+    bad["sections"]["validation"] = False
+    bad["default_view"] = "validation"
+    with pytest.raises(AdminError, match="seção aberta ao entrar"):
+        validate_section("ui", bad, admin_cfg)
+    bad = copy.deepcopy(ui)
+    bad["ticket_list"]["hidden_datasets"] = ["scenarios"]
+    bad["ticket_list"]["default_dataset"] = "scenarios"
+    with pytest.raises(AdminError, match="conjunto aberto ao entrar"):
+        validate_section("ui", bad, admin_cfg)
+    bad = copy.deepcopy(ui)
+    bad["sections"]["nova"] = True
+    with pytest.raises(AdminError, match="Valor inválido"):
+        validate_section("ui", bad, admin_cfg)
+
+
+def test_ui_flags_close_the_api_too(admin_cfg):
+    """Configuração desligada no arquivo fecha o portal; ações desligadas são recusadas pela API."""
+    off = admin_cfg.with_overrides(**{"ui.sections.admin": False})
+    c = TestClient(create_app(off))
+    assert c.post("/api/admin/login", json={"username": "tester", "password": "senha-de-teste-1"}).status_code == 404
+    assert c.get("/api/admin/overview").status_code == 404
+
+    locked = admin_cfg.with_overrides(
+        **{"ui.run_bar.new_ticket": False, "ui.actions.delete_uploaded": False}
+    )
+    c = TestClient(create_app(locked))
+    form = {
+        "workstream": "SETA",
+        "category": "plumbing",
+        "symptom": "leak",
+        "maintenance_type": "corrective",
+        "moment": "quote",
+        "scope": "Vazamento na copa",
+    }
+    r = c.post("/api/tickets", data=form, files=[("spreadsheet", ("itens.xlsx", b"x"))])
+    assert r.status_code == 403 and "desligado" in r.json()["detail"]
+    assert c.delete("/api/tickets/qualquer").status_code == 403
+    r = c.post("/api/imports", files={"manifest": ("m.csv", b"a;b\n")})
+    assert r.status_code == 403

@@ -4,7 +4,7 @@
     python build_demo_dataset.py --limpar   # apaga ../dados antes
 
 Saída:
-    data/references/   LPU por esteira, checklist por tipo de serviço, régua do score
+    data/references/   referências versionadas: lpu/ (LPU por esteira) e contracts/ (contratos dos fornecedores)
     data/tickets/<id>/ chamado.json (formato de extração do Salesforce) + anexos/
     data/history/<id>/ chamados antigos usados no índice de fotos (detecção de reaproveitamento)
     data/ground_truth/<id>.json  resposta esperada (rótulos de itens, fotos, checklist, score e recomendação)
@@ -13,7 +13,6 @@ Saída:
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import mimetypes
 import random
@@ -28,6 +27,8 @@ import piexif
 from PIL import Image, ImageEnhance
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent))
+from atest.reference_sheet import write_sheet  # noqa: E402
 import scenes  # noqa: E402
 from camera import photograph  # noqa: E402
 from cases import CASES, HISTORY, LPU, SUPPLIER  # noqa: E402
@@ -201,16 +202,15 @@ def ticket_json(c, attachments, value=None, status="forwarded_to_backoffice"):
 
 
 def build_references():
-    ref = ROOT / "references"
+    ref = ROOT / "references" / "lpu"
     ref.mkdir(parents=True, exist_ok=True)
     for st, rows in LPU.items():
-        with open(
-            ref / f"lpu_{st.lower()}.csv", "w", newline="", encoding="utf-8"
-        ) as f:
-            w = csv.writer(f, delimiter=";")
-            w.writerow(["code", "description", "unit", "reference_price"])
-            for r in rows:
-                w.writerow([r[0], r[1], r[2], f"{r[3]:.2f}"])
+        write_sheet(
+            ref / f"{st.lower()}.xlsx",
+            ["code", "description", "unit", "reference_price"],
+            [(r[0], r[1], r[2], round(r[3], 2)) for r in rows],
+            st,
+        )
 
 
 def build_history():
@@ -418,7 +418,8 @@ if __name__ == "__main__":
     ap.add_argument("--clean", action="store_true")
     a = ap.parse_args()
     if a.clean:
-        for sub in ("tickets", "history", "ground_truth", "references"):
+        # references/contracts (cadastrados no admin) não é gerado: fica fora da limpeza
+        for sub in ("tickets", "history", "ground_truth", "references/lpu"):
             rmtree_retry(ROOT / sub)
     build_references()
     hist = build_history()

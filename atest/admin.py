@@ -6,6 +6,10 @@ As edições não reescrevem os TOML de config/. Cada "Salvar" grava uma versão
 - "Restaurar padrão" grava uma versão vazia (volta ao que está nos TOML);
 - a assinatura da configuração (gravada em cada parecer) muda junto, então dá para saber com qual regra cada parecer saiu.
 
+A seção "ui" (o que o painel mostra) é diferente: guarda só as chaves que o portal mudou em relação ao TOML do
+ambiente. O resto continua seguindo o arquivo (ex.: [production.ui] esconde Cenários sem o portal "congelar" o
+valor antigo), e ela não entra na assinatura, porque não muda o resultado da análise.
+
 Senhas: PBKDF2-SHA256 com sal aleatório. Sessões: token aleatório; no banco fica só o SHA-256 do token.
 """
 
@@ -23,7 +27,7 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
-from .config import AdminSettings, Checklists, Settings, after_service_only
+from .config import AdminSettings, Checklists, Settings, UiSettings, after_service_only
 from .database import Database
 from .domain import (
     MAINTENANCE_PT,
@@ -37,12 +41,13 @@ from .domain import (
 )
 from .formatting import pt_validation_error
 
-Section = Literal["rubric", "checklists", "catalog"]
-SECTIONS: tuple[Section, ...] = ("rubric", "checklists", "catalog")
+Section = Literal["rubric", "checklists", "catalog", "ui"]
+SECTIONS: tuple[Section, ...] = ("rubric", "checklists", "catalog", "ui")
 SECTION_MODEL: dict[str, Any] = {
     "rubric": Rubric,
     "checklists": Checklists,
     "catalog": Catalog,
+    "ui": UiSettings,
 }
 CATALOG_PT = {
     "categories": ("categoria", "categorias"),
@@ -140,6 +145,9 @@ def validate_section(
 
     if isinstance(model, Catalog):
         return validate_catalog(model)
+
+    if isinstance(model, UiSettings):
+        return validate_ui(model, base)
 
     if isinstance(model, Rubric):
         if sum(model.weights.values()) != 100:
@@ -253,6 +261,118 @@ def validate_section(
                     422,
                 )
     return model.model_dump(mode="json")
+
+
+def validate_ui(model: UiSettings, base: Settings) -> dict[str, Any]:
+    """Painel: o portal não esconde a si mesmo, e a seção e o conjunto abertos ao entrar precisam estar visíveis."""
+    if model.sections.admin != base.ui.sections.admin:
+        raise AdminError(
+            "A seção Configuração só pode ser escondida pelo arquivo config/settings.toml ([ui.sections] admin): "
+            "pelo portal, ninguém conseguiria voltar atrás.",
+            422,
+        )
+    if not model.view_visible(model.default_view):
+        label = UI_VIEW_PT.get(model.default_view, model.default_view)
+        raise AdminError(
+            f"A seção aberta ao entrar ({label}) está escondida: mostre-a ou escolha outra.",
+            422,
+        )
+    hidden = {d.strip() for d in model.ticket_list.hidden_datasets if d.strip()}
+    if model.ticket_list.default_dataset in hidden:
+        raise AdminError(
+            "O conjunto aberto ao entrar está entre os escondidos: escolha outro ou mostre-o.",
+            422,
+        )
+    data = model.model_dump(mode="json")
+    data["ticket_list"]["hidden_datasets"] = sorted(hidden)
+    data["notice"] = model.notice.strip()
+    return data
+
+
+# Nomes das chaves de [ui], para o histórico e as mensagens do portal.
+UI_VIEW_PT = {
+    "analysis": "Análise",
+    "scenarios": "Cenários",
+    "validation": "Validação",
+    "metrics": "Operação",
+    "admin": "Configuração",
+}
+UI_LABEL_PT: dict[str, str] = {
+    "default_view": "Seção aberta ao entrar",
+    "notice": "Aviso no topo",
+    "sections.scenarios": "Seção Cenários",
+    "sections.validation": "Seção Validação",
+    "sections.backtest": "Backtest (em Validação)",
+    "sections.metrics": "Seção Operação",
+    "sections.admin": "Seção Configuração",
+    "ticket_tabs.scope": "Aba Escopo",
+    "ticket_tabs.related": "Aba Agência",
+    "ticket_tabs.quote": "Aba Orçamento",
+    "ticket_tabs.photos": "Aba Fotos",
+    "ticket_tabs.documents": "Aba Documentos",
+    "ticket_tabs.calls": "Aba Chamadas ao modelo",
+    "run_bar.provider": "Seletor de provedor",
+    "run_bar.models": "Escolha dos modelos",
+    "run_bar.send_mode": "Síncrono × Lote",
+    "run_bar.new_ticket": "Novo chamado",
+    "run_bar.batch_import": "Cadastrar em lote",
+    "ticket_list.default_dataset": "Conjunto aberto ao entrar",
+    "ticket_list.hidden_datasets": "Conjuntos escondidos",
+    "actions.export": "Exportar parecer",
+    "actions.delete_uploaded": "Apagar chamado enviado",
+    "help.environment_badge": "Selo do ambiente",
+    "help.api_badge": "Selo da API",
+    "help.help_menu": "Menu Ajuda",
+    "help.onboarding": "Boas-vindas na primeira visita",
+}
+
+
+def flatten(d: dict[str, Any], prefix: str = "") -> dict[str, Any]:
+    """{"a": {"b": 1}} → {"a.b": 1} (listas ficam como valor)."""
+    out: dict[str, Any] = {}
+    for k, v in d.items():
+        key = f"{prefix}{k}"
+        if isinstance(v, dict):
+            out.update(flatten(v, f"{key}."))
+        else:
+            out[key] = v
+    return out
+
+
+def deep_merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
+    """`base` com as chaves de `over` por cima, nível a nível (listas e valores simples substituem)."""
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = (
+            deep_merge(out[k], v)
+            if isinstance(v, dict) and isinstance(out.get(k), dict)
+            else v
+        )
+    return out
+
+
+def diff_from(base: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+    """Só as chaves de `data` que diferem de `base`, na mesma estrutura aninhada."""
+    out: dict[str, Any] = {}
+    for k, v in data.items():
+        b = base.get(k)
+        if isinstance(v, dict) and isinstance(b, dict):
+            sub = diff_from(b, v)
+            if sub:
+                out[k] = sub
+        elif v != b:
+            out[k] = v
+    return out
+
+
+def describe_ui_value(key: str, v: Any) -> str:
+    if isinstance(v, bool):
+        return "visível" if v else "escondido"
+    if key == "default_view":
+        return UI_VIEW_PT.get(v, v)
+    if isinstance(v, list):
+        return ", ".join(v) if v else "nenhum"
+    return f"“{v}”" if v else "vazio"
 
 
 def validate_catalog(model: Catalog) -> dict[str, Any]:
@@ -436,6 +556,13 @@ def describe_changes(
             if rb.get(key) != ra.get(key):
                 out.append(
                     f"Chamados da agência, {label}: {rb.get(key)} → {ra.get(key)}"
+                )
+    elif section == "ui":
+        fb, fa = flatten(before), flatten(after)
+        for k, a in fa.items():
+            if fb.get(k) != a:
+                out.append(
+                    f"{UI_LABEL_PT.get(k, k)}: {describe_ui_value(k, fb.get(k))} → {describe_ui_value(k, a)}"
                 )
     elif section == "catalog":
         for kind, (one, _) in CATALOG_PT.items():
@@ -682,11 +809,17 @@ class AdminStore:
             data = {
                 k: v for k, v in data.items() if k != REMOVED_KEY
             }  # restaurar uma versão antiga traz a marcação junto
+        if section == "ui" and data is not None:
+            # aceita a seção inteira ou só as chaves mudadas (versões salvas guardam só a diferença)
+            data = deep_merge(self.base_data(section, base), data)
         normalized = (
             validate_section(section, data, base, catalog) if data is not None else None
         )
         after = normalized if normalized is not None else self.base_data(section, base)
         stored = normalized
+        if section == "ui" and normalized is not None:
+            # só o que difere do arquivo: o resto continua seguindo o TOML do ambiente; igual ao arquivo = padrão
+            stored = diff_from(self.base_data(section, base), normalized) or None
         if section == "catalog":
             self.check_removed_codes(before, after, base)
             if (
@@ -701,6 +834,8 @@ class AdminStore:
             if normalized is not None
             else ["Voltou ao padrão dos arquivos de configuração"]
         )
+        if section == "ui" and normalized is not None and stored is None:
+            summary = [*summary, "Ficou igual ao arquivo: voltou ao padrão"]
         with self.db._transaction() as con:
             cur = con.execute(
                 "INSERT INTO config_versions(section, data, author, comment, summary, created_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -747,6 +882,8 @@ class AdminStore:
         if not latest or latest["data"] is None:
             return self.base_data(section, base)
         data = dict(latest["data"])
+        if section == "ui":
+            return self.merge_ui(base, data)
         if section == "rubric":
             data["finding_types"] = self.merge_finding_types(
                 base, data.get("finding_types", {})
@@ -761,6 +898,26 @@ class AdminStore:
                 **data.get("attachment_categories", {}),
             }
         return data
+
+    @staticmethod
+    def merge_ui(base: Settings, saved: dict[str, Any]) -> dict[str, Any]:
+        """Painel: o TOML do ambiente com as chaves mudadas pelo portal por cima.
+
+        Uma chave que saiu do código é descartada (não derruba a validação); a Configuração segue sempre o arquivo.
+        """
+        base_data = base.ui.model_dump(mode="json")
+        merged = deep_merge(base_data, saved)
+        known = set(flatten(base_data))
+        flat = {k: v for k, v in flatten(merged).items() if k in known}
+        flat["sections.admin"] = base.ui.sections.admin
+        out: dict[str, Any] = {}
+        for k, v in flat.items():
+            *parents, leaf = k.split(".")
+            node = out
+            for p in parents:
+                node = node.setdefault(p, {})
+            node[leaf] = v
+        return out
 
     @staticmethod
     def merge_finding_types(base: Settings, saved: dict[str, Any]) -> dict[str, Any]:
@@ -792,6 +949,9 @@ class AdminStore:
             latest = self.latest(section)
             if latest and latest["data"] is not None:
                 data = dict(latest["data"])
+                if section == "ui":
+                    changes[section] = self.merge_ui(base, data)
+                    continue
                 if section == "rubric":  # a versão da régua mostra que veio do portal
                     data["version"] = f"{base.rubric.version}+portal.{latest['id']}"
                     data["finding_types"] = self.merge_finding_types(

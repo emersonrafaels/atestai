@@ -80,6 +80,15 @@ const SPECS: Spec[] = [
     kinds: ["price_above_reference", "price_above_market", "price_not_comparable", "similar_lpu_item"], skip: noQuote,
   },
   {
+    id: "contract", area: "orcamento", label: "Contrato do fornecedor", question: "Os itens respeitam o contrato (coberturas, preços e objeto)?",
+    kinds: ["item_covered_by_contract", "limited_contract_coverage", "price_above_contract", "service_outside_contract"],
+    skip: (p) =>
+      reducer(p, "contract_not_checked") ? "não conferido pelo modelo"
+        : !p.contract ? "parecer anterior a esta conferência"
+        : !p.contract.found ? "sem contrato cadastrado para o fornecedor e a categoria"
+        : null,
+  },
+  {
     id: "solution", area: "orcamento", label: "Solução × problema", question: "A solução resolve o problema relatado?",
     kinds: ["solution_incoherent", "solution_partially_coherent"],
     skip: (p) => noCoherence(p) ?? (p.coherence?.solution_coherent === "undetermined" ? "sem descrição da solução nem evidência do que foi feito" : null),

@@ -1,0 +1,129 @@
+{
+  "key": "fornecedor-beta-sistemas-de-seguranca-ltda/20261207-111712",
+  "status": "published",
+  "supplier_name": "Fornecedor Beta Sistemas de Segurança Ltda.",
+  "supplier_cnpj": "23.456.789/0001-01",
+  "categories": [
+    "cctv"
+  ],
+  "workstream": "SISR",
+  "valid_from": "2026-01-01",
+  "valid_to": "2026-12-31",
+  "version": "Contrato CT-2026/014",
+  "object": "Prestação de serviços de manutenção preventiva e corretiva do sistema de CFTV (câmeras, gravadores, fontes, cabeamento e conectores) das agências e postos de atendimento do CONTRATANTE no Estado de São Paulo, mediante abertura de chamado no sistema de gestão de manutenção.",
+  "coverages": [
+    {
+      "what": "Visita técnica e deslocamento para chamados corretivos",
+      "kind": "service",
+      "covered": "included",
+      "limit": "",
+      "clause": "4.1",
+      "page": 1,
+      "excerpt": "Visita técnica e deslocamento para atendimento de chamados corretivos, sem limite de visitas.",
+      "check": false
+    },
+    {
+      "what": "Mão de obra de diagnóstico",
+      "kind": "labor",
+      "covered": "included",
+      "limit": "",
+      "clause": "4.2",
+      "page": 1,
+      "excerpt": "Mão de obra de diagnóstico, substituição de fonte, câmera ou conector e reconfiguração do gravador.",
+      "check": false
+    },
+    {
+      "what": "Mão de obra de substituição de fonte, câmera ou conector",
+      "kind": "labor",
+      "covered": "included",
+      "limit": "",
+      "clause": "4.2",
+      "page": 1,
+      "excerpt": "Mão de obra de diagnóstico, substituição de fonte, câmera ou conector e reconfiguração do gravador.",
+      "check": false
+    },
+    {
+      "what": "Mão de obra de reconfiguração do gravador",
+      "kind": "labor",
+      "covered": "included",
+      "limit": "",
+      "clause": "4.2",
+      "page": 1,
+      "excerpt": "Mão de obra de diagnóstico, substituição de fonte, câmera ou conector e reconfiguração do gravador.",
+      "check": false
+    },
+    {
+      "what": "Limpeza de lentes e ajuste de foco e de ângulo das câmeras",
+      "kind": "service",
+      "covered": "included",
+      "limit": "",
+      "clause": "4.3",
+      "page": 1,
+      "excerpt": "Limpeza de lentes e ajuste de foco e de ângulo das câmeras.",
+      "check": false
+    },
+    {
+      "what": "Peças e equipamentos novos (câmeras, fontes, gravadores, discos rígidos e conectores)",
+      "kind": "part",
+      "covered": "excluded",
+      "limit": "",
+      "clause": "6.1",
+      "page": 1,
+      "excerpt": "Peças e equipamentos novos (câmeras, fontes, gravadores, discos rígidos e conectores).",
+      "check": false
+    },
+    {
+      "what": "Cabeamento novo, cobrado por metro instalado",
+      "kind": "part",
+      "covered": "excluded",
+      "limit": "",
+      "clause": "6.2",
+      "page": 1,
+      "excerpt": "Cabeamento novo, cobrado por metro instalado.",
+      "check": false
+    }
+  ],
+  "prices": [
+    {
+      "description": "Fonte de alimentação 12 V 5 A",
+      "unit": "un",
+      "price": 120.0,
+      "clause": "Anexo I",
+      "page": 2,
+      "excerpt": "Fonte de alimentação 12 V 5 A  —  unidade: un  —  R$ 120,00",
+      "check": false
+    },
+    {
+      "description": "Câmera IP bullet 4 MP",
+      "unit": "un",
+      "price": 1900.0,
+      "clause": "Anexo I",
+      "page": 2,
+      "excerpt": "Câmera IP bullet 4 MP  —  unidade: un  —  R$ 1.900,00",
+      "check": false
+    },
+    {
+      "description": "Cabo UTP cat6 instalado",
+      "unit": "m",
+      "price": 32.0,
+      "clause": "Anexo I",
+      "page": 2,
+      "excerpt": "Cabo UTP cat6 instalado  —  unidade: m  —  R$ 32,00",
+      "check": false
+    },
+    {
+      "description": "Conector balun",
+      "unit": "un",
+      "price": 25.0,
+      "clause": "Anexo I",
+      "page": 2,
+      "excerpt": "Conector balun  —  unidade: un  —  R$ 25,00",
+      "check": false
+    }
+  ],
+  "pdf_sha": "92bb770a4de456a3c42b6e457ffb57bf1bce405bcd87c80481a3acf44502df56",
+  "pdf_name": "01_beta_cftv.pdf",
+  "author": "emervin",
+  "created_at": "2026-12-07T11:17:12.369466",
+  "published_at": "2026-12-07T11:19:02.835674"
+}

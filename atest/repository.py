@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 import logging
 from datetime import datetime
 from functools import cached_property
@@ -24,6 +23,7 @@ from .domain import (
 )
 from .formatting import pt_validation_error
 from .pdf_photos import extract_pdf_photos
+from .reference_sheet import read_sheet, sheets
 
 log = logging.getLogger(__name__)
 
@@ -363,12 +363,12 @@ def read_ticket_quote(
 
 # ============================================================================ referências
 class References:
-    """Tabela de preços de referência (LPU) por esteira, lida de data/references/lpu_*.csv,
+    """Tabela de preços de referência (LPU) por esteira, lida de data/references/lpu/<esteira>.xlsx (ou .csv),
     mais régua e checklists vindos da configuração (config/*.toml)."""
 
     def __init__(self, cfg: Settings):
         self.cfg = cfg
-        self.dir = cfg.references_dir
+        self.dir = cfg.lpu_dir
 
     @property
     def rubric(self) -> Rubric:
@@ -379,17 +379,17 @@ class References:
         """LPU por esteira: esteira → código → item de referência (lida uma vez e guardada).
 
         Returns:
-            Um dicionário por arquivo data/references/lpu_<esteira>.csv (separador ";"), com a esteira em maiúsculas.
+            Um dicionário por planilha data/references/lpu/<esteira>.xlsx ou .csv (colunas code, description, unit,
+            reference_price; no CSV, separador ";" ou ","), com a esteira em maiúsculas. Com os dois, vale a .xlsx.
         """
         out: dict[str, dict[str, LpuItem]] = {}
-        for p in sorted(self.dir.glob("lpu_*.csv")):
-            # O nome do arquivo define a esteira: lpu_seta.csv → "SETA".
-            workstream = p.stem.split("_", 1)[1].upper()
-            with open(p, encoding="utf-8") as f:
-                out[workstream] = {
-                    r["code"]: LpuItem.model_validate(r)
-                    for r in csv.DictReader(f, delimiter=";")
-                }
+        for stem, p in sheets(self.dir).items() if self.dir.is_dir() else ():
+            # O nome do arquivo define a esteira: lpu/seta.xlsx → "SETA".
+            _, rows = read_sheet(p)
+            out[stem.upper()] = {
+                r["code"]: LpuItem.model_validate({k: v for k, v in r.items() if k != "_row"})
+                for r in rows
+            }
         return out
 
     @property

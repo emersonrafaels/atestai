@@ -1,16 +1,18 @@
-import { AlertTriangle, BookMarked, ClipboardList, Eraser, History, Home, KeyRound, ListChecks, Loader2, Lock, LogOut, RotateCcw, Save, Search, SlidersHorizontal, Tags, Undo2, UserPlus, Users } from "lucide-react";
+import { AlertTriangle, BookMarked, ClipboardList, FileSignature, Eraser, History, Home, KeyRound, LayoutDashboard, ListChecks, Loader2, Lock, LogOut, RotateCcw, Save, Search, SlidersHorizontal, Tags, Undo2, UserPlus, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ADMIN_LOGOUT_EVENT, adminApi, adminSession, type AdminHistoryItem, type AdminOverview, type AdminUser, type CatalogConfig, type ChecklistsConfig, type DeleteAssessmentsResult, type RubricConfig } from "../../api";
+import { ADMIN_LOGOUT_EVENT, adminApi, adminSession, type AdminHistoryItem, type AdminOverview, type AdminUser, type AdminSection, type CatalogConfig, type ChecklistsConfig, type DeleteAssessmentsResult, type RubricConfig, type UiConfig } from "../../api";
 import { brl, ENV_NAME, MAINTENANCE_LABEL, STAGE_LABEL } from "../../format";
 import { AnalysesCleanup } from "./AnalysesCleanup";
 import { CatalogEditor } from "./CatalogEditor";
 import { ChecklistEditor } from "./ChecklistEditor";
+import { ContractsEditor } from "./ContractsEditor";
 import { FindingRulesEditor, ScoreRubricEditor } from "./RulesEditor";
+import { PanelEditor } from "./PanelEditor";
 import { InfoBox } from "../ui/InfoBox";
 import { PasswordInput } from "../ui/PasswordInput";
 import { Tooltip } from "../ui/Tooltip";
 
-type Tab = "home" | "checklists" | "findings" | "score" | "catalog" | "lpu" | "history" | "analyses" | "users";
+type Tab = "home" | "checklists" | "findings" | "score" | "catalog" | "lpu" | "contracts" | "panel" | "history" | "analyses" | "users";
 const TABS: { id: Tab; label: string; icon: typeof Home; group: string }[] = [
   { id: "home", label: "Visão geral", icon: Home, group: "" },
   { id: "checklists", label: "Checklist mínimo", icon: ListChecks, group: "Regras" },
@@ -18,6 +20,8 @@ const TABS: { id: Tab; label: string; icon: typeof Home; group: string }[] = [
   { id: "score", label: "Régua do score", icon: SlidersHorizontal, group: "Regras" },
   { id: "catalog", label: "Categorias, sintomas e locais", icon: Tags, group: "Cadastros" },
   { id: "lpu", label: "Tabela de preços (LPU)", icon: BookMarked, group: "Cadastros" },
+  { id: "contracts", label: "Contratos dos fornecedores", icon: FileSignature, group: "Cadastros" },
+  { id: "panel", label: "Painel web", icon: LayoutDashboard, group: "Painel" },
   { id: "history", label: "Histórico de alterações", icon: History, group: "Administração" },
   { id: "analyses", label: "Limpar análises", icon: Eraser, group: "Administração" },
   { id: "users", label: "Usuários e senha", icon: Users, group: "Administração" },
@@ -116,6 +120,8 @@ function Portal({ user, onLogout, goToValidation, onAnalysesCleared }: {
   const [rubric, setRubric] = useState<RubricConfig | null>(null);
   const [checklists, setChecklists] = useState<ChecklistsConfig | null>(null);
   const [catalog, setCatalog] = useState<CatalogConfig | null>(null);
+  // servidor antigo (sem a seção ui): a página Painel pede para reiniciar, o resto do portal funciona
+  const [ui, setUi] = useState<UiConfig | null>(null);
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -126,13 +132,15 @@ function Portal({ user, onLogout, goToValidation, onAnalysesCleared }: {
     setRubric(structuredClone(o.sections.rubric.data));
     setChecklists(structuredClone(o.sections.checklists.data));
     setCatalog(structuredClone(o.sections.catalog.data));
+    setUi(o.sections.ui ? structuredClone(o.sections.ui.data) : null);
   }, []);
   useEffect(() => { adminApi.overview().then(adopt).catch((e) => setError((e as Error).message)); }, [adopt]);
 
   const dirtyRubric = !!ov && !!rubric && JSON.stringify(rubric) !== JSON.stringify(ov.sections.rubric.data);
   const dirtyChecklists = !!ov && !!checklists && JSON.stringify(checklists) !== JSON.stringify(ov.sections.checklists.data);
   const dirtyCatalog = !!ov && !!catalog && JSON.stringify(catalog) !== JSON.stringify(ov.sections.catalog.data);
-  const dirty = dirtyRubric || dirtyChecklists || dirtyCatalog;
+  const dirtyUi = !!ov?.sections.ui && !!ui && JSON.stringify(ui) !== JSON.stringify(ov.sections.ui.data);
+  const dirty = dirtyRubric || dirtyChecklists || dirtyCatalog || dirtyUi;
 
   useEffect(() => {
     if (!dirty) return;
@@ -150,10 +158,14 @@ function Portal({ user, onLogout, goToValidation, onAnalysesCleared }: {
       if (dirtyCatalog) o = await adminApi.save("catalog", catalog, comment);
       if (dirtyRubric) o = await adminApi.save("rubric", rubric, comment);
       if (dirtyChecklists) o = await adminApi.save("checklists", checklists, comment);
+      if (dirtyUi) o = await adminApi.save("ui", ui, comment);
       adopt(o);
       window.dispatchEvent(new Event(CONFIG_CHANGED_EVENT));
       setComment("");
-      setSaved(`Alterações salvas. Novas análises já usam a configuração ${o.system.signature}.`);
+      // o painel não muda a análise (nem a assinatura): a mensagem não manda rodar a Validação
+      setSaved(dirtyUi && !dirtyCatalog && !dirtyRubric && !dirtyChecklists
+        ? "PAINEL"
+        : `Alterações salvas. Novas análises já usam a configuração ${o.system.signature}.`);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -165,9 +177,10 @@ function Portal({ user, onLogout, goToValidation, onAnalysesCleared }: {
     setRubric(structuredClone(ov.sections.rubric.data));
     setChecklists(structuredClone(ov.sections.checklists.data));
     setCatalog(structuredClone(ov.sections.catalog.data));
+    setUi(ov.sections.ui ? structuredClone(ov.sections.ui.data) : null);
     setError(null);
   };
-  const resetTo = async (section: "rubric" | "checklists" | "catalog", c: string) => {
+  const resetTo = async (section: AdminSection, c: string) => {
     adopt(await adminApi.reset(section, c));
     window.dispatchEvent(new Event(CONFIG_CHANGED_EVENT));
   };
@@ -175,7 +188,7 @@ function Portal({ user, onLogout, goToValidation, onAnalysesCleared }: {
   if (!ov || !rubric || !checklists || !catalog) {
     return <div className="flex h-full items-center justify-center gap-2 text-muted">{error ? <span className="text-bad">{error}</span> : <Loader2 className="animate-spin" />}</div>;
   }
-  const badge = (t: Tab) => (t === "checklists" && dirtyChecklists) || ((t === "findings" || t === "score") && dirtyRubric) || (t === "catalog" && dirtyCatalog);
+  const badge = (t: Tab) => (t === "checklists" && dirtyChecklists) || ((t === "findings" || t === "score") && dirtyRubric) || (t === "catalog" && dirtyCatalog) || (t === "panel" && dirtyUi);
 
   return (
     <div className="mx-auto grid max-w-[1320px] gap-6 px-6 py-6 lg:grid-cols-[230px_1fr]">
@@ -201,11 +214,15 @@ function Portal({ user, onLogout, goToValidation, onAnalysesCleared }: {
 
       <main className="min-w-0 space-y-5 pb-28">
         <PageTitle tab={tab} ov={ov} />
-        {saved && !dirty && (
+        {saved && !dirty && (saved === "PAINEL" ? (
+          <InfoBox tone="tip" title="Painel atualizado">
+            Esta aba já mostra o painel novo; quem estiver com ele aberto vê a mudança ao recarregar a página. As análises não mudam.
+          </InfoBox>
+        ) : (
           <InfoBox tone="tip" title="Configuração atualizada">
             {saved} <button onClick={goToValidation} className="font-medium text-blueprint hover:underline">Rodar a Validação para medir o impacto</button>
           </InfoBox>
-        )}
+        ))}
         {tab === "home" && <HomeTab ov={ov} rubric={rubric} checklists={checklists} go={setTab} />}
         {tab === "checklists" && <>
           <SectionStatus ov={ov} section="checklists" onReset={(c) => resetTo("checklists", c)} />
@@ -224,6 +241,11 @@ function Portal({ user, onLogout, goToValidation, onAnalysesCleared }: {
           <CatalogEditor data={catalog} base={ov.sections.catalog.base} onChange={setCatalog} usage={ov.catalog.usage} checklists={checklists} />
         </>}
         {tab === "lpu" && <LpuTab ov={ov} />}
+        {tab === "contracts" && <ContractsEditor categories={catalog.categories} />}
+        {tab === "panel" && (ov.sections.ui && ui ? <>
+          <SectionStatus ov={ov} section="ui" onReset={(c) => resetTo("ui", c)} />
+          <PanelEditor data={ui} base={ov.sections.ui.base} onChange={setUi} />
+        </> : <InfoBox tone="warn" title="O servidor do painel está desatualizado">Ele ainda não tem a configuração do painel web. Reinicie: pare o processo (Ctrl+C) e rode <code>python main.py</code> de novo.</InfoBox>)}
         {tab === "history" && <HistoryTab onRestored={adopt} dirty={dirty} />}
         {tab === "analyses" && <AnalysesCleanup onCleared={onAnalysesCleared} />}
         {tab === "users" && <UsersTab me={user} />}
@@ -234,7 +256,7 @@ function Portal({ user, onLogout, goToValidation, onAnalysesCleared }: {
         <div className="surgir fixed inset-x-0 bottom-9 z-30 flex justify-center px-4">
           <div className="flex w-full max-w-4xl flex-wrap items-center gap-3 rounded-2xl border border-line bg-sheet p-3 shadow-2xl">
             <span className="flex items-center gap-2 text-sm font-semibold"><span className="size-2 rounded-full bg-warn pulso" />Alterações não salvas
-              <span className="font-normal text-muted">({[dirtyCatalog && "cadastro", dirtyChecklists && "checklist", dirtyRubric && "régua e regras"].filter(Boolean).join(", ")})</span></span>
+              <span className="font-normal text-muted">({[dirtyCatalog && "cadastro", dirtyChecklists && "checklist", dirtyRubric && "régua e regras", dirtyUi && "painel web"].filter(Boolean).join(", ")})</span></span>
             <input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="Motivo da alteração (obrigatório, vai para o histórico)"
               className="min-w-56 flex-1 rounded-lg border border-line px-3 py-1.5 text-sm outline-none focus:border-blueprint" />
             <button onClick={discard} disabled={saving} className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-paper"><Undo2 size={15} /> Descartar</button>
@@ -260,6 +282,8 @@ function PageTitle({ tab, ov }: { tab: Tab; ov: AdminOverview }) {
     score: "Como os apontamentos viram score e recomendação.",
     catalog: "Cadastre e ajuste as categorias (por esteira), os sintomas (por categoria) e os locais do chamado.",
     lpu: "Preços de referência usados na conferência do orçamento.",
+    contracts: "O que cada contrato já cobre, os preços contratados e o objeto, por fornecedor e categoria. Extraídos do PDF e revisados aqui.",
+    panel: "O que aparece no painel: seções do topo, abas do chamado, conjuntos, barra de execução, ações e ajuda.",
     history: "Todas as gravações feitas pelo portal, com autor e motivo. Dá para voltar a qualquer versão.",
     analyses: "Apague pareceres já emitidos: todos de uma vez ou só os escolhidos.",
     users: "Quem pode entrar no portal.",
@@ -277,12 +301,17 @@ function PageTitle({ tab, ov }: { tab: Tab; ov: AdminOverview }) {
   );
 }
 
-function SectionStatus({ ov, section, onReset }: { ov: AdminOverview; section: "rubric" | "checklists" | "catalog"; onReset: (comment: string) => Promise<void> }) {
+const SECTION_FILE: Record<AdminSection, string> = {
+  rubric: "config/rubric.toml", checklists: "config/checklists.toml", catalog: "config/catalog.toml", ui: "config/settings.toml, seção [ui] do ambiente",
+};
+
+function SectionStatus({ ov, section, onReset }: { ov: AdminOverview; section: AdminSection; onReset: (comment: string) => Promise<void> }) {
   const s = ov.sections[section];
-  if (!s.overridden) return <p className="text-[13px] text-muted">Usando o padrão dos arquivos de configuração (config/{section}.toml).</p>;
+  if (!s) return null;
+  if (!s.overridden) return <p className="text-[13px] text-muted">Usando o padrão dos arquivos de configuração ({SECTION_FILE[section]}).</p>;
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blueprint/20 bg-blueprint-soft/50 px-3 py-2 text-[13px]">
-      <span>Personalizado pelo portal (versão #{s.version_id}). O arquivo config/{section}.toml continua como padrão.</span>
+      <span>Personalizado pelo portal (versão #{s.version_id}){section === "ui" ? ", só nas chaves marcadas “alterado no portal”" : ""}. O arquivo {SECTION_FILE[section]} continua como padrão.</span>
       <button onClick={async () => { const c = window.prompt("Motivo para voltar ao padrão dos arquivos:"); if (c?.trim()) await onReset(c); }}
         className="flex items-center gap-1 font-medium text-blueprint hover:underline"><RotateCcw size={13} /> Restaurar padrão</button>
     </div>
@@ -368,7 +397,7 @@ function LpuTab({ ov }: { ov: AdminOverview }) {
   const rows = (ov.lpu[ws] ?? []).filter((r) => !q || `${r.code} ${r.description}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <div className="space-y-4">
-      <InfoBox id="admin-lpu">LPU (Lista de Preços Unitários) usada para apontar <b>preço acima da referência</b>. Ela vem dos arquivos <span className="font-mono">data/references/lpu_*.csv</span>; a tolerância fica em Régua do score.</InfoBox>
+      <InfoBox id="admin-lpu">LPU (Lista de Preços Unitários) usada para apontar <b>preço acima da referência</b>. Ela vem dos arquivos <span className="font-mono">data/references/lpu/&lt;esteira&gt;.csv</span> (versionados no git); a tolerância fica em Régua do score.</InfoBox>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex rounded-lg bg-paper p-0.5 text-sm">
           {streams.map((s) => <button key={s} onClick={() => setWs(s)} className={`rounded-md px-3 py-1 ${ws === s ? "bg-sheet font-semibold shadow-sm" : "text-muted"}`}>{s} ({ov.lpu[s].length})</button>)}
@@ -387,6 +416,7 @@ function LpuTab({ ov }: { ov: AdminOverview }) {
 }
 
 // ---------------------------------------------------------------------------- histórico
+const SECTION_PT: Record<AdminSection, string> = { rubric: "Régua e regras", catalog: "Cadastro", checklists: "Checklist", ui: "Painel web" };
 function HistoryTab({ onRestored, dirty }: { onRestored: (o: AdminOverview) => void; dirty: boolean }) {
   const [items, setItems] = useState<AdminHistoryItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -415,7 +445,7 @@ function HistoryTab({ onRestored, dirty }: { onRestored: (o: AdminOverview) => v
             <div>
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <b>#{h.id}</b>
-                <span className="rounded bg-paper px-1.5 text-[12px] font-medium">{h.section === "rubric" ? "Régua e regras" : h.section === "catalog" ? "Cadastro" : "Checklist"}</span>
+                <span className="rounded bg-paper px-1.5 text-[12px] font-medium">{SECTION_PT[h.section]}</span>
                 {latest[h.section] === h.id && <span className="rounded bg-blueprint px-1.5 text-[11px] font-semibold uppercase text-white">em uso</span>}
                 {h.is_default && <span className="rounded bg-paper px-1.5 text-[11px] font-semibold uppercase text-muted">padrão dos arquivos</span>}
               </div>

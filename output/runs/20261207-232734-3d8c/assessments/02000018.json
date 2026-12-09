@@ -1,0 +1,987 @@
+{
+  "ticket_id": "02000018",
+  "workstream": "SISR",
+  "category": "cctv",
+  "symptom": "degraded_image",
+  "maintenance_type": "corrective",
+  "moment": "execution",
+  "branch": {
+    "code": "2809",
+    "name": "Itaú Ag. Vila Madalena",
+    "environment": "autoatendimento"
+  },
+  "supplier": "Fornecedor Beta Sistemas de Segurança Ltda.",
+  "quoted_value": 2459.59,
+  "requested_scope": "Câmera do autoatendimento com imagem desfocada: limpeza e ajuste de foco.",
+  "generated_at": "2026-12-07T23:29:53.172474",
+  "rubric_version": "2026-12-v15",
+  "prompts_version": "2026-12-v25",
+  "config_signature": "74f7642a07a6",
+  "phase": 2,
+  "mode": "api",
+  "batch_mode": "sync",
+  "models": {
+    "main": "anthropic:claude-sonnet-5-5",
+    "fast": "anthropic:claude-sonnet-5-5"
+  },
+  "run_id": "20261207-232734-3d8c",
+  "record_id": 125,
+  "checklist": {
+    "category": "cctv",
+    "maintenance": "corrective",
+    "moment": "execution",
+    "complete": true,
+    "uploaded": 3,
+    "total": 3,
+    "requirements": [
+      {
+        "id": "quote",
+        "description": "Orçamento na planilha Excel padrão",
+        "met": true,
+        "attachments": [
+          "Orcamento_BET-V0018.xlsx"
+        ]
+      },
+      {
+        "id": "equipment_photo",
+        "description": "Foto do equipamento atendido",
+        "met": true,
+        "attachments": [
+          "IMG_20261104_091733.jpg"
+        ]
+      },
+      {
+        "id": "screen_photo",
+        "description": "Imagem da câmera ou tela do gravador",
+        "met": true,
+        "attachments": [
+          "IMG_20261031_081145.jpg"
+        ]
+      }
+    ],
+    "missing": []
+  },
+  "attachments": [
+    {
+      "index": 1,
+      "name": "Orcamento_BET-V0018.xlsx",
+      "category": "quote_doc",
+      "moment": "undetermined",
+      "readable": true,
+      "short_description": "Orçamento BET-V0018: 3 itens, R$ 2,760.00"
+    },
+    {
+      "index": 2,
+      "name": "IMG_20261031_081145.jpg",
+      "category": "cctv_screen_photo",
+      "moment": "before",
+      "readable": true,
+      "short_description": "Imagem de câmera muito desfocada de corredor com postes separadores e parede laranja"
+    },
+    {
+      "index": 3,
+      "name": "IMG_20261104_091733.jpg",
+      "category": "equipment_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Câmera bullet branca fixada na parede externa, com caixa de passagem e eletroduto, ao lado da fachada Itaú"
+    }
+  ],
+  "recommendation": "return_to_supplier",
+  "recommendation_reason": "O fornecedor precisa ajustar: item fora do escopo; item já coberto pelo contrato do fornecedor",
+  "score": 46,
+  "grades": {
+    "scope": 100,
+    "quote": 0,
+    "photos": 65
+  },
+  "confidence": "medium",
+  "confidence_reducers": [
+    "unverifiable_quantity"
+  ],
+  "findings": [
+    {
+      "kind": "spreadsheet_mismatch",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Planilha divergente do chamado (categoria, sintoma, escopo ou valor)",
+      "evidence": "Soma dos itens r$ 2.760,00 × valor orçado no chamado r$ 2.459,59",
+      "reference": "Orcamento_BET-V0018.xlsx",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "out_of_scope_item",
+      "validation": "quote",
+      "severity": "high",
+      "discount": 32,
+      "description": "Item fora do escopo",
+      "evidence": "O pedido é só limpeza e ajuste de foco; a troca por câmera nova não foi pedida e não há laudo que mostre defeito sem conserto, o que contraria o critério de aceite de não trocar equipamento.",
+      "reference": "item 3: Câmera IP bullet nova 4MP",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 2300.0,
+      "absorbed_by": "",
+      "returns": true,
+      "review": false,
+      "caveats": false,
+      "extent": 0.833,
+      "extent_label": "83% do orçamento"
+    },
+    {
+      "kind": "unverifiable_quantity",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 14,
+      "description": "Quantidade não verificável pelo escopo",
+      "evidence": "Cobrado 1 un; o escopo não informa a quantidade, então não dá para conferir",
+      "reference": "item 3: Câmera IP bullet nova 4MP",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": true,
+      "phase": 1,
+      "amount_at_issue": 2300.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.833,
+      "extent_label": "83% do orçamento"
+    },
+    {
+      "kind": "item_covered_by_contract",
+      "validation": "quote",
+      "severity": "high",
+      "discount": 20,
+      "description": "Item já coberto pelo contrato do fornecedor",
+      "evidence": "O contrato já inclui serviço “Visita técnica e deslocamento para chamados corretivos” (cláusula 4.1, p. 1): “Visita técnica e deslocamento para atendimento de chamados corretivos, sem limite de visitas.”. A cobertura 1 inclui visita técnica e deslocamento para chamados corretivos, então o item de R$ 280,00 não pode ser cobrado à parte.",
+      "reference": "item 1: Visita técnica e deslocamento",
+      "headline": "item 1: já coberto pelo contrato (cláusula 4.1, p. 1)",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 280.0,
+      "absorbed_by": "",
+      "returns": true,
+      "review": false,
+      "caveats": false,
+      "extent": 0.167,
+      "extent_label": "17% do orçamento"
+    },
+    {
+      "kind": "item_covered_by_contract",
+      "validation": "quote",
+      "severity": "high",
+      "discount": 20,
+      "description": "Item já coberto pelo contrato do fornecedor",
+      "evidence": "O contrato já inclui serviço “Limpeza de lentes e ajuste de foco e de ângulo das câmeras” (cláusula 4.3, p. 1): “Limpeza de lentes e ajuste de foco e de ângulo das câmeras.”. A cobertura 5 inclui limpeza de lentes e ajuste de foco e de ângulo das câmeras, então o item de R$ 180,00 já está incluído no contrato e não pode ser cobrado à parte; não há preço contratado para esse serviço.",
+      "reference": "item 2: Limpeza e ajuste de foco da câmera",
+      "headline": "item 2: já coberto pelo contrato (cláusula 4.3, p. 1)",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 180.0,
+      "absorbed_by": "",
+      "returns": true,
+      "review": false,
+      "caveats": false,
+      "extent": 0.167,
+      "extent_label": "17% do orçamento"
+    },
+    {
+      "kind": "price_above_contract",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 9,
+      "description": "Preço acima do preço contratado",
+      "evidence": "R$ 2.300,00 por un contra o preço contratado de R$ 1.900,00 (“Câmera IP bullet 4 MP”, cláusula Anexo I, p. 2; +21%; excedente R$ 400,00)",
+      "reference": "item 3: Câmera IP bullet nova 4MP",
+      "headline": "item 3: 21% acima do preço contratado (R$ 400,00)",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 400.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.145,
+      "extent_label": "14% do orçamento"
+    },
+    {
+      "kind": "photo_mismatch",
+      "validation": "photos",
+      "severity": "high",
+      "discount": 26,
+      "description": "Foto não corresponde ao escopo",
+      "evidence": "Câmera IP do tipo bullet branca, em suporte de parede, ao lado de uma caixa de passagem e eletroduto, junto à fachada externa com o letreiro Itaú. A lente aparece limpa, mas a foto não traz a imagem da câmera nem a tela do gravador.. O escopo é a câmera do autoatendimento (área interna), e a foto mostra uma câmera na fachada externa. Ela não comprova a imagem nítida, o foco nem o enquadramento do autoatendimento. A câmera é do tipo bullet, diferente da câmera desfocada, que parece ser de ambiente interno. Também não dá para saber se é a câmera antiga ou uma nova.",
+      "reference": "IMG_20261104_091733.jpg",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "missing_after_photo",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.5,
+      "extent_label": "1 de 2 fotos"
+    },
+    {
+      "kind": "missing_after_photo",
+      "validation": "photos",
+      "severity": "high",
+      "discount": 35,
+      "description": "Sem foto do serviço concluído",
+      "evidence": "Nenhuma foto mostra o resultado pedido. A foto do depois (Anexo 3) mostra uma câmera bullet na fachada externa, sem imagem nítida da câmera e sem tela do gravador. O local não confere com o autoatendimento, que é interno. A única imagem de câmera (Anexo 2) continua desfocada e é anterior à execução.",
+      "reference": "",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "solution_partially_coherent",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Solução resolve só parte do problema relatado",
+      "evidence": "A limpeza e o ajuste de foco (item 2) resolvem a causa provável do desfoque, mas não há captura da imagem nítida nem da tela do gravador que comprove o resultado. A câmera nova (item 3) não foi pedida, não se justifica pelas fotos e a foto da fachada externa não comprova o serviço no autoatendimento.",
+      "reference": "solução",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": true,
+      "extent": 1.0,
+      "extent_label": ""
+    }
+  ],
+  "amount_at_issue": 2760.0,
+  "amount_at_issue_pct": 100.0,
+  "scope": {
+    "local": "Autoatendimento",
+    "environment": "Câmera do autoatendimento com imagem desfocada",
+    "equipment": "Câmera do autoatendimento (número da câmera não informado)",
+    "requested_services": [
+      "limpar a câmera",
+      "ajustar o foco da câmera",
+      "limpar a lente e a cúpula da câmera",
+      "reajustar o foco e o enquadramento da câmera",
+      "conferir a imagem da câmera no gravador"
+    ],
+    "mentioned_quantities": [],
+    "acceptance_criteria": [
+      "A câmera do autoatendimento deve exibir imagem nítida, sem desfoque, após a execução",
+      "A lente e a cúpula da câmera devem estar limpas",
+      "O foco e o enquadramento devem estar ajustados e cobrir a área do autoatendimento",
+      "A imagem da câmera deve ter sido conferida no gravador e estar nítida",
+      "O orçamento deve conter apenas limpeza e ajuste da câmera, sem troca de equipamento, que não foi pedida"
+    ],
+    "expected_evidence": [
+      "Foto ou captura da imagem da câmera do autoatendimento nítida, com a área do autoatendimento enquadrada",
+      "Foto ou captura da tela do gravador mostrando a imagem da câmera após o ajuste",
+      "Foto da câmera com lente e cúpula limpas, no local do autoatendimento",
+      "Foto do antes mostrando a imagem desfocada, conforme o checklist"
+    ],
+    "before_evidence_applicable": true,
+    "consistent_with_category_symptom": true,
+    "coherence_note": "",
+    "vague_scope": false,
+    "vague_reason": ""
+  },
+  "items": [
+    {
+      "n": 1,
+      "description": "Visita técnica e deslocamento",
+      "unit": "vb",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 280.0,
+      "total_value": 280.0,
+      "classification": "compliant",
+      "reason": "A visita técnica e o deslocamento são necessários para ir à agência executar a limpeza e o ajuste da câmera pedidos.",
+      "lpu_code": "SIS-001",
+      "reference_price": 280.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 1.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 280.0,
+      "findings": [
+        {
+          "kind": "item_covered_by_contract",
+          "validation": "quote",
+          "severity": "high",
+          "discount": 35,
+          "description": "Item já coberto pelo contrato do fornecedor",
+          "evidence": "O contrato já inclui serviço “Visita técnica e deslocamento para chamados corretivos” (cláusula 4.1, p. 1): “Visita técnica e deslocamento para atendimento de chamados corretivos, sem limite de visitas.”. A cobertura 1 inclui visita técnica e deslocamento para chamados corretivos, então o item de R$ 280,00 não pode ser cobrado à parte.",
+          "reference": "item 1: Visita técnica e deslocamento",
+          "headline": "item 1: já coberto pelo contrato (cláusula 4.1, p. 1)",
+          "lock": false,
+          "reduces_confidence": false,
+          "phase": 1,
+          "amount_at_issue": 280.0,
+          "absorbed_by": "",
+          "returns": true,
+          "review": false,
+          "caveats": false,
+          "extent": 1.0,
+          "extent_label": ""
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "description": "Limpeza e ajuste de foco da câmera",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 180.0,
+      "total_value": 180.0,
+      "classification": "compliant",
+      "reason": "A limpeza e o ajuste de foco da câmera são exatamente o serviço pedido no chamado, com 1 câmera no autoatendimento.",
+      "lpu_code": "CFTV-001",
+      "reference_price": 180.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 1.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 180.0,
+      "findings": [
+        {
+          "kind": "item_covered_by_contract",
+          "validation": "quote",
+          "severity": "high",
+          "discount": 35,
+          "description": "Item já coberto pelo contrato do fornecedor",
+          "evidence": "O contrato já inclui serviço “Limpeza de lentes e ajuste de foco e de ângulo das câmeras” (cláusula 4.3, p. 1): “Limpeza de lentes e ajuste de foco e de ângulo das câmeras.”. A cobertura 5 inclui limpeza de lentes e ajuste de foco e de ângulo das câmeras, então o item de R$ 180,00 já está incluído no contrato e não pode ser cobrado à parte; não há preço contratado para esse serviço.",
+          "reference": "item 2: Limpeza e ajuste de foco da câmera",
+          "headline": "item 2: já coberto pelo contrato (cláusula 4.3, p. 1)",
+          "lock": false,
+          "reduces_confidence": false,
+          "phase": 1,
+          "amount_at_issue": 180.0,
+          "absorbed_by": "",
+          "returns": true,
+          "review": false,
+          "caveats": false,
+          "extent": 1.0,
+          "extent_label": ""
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "description": "Câmera IP bullet nova 4MP",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 2300.0,
+      "total_value": 2300.0,
+      "classification": "out_of_scope",
+      "reason": "O pedido é só limpeza e ajuste de foco; a troca por câmera nova não foi pedida e não há laudo que mostre defeito sem conserto, o que contraria o critério de aceite de não trocar equipamento.",
+      "lpu_code": "CFTV-002",
+      "reference_price": 2300.0,
+      "similar_lpu": null,
+      "expected_quantity_max": null,
+      "contract_price": 1900.0,
+      "contract_clause": "cláusula Anexo I, p. 2",
+      "amount_at_issue": 2300.0,
+      "findings": [
+        {
+          "kind": "out_of_scope_item",
+          "validation": "quote",
+          "severity": "high",
+          "discount": 35,
+          "description": "Item fora do escopo",
+          "evidence": "O pedido é só limpeza e ajuste de foco; a troca por câmera nova não foi pedida e não há laudo que mostre defeito sem conserto, o que contraria o critério de aceite de não trocar equipamento.",
+          "reference": "item 3: Câmera IP bullet nova 4MP",
+          "headline": "",
+          "lock": false,
+          "reduces_confidence": false,
+          "phase": 1,
+          "amount_at_issue": 2300.0,
+          "absorbed_by": "",
+          "returns": true,
+          "review": false,
+          "caveats": false,
+          "extent": 1.0,
+          "extent_label": ""
+        },
+        {
+          "kind": "unverifiable_quantity",
+          "validation": "quote",
+          "severity": "medium",
+          "discount": 15,
+          "description": "Quantidade não verificável pelo escopo",
+          "evidence": "Cobrado 1 un; o escopo não informa a quantidade, então não dá para conferir",
+          "reference": "item 3: Câmera IP bullet nova 4MP",
+          "headline": "",
+          "lock": false,
+          "reduces_confidence": true,
+          "phase": 1,
+          "amount_at_issue": 2300.0,
+          "absorbed_by": "",
+          "returns": false,
+          "review": false,
+          "caveats": false,
+          "extent": 1.0,
+          "extent_label": ""
+        },
+        {
+          "kind": "price_above_contract",
+          "validation": "quote",
+          "severity": "medium",
+          "discount": 15,
+          "description": "Preço acima do preço contratado",
+          "evidence": "R$ 2.300,00 por un contra o preço contratado de R$ 1.900,00 (“Câmera IP bullet 4 MP”, cláusula Anexo I, p. 2; +21%; excedente R$ 400,00)",
+          "reference": "item 3: Câmera IP bullet nova 4MP",
+          "headline": "item 3: 21% acima do preço contratado (R$ 400,00)",
+          "lock": false,
+          "reduces_confidence": false,
+          "phase": 1,
+          "amount_at_issue": 400.0,
+          "absorbed_by": "",
+          "returns": false,
+          "review": false,
+          "caveats": false,
+          "extent": 1.0,
+          "extent_label": ""
+        }
+      ]
+    }
+  ],
+  "quote_notes": [
+    "Os itens 1 e 2 cobrem por completo o serviço pedido. O item 3 (câmera IP bullet nova 4 MP, R$ 2.300,00) é troca de equipamento não pedida e sem laudo técnico, e representa cerca de 83% do valor total do orçamento (R$ 2.760,00); recomenda-se glosar. Como o chamado é de atestação após a execução, as fotos devem comprovar a imagem nítida da câmera do autoatendimento, a lente e a cúpula limpas, a tela do gravador e o antes desfocado; se a câmera foi de fato trocada, isso diverge da solução informada, que descreve só limpeza e ajuste. O número da câmera não foi informado no chamado."
+  ],
+  "service_coverage": [
+    {
+      "n": 1,
+      "service": "limpar a câmera",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 2 (limpeza e ajuste de foco) já inclui a limpeza da câmera."
+    },
+    {
+      "n": 2,
+      "service": "ajustar o foco da câmera",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 2 executa o ajuste de foco da câmera."
+    },
+    {
+      "n": 3,
+      "service": "limpar a lente e a cúpula da câmera",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "A limpeza da lente e da cúpula faz parte do item 2 de limpeza e ajuste da câmera."
+    },
+    {
+      "n": 4,
+      "service": "reajustar o foco e o enquadramento da câmera",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 2 cobre o reajuste do foco e do enquadramento; a visita do item 1 viabiliza a execução no local."
+    },
+    {
+      "n": 5,
+      "service": "conferir a imagem da câmera no gravador",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "A conferência da imagem no gravador é parte do ajuste e da entrega do item 2, sem necessidade de item à parte."
+    }
+  ],
+  "photos": [
+    {
+      "file": "IMG_20261031_081145.jpg",
+      "environment": "imagem de câmera de corredor ou área interna com guias de fila e corrimão",
+      "what_it_shows": "Captura de câmera totalmente desfocada de uma área interna com piso claro, balizadores de fila (postes pretos), corrimão laranja e uma parede laranja com um aviso escuro. Não dá para ler detalhes nem identificar o autoatendimento com segurança.",
+      "moment": "before",
+      "readable": true,
+      "matches_scope": "yes",
+      "reason": "Foto tirada em 31/10/2026, depois da abertura (30/10) e antes do envio do fornecedor. Mostra a imagem desfocada que motivou o chamado. O desfoque é nítido como sintoma. O ambiente é compatível com o interior da agência, mas o autoatendimento não pode ser confirmado.",
+      "covered_items": [
+        2
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-31T08:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261104_091733.jpg",
+      "environment": "fachada externa com a marca Itaú e câmera bullet fixada na parede",
+      "what_it_shows": "Câmera IP do tipo bullet branca, em suporte de parede, ao lado de uma caixa de passagem e eletroduto, junto à fachada externa com o letreiro Itaú. A lente aparece limpa, mas a foto não traz a imagem da câmera nem a tela do gravador.",
+      "moment": "after",
+      "readable": true,
+      "matches_scope": "no",
+      "reason": "O escopo é a câmera do autoatendimento (área interna), e a foto mostra uma câmera na fachada externa. Ela não comprova a imagem nítida, o foco nem o enquadramento do autoatendimento. A câmera é do tipo bullet, diferente da câmera desfocada, que parece ser de ambiente interno. Também não dá para saber se é a câmera antiga ou uma nova.",
+      "covered_items": [],
+      "contradicts_report": "",
+      "exif_date": "2026-11-04T09:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    }
+  ],
+  "photo_summary": {
+    "has_before_photo": true,
+    "problem_assessment": "A captura do antes mostra imagem totalmente desfocada, sem uso para monitoramento. O risco é de perda de cobertura do autoatendimento, mas a agência continua abrindo. O problema é compatível com lente suja ou foco desajustado, e limpeza com ajuste de foco (item 2) seria suficiente. O item 3, câmera IP bullet nova 4MP, não foi pedido e contradiz o critério de aceite, que exige apenas limpeza e ajuste, sem troca de equipamento. As fotos não mostram dano que justifique a troca.",
+    "done_justification": "Nenhuma foto mostra o resultado pedido. A foto do depois (Anexo 3) mostra uma câmera bullet na fachada externa, sem imagem nítida da câmera e sem tela do gravador. O local não confere com o autoatendimento, que é interno. A única imagem de câmera (Anexo 2) continua desfocada e é anterior à execução.",
+    "done_service": "no",
+    "items_without_photo": [
+      3
+    ],
+    "quantity_checks": [],
+    "notes": "O fornecedor não enviou captura da imagem nítida da câmera do autoatendimento nem foto da tela do gravador após o ajuste, como pedem as evidências esperadas. O item 3 (câmera nova) não foi pedido no escopo. A câmera da fachada externa no Anexo 3 não comprova a troca nem o local do serviço. Visita e deslocamento (item 1) não exigem foto."
+  },
+  "documents": [],
+  "related": {
+    "window_days": 60,
+    "include_still_open": true,
+    "min_probability": 70,
+    "show_probability": 40,
+    "candidates_found": 0,
+    "tickets": [],
+    "skipped": "o conjunto itau fica fora da comparação (agência e data sorteadas pelo gerador)"
+  },
+  "coherence": {
+    "reported_problem": "Câmera do autoatendimento com imagem desfocada, compatível com lente suja ou foco desajustado, sem dano visível.",
+    "cause": "wear_or_failure",
+    "cause_evidence": "A captura do antes (IMG_20261031_081145.jpg) mostra imagem totalmente desfocada, sem sinal de dano, quebra ou arrombamento; o escopo pede só limpeza e ajuste de foco, o que indica sujeira ou desajuste comum.",
+    "category_fits": true,
+    "symptom_fits": true,
+    "suggested_category": "",
+    "suggested_symptom": "",
+    "classification_note": "Imagem desfocada em câmera de CFTV é problema da especialidade \"Cftv\" e o sintoma \"Imagem com defeito\" descreve a queixa; não há sinal de vandalismo ou desastre natural.",
+    "solution": "Limpeza da lente e da cúpula, reajuste de foco e enquadramento e conferência da imagem no gravador; o orçamento traz visita, limpeza e ajuste de foco e uma câmera IP bullet nova 4MP.",
+    "solution_coherent": "partial",
+    "solution_note": "A limpeza e o ajuste de foco (item 2) resolvem a causa provável do desfoque, mas não há captura da imagem nítida nem da tela do gravador que comprove o resultado. A câmera nova (item 3) não foi pedida, não se justifica pelas fotos e a foto da fachada externa não comprova o serviço no autoatendimento.",
+    "ticket_cause": ""
+  },
+  "contract": {
+    "found": true,
+    "note": "O chamado de câmera do autoatendimento com imagem desfocada está dentro do objeto do contrato CT-2026/014, que abrange manutenção preventiva e corretiva do sistema de CFTV (câmeras, gravadores, fontes, cabeamento e conectores) das agências em São Paulo.",
+    "contract_id": "fornecedor-beta-sistemas-de-seguranca-ltda/20261207-111712.v001",
+    "key": "fornecedor-beta-sistemas-de-seguranca-ltda/20261207-111712",
+    "version": "Contrato CT-2026/014",
+    "supplier_name": "Fornecedor Beta Sistemas de Segurança Ltda.",
+    "categories": [
+      "cctv"
+    ],
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31",
+    "object": "Prestação de serviços de manutenção preventiva e corretiva do sistema de CFTV (câmeras, gravadores, fontes, cabeamento e conectores) das agências e postos de atendimento do CONTRATANTE no Estado de São Paulo, mediante abertura de chamado no sistema de gestão de manutenção.",
+    "object_fits": "yes",
+    "pdf_sha": "92bb770a4de456a3c42b6e457ffb57bf1bce405bcd87c80481a3acf44502df56",
+    "pdf_name": "01_beta_cftv.pdf"
+  },
+  "summary": "Recomendo devolver ao fornecedor: o item 3 (câmera IP bullet nova 4MP, R$ 2.300,00, cerca de 83% do orçamento) é troca de equipamento não pedida e sem laudo, e os itens 1 (R$ 280,00) e 2 (R$ 180,00) já estão cobertos pelo contrato CT-2026/014, o que deixa o valor potencial divergente em R$ 2.760,00 (100% do orçamento). O item 3 também está acima do preço contratado (R$ 2.300,00 contra R$ 1.900,00, +21%) e a soma dos itens (R$ 2.760,00) difere do valor orçado no chamado (R$ 2.459,59). A única foto do depois (IMG_20261104_091733.jpg) mostra uma câmera bullet na fachada externa, sem imagem nítida e sem tela do gravador, e não comprova o resultado no autoatendimento; a captura do antes mostra imagem totalmente desfocada, compatível com lente suja ou foco desajustado, o que a limpeza e o ajuste do item 2 resolveriam.",
+  "supplier_message": "Remover o item 3 (câmera IP bullet nova 4MP), pois a troca não foi pedida e não há laudo que mostre defeito sem conserto; caso a câmera tenha sido trocada, justificar com laudo técnico, já que a solução informada descreve só limpeza e ajuste; remover o item 1 (visita técnica e deslocamento, R$ 280,00), já incluído na cláusula 4.1 do contrato; remover o item 2 (limpeza e ajuste de foco, R$ 180,00), já incluído na cláusula 4.3 do contrato; corrigir a divergência entre a soma dos itens da planilha (R$ 2.760,00) e o valor orçado no chamado (R$ 2.459,59); reenviar fotos do autoatendimento com a captura da imagem nítida da câmera, a lente e a cúpula limpas, a tela do gravador após o ajuste e o antes desfocado, pois a foto da fachada externa não corresponde ao local do escopo.",
+  "llm_calls": [
+    {
+      "task": "identify_attachments",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "dee683a11802",
+      "schema_hash": "cc0bb58f3035",
+      "start": "2026-12-07T23:29:13.040567",
+      "duration_s": 2.65,
+      "input_tokens": 4178,
+      "output_tokens": 161,
+      "cache_read_tokens": 2325,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.010198,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "attachments": [
+          {
+            "index": 2,
+            "category": "cctv_screen_photo",
+            "moment": "before",
+            "readable": true,
+            "short_description": "Imagem de câmera muito desfocada de corredor com postes separadores e parede laranja"
+          },
+          {
+            "index": 3,
+            "category": "equipment_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Câmera bullet branca fixada na parede externa, com caixa de passagem e eletroduto, ao lado da fachada Itaú"
+          }
+        ]
+      }
+    },
+    {
+      "task": "scope",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "9588834ce161",
+      "schema_hash": "6e0cef5ecc36",
+      "start": "2026-12-07T23:29:15.721718",
+      "duration_s": 4.38,
+      "input_tokens": 383,
+      "output_tokens": 525,
+      "cache_read_tokens": 3305,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.006346,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "local": "Autoatendimento",
+        "environment": "Câmera do autoatendimento com imagem desfocada",
+        "equipment": "Câmera do autoatendimento (número da câmera não informado)",
+        "requested_services": [
+          "limpar a câmera",
+          "ajustar o foco da câmera",
+          "limpar a lente e a cúpula da câmera",
+          "reajustar o foco e o enquadramento da câmera",
+          "conferir a imagem da câmera no gravador"
+        ],
+        "mentioned_quantities": [],
+        "acceptance_criteria": [
+          "A câmera do autoatendimento deve exibir imagem nítida, sem desfoque, após a execução",
+          "A lente e a cúpula da câmera devem estar limpas",
+          "O foco e o enquadramento devem estar ajustados e cobrir a área do autoatendimento",
+          "A imagem da câmera deve ter sido conferida no gravador e estar nítida",
+          "O orçamento deve conter apenas limpeza e ajuste da câmera, sem troca de equipamento, que não foi pedida"
+        ],
+        "expected_evidence": [
+          "Foto ou captura da imagem da câmera do autoatendimento nítida, com a área do autoatendimento enquadrada",
+          "Foto ou captura da tela do gravador mostrando a imagem da câmera após o ajuste",
+          "Foto da câmera com lente e cúpula limpas, no local do autoatendimento",
+          "Foto do antes mostrando a imagem desfocada, conforme o checklist"
+        ],
+        "before_evidence_applicable": true,
+        "consistent_with_category_symptom": true,
+        "coherence_note": "",
+        "vague_scope": false,
+        "vague_reason": ""
+      }
+    },
+    {
+      "task": "quote_review",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "92e056ee069d",
+      "schema_hash": "ced1d77792bc",
+      "start": "2026-12-07T23:29:20.169031",
+      "duration_s": 7.4,
+      "input_tokens": 1193,
+      "output_tokens": 1092,
+      "cache_read_tokens": 4713,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.013777,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "items": [
+          {
+            "n": 1,
+            "classification": "compliant",
+            "reason": "A visita técnica e o deslocamento são necessários para ir à agência executar a limpeza e o ajuste da câmera pedidos.",
+            "expected_quantity_max": 1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "SIS-001",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 2,
+            "classification": "compliant",
+            "reason": "A limpeza e o ajuste de foco da câmera são exatamente o serviço pedido no chamado, com 1 câmera no autoatendimento.",
+            "expected_quantity_max": 1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "CFTV-001",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 3,
+            "classification": "out_of_scope",
+            "reason": "O pedido é só limpeza e ajuste de foco; a troca por câmera nova não foi pedida e não há laudo que mostre defeito sem conserto, o que contraria o critério de aceite de não trocar equipamento.",
+            "expected_quantity_max": 0.0,
+            "plausible_quantity": false,
+            "duplicate_of": 0,
+            "lpu_code": "CFTV-002",
+            "similar_lpu_code": "NO_REFERENCE"
+          }
+        ],
+        "service_coverage": [
+          {
+            "n": 1,
+            "service": "limpar a câmera",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 2 (limpeza e ajuste de foco) já inclui a limpeza da câmera."
+          },
+          {
+            "n": 2,
+            "service": "ajustar o foco da câmera",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 2 executa o ajuste de foco da câmera."
+          },
+          {
+            "n": 3,
+            "service": "limpar a lente e a cúpula da câmera",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "A limpeza da lente e da cúpula faz parte do item 2 de limpeza e ajuste da câmera."
+          },
+          {
+            "n": 4,
+            "service": "reajustar o foco e o enquadramento da câmera",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 2 cobre o reajuste do foco e do enquadramento; a visita do item 1 viabiliza a execução no local."
+          },
+          {
+            "n": 5,
+            "service": "conferir a imagem da câmera no gravador",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "A conferência da imagem no gravador é parte do ajuste e da entrega do item 2, sem necessidade de item à parte."
+          }
+        ],
+        "notes": "Os itens 1 e 2 cobrem por completo o serviço pedido. O item 3 (câmera IP bullet nova 4 MP, R$ 2.300,00) é troca de equipamento não pedida e sem laudo técnico, e representa cerca de 83% do valor total do orçamento (R$ 2.760,00); recomenda-se glosar. Como o chamado é de atestação após a execução, as fotos devem comprovar a imagem nítida da câmera do autoatendimento, a lente e a cúpula limpas, a tela do gravador e o antes desfocado; se a câmera foi de fato trocada, isso diverge da solução informada, que descreve só limpeza e ajuste. O número da câmera não foi informado no chamado."
+      }
+    },
+    {
+      "task": "contract_check",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "cb6ed3d7024b",
+      "schema_hash": "cad41c1b3168",
+      "start": "2026-12-07T23:29:27.595759",
+      "duration_s": 5.29,
+      "input_tokens": 1067,
+      "output_tokens": 637,
+      "cache_read_tokens": 2023,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.008706,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "object_fits": "yes",
+        "object_note": "O chamado de câmera do autoatendimento com imagem desfocada está dentro do objeto do contrato CT-2026/014, que abrange manutenção preventiva e corretiva do sistema de CFTV (câmeras, gravadores, fontes, cabeamento e conectores) das agências em São Paulo.",
+        "items": [
+          {
+            "item": 1,
+            "coverage": 1,
+            "price": 0,
+            "note": "A cobertura 1 inclui visita técnica e deslocamento para chamados corretivos, então o item de R$ 280,00 não pode ser cobrado à parte."
+          },
+          {
+            "item": 2,
+            "coverage": 5,
+            "price": 0,
+            "note": "A cobertura 5 inclui limpeza de lentes e ajuste de foco e de ângulo das câmeras, então o item de R$ 180,00 já está incluído no contrato e não pode ser cobrado à parte; não há preço contratado para esse serviço."
+          },
+          {
+            "item": 3,
+            "coverage": 6,
+            "price": 2,
+            "note": "A cobertura 6 exclui câmeras novas (cobrança permitida) e o preço contratado da câmera IP bullet 4 MP é R$ 1.900,00, abaixo dos R$ 2.300,00 orçados; o escopo e a solução descrevem apenas limpeza e ajuste de foco, sem troca de câmera."
+          }
+        ]
+      }
+    },
+    {
+      "task": "photos",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "20255f150db2",
+      "schema_hash": "e812f8e18dff",
+      "start": "2026-12-07T23:29:33.010575",
+      "duration_s": 10.34,
+      "input_tokens": 4433,
+      "output_tokens": 1139,
+      "cache_read_tokens": 5556,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.020812,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "photos": [
+          {
+            "index": 2,
+            "environment": "imagem de câmera de corredor ou área interna com guias de fila e corrimão",
+            "what_it_shows": "Captura de câmera totalmente desfocada de uma área interna com piso claro, balizadores de fila (postes pretos), corrimão laranja e uma parede laranja com um aviso escuro. Não dá para ler detalhes nem identificar o autoatendimento com segurança.",
+            "moment": "before",
+            "readable": true,
+            "matches_scope": "yes",
+            "reason": "Foto tirada em 31/10/2026, depois da abertura (30/10) e antes do envio do fornecedor. Mostra a imagem desfocada que motivou o chamado. O desfoque é nítido como sintoma. O ambiente é compatível com o interior da agência, mas o autoatendimento não pode ser confirmado.",
+            "covered_items": [
+              2
+            ],
+            "contradicts_report": ""
+          },
+          {
+            "index": 3,
+            "environment": "fachada externa com a marca Itaú e câmera bullet fixada na parede",
+            "what_it_shows": "Câmera IP do tipo bullet branca, em suporte de parede, ao lado de uma caixa de passagem e eletroduto, junto à fachada externa com o letreiro Itaú. A lente aparece limpa, mas a foto não traz a imagem da câmera nem a tela do gravador.",
+            "moment": "after",
+            "readable": true,
+            "matches_scope": "no",
+            "reason": "O escopo é a câmera do autoatendimento (área interna), e a foto mostra uma câmera na fachada externa. Ela não comprova a imagem nítida, o foco nem o enquadramento do autoatendimento. A câmera é do tipo bullet, diferente da câmera desfocada, que parece ser de ambiente interno. Também não dá para saber se é a câmera antiga ou uma nova.",
+            "covered_items": [],
+            "contradicts_report": ""
+          }
+        ],
+        "has_before_photo": true,
+        "problem_assessment": "A captura do antes mostra imagem totalmente desfocada, sem uso para monitoramento. O risco é de perda de cobertura do autoatendimento, mas a agência continua abrindo. O problema é compatível com lente suja ou foco desajustado, e limpeza com ajuste de foco (item 2) seria suficiente. O item 3, câmera IP bullet nova 4MP, não foi pedido e contradiz o critério de aceite, que exige apenas limpeza e ajuste, sem troca de equipamento. As fotos não mostram dano que justifique a troca.",
+        "done_justification": "Nenhuma foto mostra o resultado pedido. A foto do depois (Anexo 3) mostra uma câmera bullet na fachada externa, sem imagem nítida da câmera e sem tela do gravador. O local não confere com o autoatendimento, que é interno. A única imagem de câmera (Anexo 2) continua desfocada e é anterior à execução.",
+        "done_service": "no",
+        "items_without_photo": [
+          3
+        ],
+        "quantity_checks": [],
+        "notes": "O fornecedor não enviou captura da imagem nítida da câmera do autoatendimento nem foto da tela do gravador após o ajuste, como pedem as evidências esperadas. O item 3 (câmera nova) não foi pedido no escopo. A câmera da fachada externa no Anexo 3 não comprova a troca nem o local do serviço. Visita e deslocamento (item 1) não exigem foto."
+      }
+    },
+    {
+      "task": "coherence",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "3e024ad8c774",
+      "schema_hash": "59b133b00691",
+      "start": "2026-12-07T23:29:43.593715",
+      "duration_s": 4.45,
+      "input_tokens": 2174,
+      "output_tokens": 516,
+      "cache_read_tokens": 3417,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.00985,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "reported_problem": "Câmera do autoatendimento com imagem desfocada, compatível com lente suja ou foco desajustado, sem dano visível.",
+        "cause": "wear_or_failure",
+        "cause_evidence": "A captura do antes (IMG_20261031_081145.jpg) mostra imagem totalmente desfocada, sem sinal de dano, quebra ou arrombamento; o escopo pede só limpeza e ajuste de foco, o que indica sujeira ou desajuste comum.",
+        "category_fits": true,
+        "symptom_fits": true,
+        "suggested_category": "",
+        "suggested_symptom": "",
+        "classification_note": "Imagem desfocada em câmera de CFTV é problema da especialidade \"Cftv\" e o sintoma \"Imagem com defeito\" descreve a queixa; não há sinal de vandalismo ou desastre natural.",
+        "solution": "Limpeza da lente e da cúpula, reajuste de foco e enquadramento e conferência da imagem no gravador; o orçamento traz visita, limpeza e ajuste de foco e uma câmera IP bullet nova 4MP.",
+        "solution_coherent": "partial",
+        "solution_note": "A limpeza e o ajuste de foco (item 2) resolvem a causa provável do desfoque, mas não há captura da imagem nítida nem da tela do gravador que comprove o resultado. A câmera nova (item 3) não foi pedida, não se justifica pelas fotos e a foto da fachada externa não comprova o serviço no autoatendimento."
+      }
+    },
+    {
+      "task": "assessment",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "2f4fd9e0df99",
+      "schema_hash": "54e4cbe91987",
+      "start": "2026-12-07T23:29:48.076521",
+      "duration_s": 5.09,
+      "input_tokens": 3283,
+      "output_tokens": 741,
+      "cache_read_tokens": 1935,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.014169,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "summary": "Recomendo devolver ao fornecedor: o item 3 (câmera IP bullet nova 4MP, R$ 2.300,00, cerca de 83% do orçamento) é troca de equipamento não pedida e sem laudo, e os itens 1 (R$ 280,00) e 2 (R$ 180,00) já estão cobertos pelo contrato CT-2026/014, o que deixa o valor potencial divergente em R$ 2.760,00 (100% do orçamento). O item 3 também está acima do preço contratado (R$ 2.300,00 contra R$ 1.900,00, +21%) e a soma dos itens (R$ 2.760,00) difere do valor orçado no chamado (R$ 2.459,59). A única foto do depois (IMG_20261104_091733.jpg) mostra uma câmera bullet na fachada externa, sem imagem nítida e sem tela do gravador, e não comprova o resultado no autoatendimento; a captura do antes mostra imagem totalmente desfocada, compatível com lente suja ou foco desajustado, o que a limpeza e o ajuste do item 2 resolveriam.",
+        "supplier_message": "Remover o item 3 (câmera IP bullet nova 4MP), pois a troca não foi pedida e não há laudo que mostre defeito sem conserto; caso a câmera tenha sido trocada, justificar com laudo técnico, já que a solução informada descreve só limpeza e ajuste; remover o item 1 (visita técnica e deslocamento, R$ 280,00), já incluído na cláusula 4.1 do contrato; remover o item 2 (limpeza e ajuste de foco, R$ 180,00), já incluído na cláusula 4.3 do contrato; corrigir a divergência entre a soma dos itens da planilha (R$ 2.760,00) e o valor orçado no chamado (R$ 2.459,59); reenviar fotos do autoatendimento com a captura da imagem nítida da câmera, a lente e a cúpula limpas, a tela do gravador após o ajuste e o antes desfocado, pois a foto da fachada externa não corresponde ao local do escopo."
+      }
+    }
+  ],
+  "duration_s": 40.29,
+  "stage_durations_s": {
+    "checklist": 2.825,
+    "scope": 4.395,
+    "related": 0.001,
+    "quote": 7.467,
+    "contract": 5.316,
+    "photos": 10.688,
+    "documents": 0.001,
+    "coherence": 4.465,
+    "score": 0.003,
+    "assessment": 5.111
+  },
+  "cost_usd": 0.083858,
+  "cost_brl": 0.4528
+}

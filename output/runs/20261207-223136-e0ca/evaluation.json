@@ -1,0 +1,176 @@
+{
+  "n": 7,
+  "exact_recommendation": 2,
+  "direction": 4,
+  "checklist": 7,
+  "avg_score_error": 20.285714285714285,
+  "by_kind": {
+    "after_photo_unconfirmed_location": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0
+    },
+    "item_without_photo": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0
+    },
+    "miscategorized_ticket": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0
+    },
+    "missing_after_photo": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+    },
+    "missing_before_photo": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+    },
+    "photo_mismatch": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+    },
+    "quantity_above_photos": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0
+    },
+    "relevant_amount_at_issue": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0
+    },
+    "scope_not_quoted": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+    },
+    "solution_partially_coherent": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0
+    }
+  },
+  "by_ticket": [
+    {
+      "ticket_id": "02000001",
+      "expected": "approve",
+      "obtained": "return_to_supplier",
+      "expected_score": 100,
+      "obtained_score": 73,
+      "recommendation_ok": false,
+      "direction_ok": false,
+      "checklist_ok": true,
+      "missed": [],
+      "extra": [
+        "after_photo_unconfirmed_location",
+        "item_without_photo",
+        "miscategorized_ticket",
+        "scope_not_quoted",
+        "solution_partially_coherent"
+      ]
+    },
+    {
+      "ticket_id": "02000002",
+      "expected": "approve",
+      "obtained": "approve_with_caveats",
+      "expected_score": 100,
+      "obtained_score": 80,
+      "recommendation_ok": false,
+      "direction_ok": true,
+      "checklist_ok": true,
+      "missed": [],
+      "extra": [
+        "after_photo_unconfirmed_location",
+        "item_without_photo",
+        "quantity_above_photos",
+        "relevant_amount_at_issue"
+      ]
+    },
+    {
+      "ticket_id": "02000003",
+      "expected": "approve",
+      "obtained": "approve_with_caveats",
+      "expected_score": 100,
+      "obtained_score": 77,
+      "recommendation_ok": false,
+      "direction_ok": true,
+      "checklist_ok": true,
+      "missed": [],
+      "extra": [
+        "miscategorized_ticket",
+        "missing_after_photo",
+        "photo_mismatch",
+        "solution_partially_coherent"
+      ]
+    },
+    {
+      "ticket_id": "02000004",
+      "expected": "approve",
+      "obtained": "return_to_supplier",
+      "expected_score": 100,
+      "obtained_score": 68,
+      "recommendation_ok": false,
+      "direction_ok": false,
+      "checklist_ok": true,
+      "missed": [],
+      "extra": [
+        "after_photo_unconfirmed_location",
+        "item_without_photo",
+        "quantity_above_photos",
+        "relevant_amount_at_issue",
+        "solution_partially_coherent"
+      ]
+    },
+    {
+      "ticket_id": "02000005",
+      "expected": "approve",
+      "obtained": "return_to_supplier",
+      "expected_score": 100,
+      "obtained_score": 72,
+      "recommendation_ok": false,
+      "direction_ok": false,
+      "checklist_ok": true,
+      "missed": [],
+      "extra": [
+        "after_photo_unconfirmed_location",
+        "item_without_photo",
+        "miscategorized_ticket",
+        "quantity_above_photos",
+        "relevant_amount_at_issue"
+      ]
+    },
+    {
+      "ticket_id": "02000006",
+      "expected": "approve",
+      "obtained": "approve",
+      "expected_score": 100,
+      "obtained_score": 100,
+      "recommendation_ok": true,
+      "direction_ok": true,
+      "checklist_ok": true,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "ticket_id": "02000007",
+      "expected": "approve",
+      "obtained": "approve",
+      "expected_score": 100,
+      "obtained_score": 88,
+      "recommendation_ok": true,
+      "direction_ok": true,
+      "checklist_ok": true,
+      "missed": [],
+      "extra": [
+        "after_photo_unconfirmed_location",
+        "missing_before_photo"
+      ]
+    }
+  ]
+}

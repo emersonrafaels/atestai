@@ -15,6 +15,7 @@ from .domain import (
     Attachment,
     ChecklistResult,
     ClassifiedAttachment,
+    ContractCheck,
     EvaluatedDocument,
     EvaluatedItem,
     Finding,
@@ -35,6 +36,26 @@ if TYPE_CHECKING:
     from .config import Settings
     from .llm import LlmSession
     from .repository import LoadedTicket, References
+
+
+@dataclass(frozen=True)
+class AnalysisScope:
+    """O que a análise enxerga dos outros chamados (duplicidade na agência e reaproveitamento de fotos).
+
+    Fora do backtest vale o padrão: toda a base, com a situação atual de cada chamado.
+
+    Attributes:
+        tickets: ids da pasta de chamados que podem entrar na comparação; None = todos. O histórico entra sempre.
+        point_in_time: decide se um chamado anterior "segue aberto" pela situação NA DATA de abertura do chamado em
+            análise (data de encerramento, quando conhecida), e não pela situação de hoje.
+    """
+
+    tickets: frozenset[str] | None = None
+    point_in_time: bool = False
+
+    def sees(self, ticket_id: str, source: str = "tickets") -> bool:
+        """O chamado entra na comparação? O histórico sempre; os da pasta de chamados, se estiverem no escopo."""
+        return source != "tickets" or self.tickets is None or ticket_id in self.tickets
 
 
 @dataclass
@@ -60,6 +81,7 @@ class AnalysisContext:
         documents: documentos lidos (OCR) e conferidos.
         integrity: nome da foto → data EXIF, origem de reaproveitamento e sinais de integridade.
         coherence: categoria/sintoma × causa vista nas evidências e solução × problema relatado.
+        contract: contrato do fornecedor para a categoria (ou o motivo de não haver).
         score: notas, score, confiança e recomendação.
         amount_at_issue: valor em questão somado dos itens, em R$.
         amount_at_issue_pct: valor em questão em % do total do orçamento.
@@ -87,6 +109,7 @@ class AnalysisContext:
     documents: list[EvaluatedDocument] = field(default_factory=list)
     integrity: dict[str, dict] = field(default_factory=dict)
     coherence: CoherenceReview | None = None
+    contract: ContractCheck | None = None
     score: ScoreResult | None = None
     amount_at_issue: float = 0.0
     amount_at_issue_pct: float = 0.0
@@ -153,13 +176,26 @@ class AnalysisContext:
                 f"Contagem nas fotos, item {item.n} ({item.description}): cobrado {item.quantity:g} {item.unit}; as fotos "
                 f"somam {q.count_seen:g} ({q.what_was_counted}), {seen}. {q.reasoning}".strip()
             )
-        priced = [i for i in self.items if i.reference_price]
+        for i in self.items:
+            if i.contract_price:
+                pct = 100 * (i.unit_value / i.contract_price - 1)
+                out.append(
+                    f"Preço do item {i.n}: {brl(i.unit_value)} × preço contratado {brl(i.contract_price)} ({pct:+.0f}%"
+                    + (f"; {i.contract_clause}" if i.contract_clause else "")
+                    + ")"
+                )
+        if self.contract is not None and self.contract.found:
+            out.append(
+                f"Contrato de {self.contract.supplier_name} ({self.contract.version or 'sem número'}) conferido com os itens"
+                + (f": {self.contract.note}" if self.contract.note else "")
+            )
+        priced = [i for i in self.items if i.reference_price and not i.contract_price]
         for i in priced:
             pct = 100 * (i.unit_value / i.reference_price - 1)
             out.append(
                 f"Preço do item {i.n}: {brl(i.unit_value)} × LPU {brl(i.reference_price)} ({pct:+.0f}%)"
             )
-        if self.items and not priced:
+        if self.items and not priced and not any(i.contract_price for i in self.items):
             out.append(
                 "Nenhum item tem equivalente na LPU: o preço não pôde ser comparado com a LPU"
             )

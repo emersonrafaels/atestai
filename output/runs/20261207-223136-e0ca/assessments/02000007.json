@@ -1,0 +1,651 @@
+{
+  "ticket_id": "02000007",
+  "workstream": "SETA",
+  "category": "metalwork",
+  "symptom": "mechanical_failure",
+  "maintenance_type": "corrective",
+  "moment": "execution",
+  "branch": {
+    "code": "4675",
+    "name": "Itaú Ag. Aclimação",
+    "environment": "tesouraria"
+  },
+  "supplier": "Fornecedor Zeta Serralheria e Portas ME",
+  "quoted_value": 660.0,
+  "requested_scope": "Porta da tesouraria não fecha sozinha: trocar a mola aérea e regular.",
+  "generated_at": "2026-12-07T22:34:19.512899",
+  "rubric_version": "2026-12-v15",
+  "prompts_version": "2026-12-v25",
+  "config_signature": "74f7642a07a6",
+  "phase": 2,
+  "mode": "api",
+  "batch_mode": "sync",
+  "models": {
+    "main": "anthropic:claude-sonnet-5-5",
+    "fast": "anthropic:claude-sonnet-5-5"
+  },
+  "run_id": "20261207-223136-e0ca",
+  "record_id": 121,
+  "checklist": {
+    "category": "metalwork",
+    "maintenance": "corrective",
+    "moment": "execution",
+    "complete": true,
+    "uploaded": 2,
+    "total": 2,
+    "requirements": [
+      {
+        "id": "quote",
+        "description": "Orçamento na planilha Excel padrão",
+        "met": true,
+        "attachments": [
+          "Orcamento_ZET-V0007.xlsx"
+        ]
+      },
+      {
+        "id": "service_photo",
+        "description": "Foto do serviço executado",
+        "met": true,
+        "attachments": [
+          "IMG_20261030_081656.jpg",
+          "IMG_20261030_094932.jpg"
+        ]
+      }
+    ],
+    "missing": []
+  },
+  "attachments": [
+    {
+      "index": 1,
+      "name": "Orcamento_ZET-V0007.xlsx",
+      "category": "quote_doc",
+      "moment": "undetermined",
+      "readable": true,
+      "short_description": "Orçamento ZET-V0007: 3 itens, R$ 660.00"
+    },
+    {
+      "index": 2,
+      "name": "IMG_20261030_081656.jpg",
+      "category": "equipment_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Mola aérea prateada instalada no alto de porta com placa Itaú"
+    },
+    {
+      "index": 3,
+      "name": "IMG_20261030_094932.jpg",
+      "category": "equipment_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Mola aérea prateada marca Dorma instalada em porta de madeira"
+    }
+  ],
+  "recommendation": "approve",
+  "recommendation_reason": "Score de 85 ou mais, sem travas; confiança média: revisar com atenção",
+  "score": 88,
+  "grades": {
+    "scope": 100,
+    "quote": 100,
+    "photos": 70
+  },
+  "confidence": "medium",
+  "confidence_reducers": [
+    "after_photo_unconfirmed_location"
+  ],
+  "findings": [
+    {
+      "kind": "after_photo_unconfirmed_location",
+      "validation": "photos",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Foto do depois sem local confirmado",
+      "evidence": "O anexo 2 mostra uma mola aérea de aparência nova instalada em uma porta fechada e alinhada, o que sugere o resultado pedido. O local não se confirma: a placa diz \"Atendimento Itaú\", sem indicar tesouraria. O anexo 3 mostra outra porta, de madeira, com aspecto de imagem de catálogo, e não confirma o local. Nenhuma foto ou vídeo mostra o fechamento automático da porta, e não há foto do antes. O resultado aparece, mas o local não pode ser confirmado e nada o contradiz de forma direta.",
+      "reference": "",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": true,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "missing_before_photo",
+      "validation": "photos",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Sem foto do \"antes\"",
+      "evidence": "Nenhuma foto registra o estado anterior ao serviço",
+      "reference": "",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 2,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": ""
+    }
+  ],
+  "amount_at_issue": 0.0,
+  "amount_at_issue_pct": 0.0,
+  "scope": {
+    "local": "Tesouraria da Agência Itaú Aclimação (ponto 4675)",
+    "environment": "Porta da tesouraria",
+    "equipment": "Mola aérea da porta",
+    "requested_services": [
+      "trocar a mola aérea da porta da tesouraria",
+      "regular a mola aérea para a porta fechar sozinha"
+    ],
+    "mentioned_quantities": [],
+    "acceptance_criteria": [
+      "A mola aérea antiga da porta da tesouraria foi removida e uma mola aérea nova foi instalada na mesma porta",
+      "A mola aérea nova está regulada e a porta da tesouraria fecha sozinha por completo, sem ficar entreaberta",
+      "O orçamento cobre a troca da mola aérea e a regulagem, sem itens que não foram pedidos",
+      "O serviço foi feito na porta da tesouraria, que é o local do chamado"
+    ],
+    "expected_evidence": [
+      "Foto da mola aérea nova instalada na porta da tesouraria, mostrando o equipamento fixado no batente e na folha da porta",
+      "Foto da porta da tesouraria fechada após a regulagem, comprovando que ela fecha sozinha",
+      "Foto ou vídeo curto do fechamento automático da porta, se possível, para comprovar o funcionamento",
+      "Foto do antes mostrando a mola aérea antiga ou danificada e a porta da tesouraria, conforme o checklist"
+    ],
+    "before_evidence_applicable": true,
+    "consistent_with_category_symptom": true,
+    "coherence_note": "",
+    "vague_scope": false,
+    "vague_reason": ""
+  },
+  "items": [
+    {
+      "n": 1,
+      "description": "Mola aérea nova",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 420.0,
+      "total_value": 420.0,
+      "classification": "compliant",
+      "reason": "A mola aérea nova é a peça necessária para a troca pedida na porta da tesouraria.",
+      "lpu_code": "SER-001",
+      "reference_price": 420.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 1.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    },
+    {
+      "n": 2,
+      "description": "Instalação de mola aérea",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 150.0,
+      "total_value": 150.0,
+      "classification": "compliant",
+      "reason": "A instalação da mola aérea é a mão de obra da troca pedida, em 1 porta.",
+      "lpu_code": "SER-002",
+      "reference_price": 150.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 1.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    },
+    {
+      "n": 3,
+      "description": "Regulagem de porta",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 1.0,
+      "unit_value": 90.0,
+      "total_value": 90.0,
+      "classification": "compliant",
+      "reason": "A regulagem da porta atende ao pedido de regular a mola para a porta fechar sozinha, em 1 porta.",
+      "lpu_code": "SER-003",
+      "reference_price": 90.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 1.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    }
+  ],
+  "quote_notes": [
+    "Os três itens são aderentes ao escopo, com quantidade 1 cada, coerente com uma única porta. Não há itens fora do pedido nem duplicidades. Na atestação, as fotos devem mostrar a mola nova fixada no batente e na folha, a porta fechada após a regulagem e a foto do antes, todas da porta da tesouraria."
+  ],
+  "service_coverage": [
+    {
+      "n": 1,
+      "service": "trocar a mola aérea da porta da tesouraria",
+      "items": [
+        1,
+        2
+      ],
+      "covered": "yes",
+      "note": "A mola aérea nova (item 1) e a instalação (item 2) executam a troca por completo em 1 porta."
+    },
+    {
+      "n": 2,
+      "service": "regular a mola aérea para a porta fechar sozinha",
+      "items": [
+        3
+      ],
+      "covered": "yes",
+      "note": "A regulagem da porta (item 3) cobre o ajuste para o fechamento automático."
+    }
+  ],
+  "photos": [
+    {
+      "file": "IMG_20261030_081656.jpg",
+      "environment": "Porta interna pintada em cinza, com placa laranja do Itaú escrita \"Atendimento Itaú\"",
+      "what_it_shows": "Mola aérea prateada de aparência nova, fixada no alto da folha da porta, com o braço articulado preso ao batente. A porta aparece fechada, alinhada ao batente.",
+      "moment": "after",
+      "readable": true,
+      "matches_scope": "partial",
+      "reason": "Mostra a mola aérea instalada e a porta fechada, que é o resultado pedido. Mas nada na imagem identifica a tesouraria: a placa diz apenas \"Atendimento Itaú\". Também não dá para ver a porta fechando sozinha nem a regulagem.",
+      "covered_items": [
+        1,
+        2
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-30T08:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261030_094932.jpg",
+      "environment": "Porta de madeira com folha marrom, batente e parede branca, parede azul ao lado. Não se identifica o local",
+      "what_it_shows": "Mola aérea prateada com a marca Dorma, braço articulado preso ao batente, instalada no alto de uma porta de madeira.",
+      "moment": "undetermined",
+      "readable": true,
+      "matches_scope": "partial",
+      "reason": "A foto é nítida e mostra uma mola aérea instalada. A porta é de madeira, diferente da porta cinza do anexo 2, e não há nenhum elemento que identifique a agência ou a tesouraria. A iluminação e o enquadramento lembram imagem de catálogo, não registro do serviço. Não comprova o local do chamado, embora nada o contradiga de forma direta.",
+      "covered_items": [
+        1
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-30T09:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    }
+  ],
+  "photo_summary": {
+    "has_before_photo": false,
+    "problem_assessment": "O problema é uma porta de tesouraria que não fecha sozinha por falha da mola aérea. Isso compromete a segurança do ambiente, porque a porta pode ficar entreaberta. A troca da mola e a regulagem são proporcionais ao problema e o orçamento (mola, instalação e regulagem, 1 un cada) não traz itens além do pedido. Nenhuma foto mostra o estado anterior, então não dá para ver o defeito original.",
+    "done_justification": "O anexo 2 mostra uma mola aérea de aparência nova instalada em uma porta fechada e alinhada, o que sugere o resultado pedido. O local não se confirma: a placa diz \"Atendimento Itaú\", sem indicar tesouraria. O anexo 3 mostra outra porta, de madeira, com aspecto de imagem de catálogo, e não confirma o local. Nenhuma foto ou vídeo mostra o fechamento automático da porta, e não há foto do antes. O resultado aparece, mas o local não pode ser confirmado e nada o contradiz de forma direta.",
+    "done_service": "partial",
+    "items_without_photo": [],
+    "quantity_checks": [
+      {
+        "item": 1,
+        "what_was_counted": "molas aéreas instaladas",
+        "per_photo": "Anexo 2: 1; Anexo 3: não contado, porta diferente e sem confirmação de que seja do chamado",
+        "count_seen": 1.0,
+        "estimated_quantity": 1.0,
+        "reasoning": "O anexo 2 mostra uma mola aérea em uma porta, o que bate com 1 un cobrada. O anexo 3 não foi somado porque não se sabe se é do mesmo serviço."
+      }
+    ],
+    "notes": "As duas fotos mostram portas diferentes (cinza no anexo 2, de madeira no anexo 3) e ambas foram tiradas em 30/10/2026, depois da abertura do chamado. Falta foto do antes mostrando a mola antiga ou danificada, exigida pelo checklist. Faltam também foto ou vídeo do fechamento automático e uma imagem que identifique a porta da tesouraria. Recomenda-se pedir ao fornecedor fotos do local com a identificação da tesouraria e, se possível, um vídeo curto da porta fechando sozinha. O anexo 3 parece imagem de catálogo e deve ser questionado."
+  },
+  "documents": [],
+  "related": {
+    "window_days": 60,
+    "include_still_open": true,
+    "min_probability": 70,
+    "show_probability": 40,
+    "candidates_found": 0,
+    "tickets": [],
+    "skipped": "o conjunto itau fica fora da comparação (agência e data sorteadas pelo gerador)"
+  },
+  "coherence": {
+    "reported_problem": "A porta da tesouraria não fecha sozinha por falha da mola aérea, e o pedido é trocar a mola e regulá-la.",
+    "cause": "wear_or_failure",
+    "cause_evidence": "O escopo descreve uma mola aérea que não faz a porta fechar sozinha, sem nenhum sinal de arrombamento, quebra por impacto ou evento climático nas fotos ou no texto.",
+    "category_fits": true,
+    "symptom_fits": true,
+    "suggested_category": "",
+    "suggested_symptom": "",
+    "classification_note": "Mola aérea que não fecha a porta é um problema de serralheria e de falha mecânica, e não há indício de vandalismo ou desastre natural.",
+    "solution": "Trocar a mola aérea da porta da tesouraria e regulá-la para a porta fechar sozinha (itens: mola aérea nova, instalação de mola aérea e regulagem de porta, 1 un cada).",
+    "solution_coherent": "yes",
+    "solution_note": "Trocar a mola aérea e regular o fechamento trata diretamente a causa relatada, e o orçamento não traz itens fora do pedido. Atenção: as duas fotos mostram portas diferentes, não identificam a tesouraria e não mostram o antes nem o fechamento automático, então a execução no local correto precisa ser confirmada.",
+    "ticket_cause": ""
+  },
+  "contract": {
+    "found": false,
+    "note": "Sem contrato publicado de Fornecedor Zeta Serralheria e Portas ME para Serralheria e portas vigente em 27/10/2026",
+    "contract_id": null,
+    "key": "",
+    "version": "",
+    "supplier_name": "",
+    "categories": [],
+    "valid_from": null,
+    "valid_to": null,
+    "object": "",
+    "object_fits": "",
+    "pdf_sha": "",
+    "pdf_name": ""
+  },
+  "summary": "Recomendo aprovar: o orçamento cobre por completo o escopo, com mola aérea nova (item 1), instalação (item 2) e regulagem (item 3), 1 un cada, para uma porta, e os preços batem com a LPU (+0% nos três itens), com valor potencial divergente de R$ 0,00 (0% do orçamento). A contagem nas fotos confere: o anexo 2 mostra 1 mola aérea instalada em uma porta fechada e alinhada, o que bate com a 1 un cobrada. A confiança é média porque o local não se confirma (a placa do anexo 2 diz \"Atendimento Itaú\", sem indicar tesouraria), o anexo 3 mostra outra porta, de madeira, com aspecto de imagem de catálogo, e não há foto do antes nem foto ou vídeo do fechamento automático. Recomendo revisar essas lacunas com atenção, pois o problema (porta da tesouraria que não fecha sozinha) afeta a segurança do ambiente e hoje não dá para ver o defeito original.",
+  "supplier_message": "Enviar foto do antes mostrando a mola aérea antiga ou danificada na porta da tesouraria; enviar fotos da mola nova fixada no batente e na folha e da porta fechada após a regulagem, com identificação visível da tesouraria; enviar vídeo curto da porta fechando sozinha; esclarecer o anexo 3, que mostra uma porta de madeira diferente e parece imagem de catálogo, e substituí-lo por foto real do serviço ou removê-lo.",
+  "llm_calls": [
+    {
+      "task": "identify_attachments",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "dee683a11802",
+      "schema_hash": "cc0bb58f3035",
+      "start": "2026-12-07T22:33:33.798269",
+      "duration_s": 2.38,
+      "input_tokens": 4101,
+      "output_tokens": 133,
+      "cache_read_tokens": 2325,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.009765,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "attachments": [
+          {
+            "index": 2,
+            "category": "equipment_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Mola aérea prateada instalada no alto de porta com placa Itaú"
+          },
+          {
+            "index": 3,
+            "category": "equipment_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Mola aérea prateada marca Dorma instalada em porta de madeira"
+          }
+        ]
+      }
+    },
+    {
+      "task": "scope",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "9588834ce161",
+      "schema_hash": "6e0cef5ecc36",
+      "start": "2026-12-07T22:33:36.195431",
+      "duration_s": 4.17,
+      "input_tokens": 306,
+      "output_tokens": 515,
+      "cache_read_tokens": 3305,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.006092,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "local": "Tesouraria da Agência Itaú Aclimação (ponto 4675)",
+        "environment": "Porta da tesouraria",
+        "equipment": "Mola aérea da porta",
+        "requested_services": [
+          "trocar a mola aérea da porta da tesouraria",
+          "regular a mola aérea para a porta fechar sozinha"
+        ],
+        "mentioned_quantities": [],
+        "acceptance_criteria": [
+          "A mola aérea antiga da porta da tesouraria foi removida e uma mola aérea nova foi instalada na mesma porta",
+          "A mola aérea nova está regulada e a porta da tesouraria fecha sozinha por completo, sem ficar entreaberta",
+          "O orçamento cobre a troca da mola aérea e a regulagem, sem itens que não foram pedidos",
+          "O serviço foi feito na porta da tesouraria, que é o local do chamado"
+        ],
+        "expected_evidence": [
+          "Foto da mola aérea nova instalada na porta da tesouraria, mostrando o equipamento fixado no batente e na folha da porta",
+          "Foto da porta da tesouraria fechada após a regulagem, comprovando que ela fecha sozinha",
+          "Foto ou vídeo curto do fechamento automático da porta, se possível, para comprovar o funcionamento",
+          "Foto do antes mostrando a mola aérea antiga ou danificada e a porta da tesouraria, conforme o checklist"
+        ],
+        "before_evidence_applicable": true,
+        "consistent_with_category_symptom": true,
+        "coherence_note": "",
+        "vague_scope": false,
+        "vague_reason": ""
+      }
+    },
+    {
+      "task": "quote_review",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "365141022c49",
+      "schema_hash": "ced1d77792bc",
+      "start": "2026-12-07T22:33:40.402707",
+      "duration_s": 5.13,
+      "input_tokens": 1045,
+      "output_tokens": 667,
+      "cache_read_tokens": 4982,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.009258,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "items": [
+          {
+            "n": 1,
+            "classification": "compliant",
+            "reason": "A mola aérea nova é a peça necessária para a troca pedida na porta da tesouraria.",
+            "expected_quantity_max": 1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "SER-001",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 2,
+            "classification": "compliant",
+            "reason": "A instalação da mola aérea é a mão de obra da troca pedida, em 1 porta.",
+            "expected_quantity_max": 1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "SER-002",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 3,
+            "classification": "compliant",
+            "reason": "A regulagem da porta atende ao pedido de regular a mola para a porta fechar sozinha, em 1 porta.",
+            "expected_quantity_max": 1.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "SER-003",
+            "similar_lpu_code": "NO_REFERENCE"
+          }
+        ],
+        "service_coverage": [
+          {
+            "n": 1,
+            "service": "trocar a mola aérea da porta da tesouraria",
+            "items": [
+              1,
+              2
+            ],
+            "covered": "yes",
+            "note": "A mola aérea nova (item 1) e a instalação (item 2) executam a troca por completo em 1 porta."
+          },
+          {
+            "n": 2,
+            "service": "regular a mola aérea para a porta fechar sozinha",
+            "items": [
+              3
+            ],
+            "covered": "yes",
+            "note": "A regulagem da porta (item 3) cobre o ajuste para o fechamento automático."
+          }
+        ],
+        "notes": "Os três itens são aderentes ao escopo, com quantidade 1 cada, coerente com uma única porta. Não há itens fora do pedido nem duplicidades. Na atestação, as fotos devem mostrar a mola nova fixada no batente e na folha, a porta fechada após a regulagem e a foto do antes, todas da porta da tesouraria."
+      }
+    },
+    {
+      "task": "photos",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "20255f150db2",
+      "schema_hash": "e812f8e18dff",
+      "start": "2026-12-07T22:33:45.642397",
+      "duration_s": 19.08,
+      "input_tokens": 4326,
+      "output_tokens": 2412,
+      "cache_read_tokens": 5556,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.033328,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "photos": [
+          {
+            "index": 2,
+            "environment": "Porta interna pintada em cinza, com placa laranja do Itaú escrita \"Atendimento Itaú\"",
+            "what_it_shows": "Mola aérea prateada de aparência nova, fixada no alto da folha da porta, com o braço articulado preso ao batente. A porta aparece fechada, alinhada ao batente.",
+            "moment": "after",
+            "readable": true,
+            "matches_scope": "partial",
+            "reason": "Mostra a mola aérea instalada e a porta fechada, que é o resultado pedido. Mas nada na imagem identifica a tesouraria: a placa diz apenas \"Atendimento Itaú\". Também não dá para ver a porta fechando sozinha nem a regulagem.",
+            "covered_items": [
+              1,
+              2
+            ],
+            "contradicts_report": ""
+          },
+          {
+            "index": 3,
+            "environment": "Porta de madeira com folha marrom, batente e parede branca, parede azul ao lado. Não se identifica o local",
+            "what_it_shows": "Mola aérea prateada com a marca Dorma, braço articulado preso ao batente, instalada no alto de uma porta de madeira.",
+            "moment": "undetermined",
+            "readable": true,
+            "matches_scope": "partial",
+            "reason": "A foto é nítida e mostra uma mola aérea instalada. A porta é de madeira, diferente da porta cinza do anexo 2, e não há nenhum elemento que identifique a agência ou a tesouraria. A iluminação e o enquadramento lembram imagem de catálogo, não registro do serviço. Não comprova o local do chamado, embora nada o contradiga de forma direta.",
+            "covered_items": [
+              1
+            ],
+            "contradicts_report": ""
+          }
+        ],
+        "has_before_photo": false,
+        "problem_assessment": "O problema é uma porta de tesouraria que não fecha sozinha por falha da mola aérea. Isso compromete a segurança do ambiente, porque a porta pode ficar entreaberta. A troca da mola e a regulagem são proporcionais ao problema e o orçamento (mola, instalação e regulagem, 1 un cada) não traz itens além do pedido. Nenhuma foto mostra o estado anterior, então não dá para ver o defeito original.",
+        "done_justification": "O anexo 2 mostra uma mola aérea de aparência nova instalada em uma porta fechada e alinhada, o que sugere o resultado pedido. O local não se confirma: a placa diz \"Atendimento Itaú\", sem indicar tesouraria. O anexo 3 mostra outra porta, de madeira, com aspecto de imagem de catálogo, e não confirma o local. Nenhuma foto ou vídeo mostra o fechamento automático da porta, e não há foto do antes. O resultado aparece, mas o local não pode ser confirmado e nada o contradiz de forma direta.",
+        "done_service": "partial",
+        "items_without_photo": [],
+        "quantity_checks": [
+          {
+            "item": 1,
+            "what_was_counted": "molas aéreas instaladas",
+            "per_photo": "Anexo 2: 1; Anexo 3: não contado, porta diferente e sem confirmação de que seja do chamado",
+            "count_seen": 1.0,
+            "estimated_quantity": 1.0,
+            "reasoning": "O anexo 2 mostra uma mola aérea em uma porta, o que bate com 1 un cobrada. O anexo 3 não foi somado porque não se sabe se é do mesmo serviço."
+          }
+        ],
+        "notes": "As duas fotos mostram portas diferentes (cinza no anexo 2, de madeira no anexo 3) e ambas foram tiradas em 30/10/2026, depois da abertura do chamado. Falta foto do antes mostrando a mola antiga ou danificada, exigida pelo checklist. Faltam também foto ou vídeo do fechamento automático e uma imagem que identifique a porta da tesouraria. Recomenda-se pedir ao fornecedor fotos do local com a identificação da tesouraria e, se possível, um vídeo curto da porta fechando sozinha. O anexo 3 parece imagem de catálogo e deve ser questionado."
+      }
+    },
+    {
+      "task": "coherence",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "3e024ad8c774",
+      "schema_hash": "59b133b00691",
+      "start": "2026-12-07T22:34:04.931683",
+      "duration_s": 6.81,
+      "input_tokens": 2139,
+      "output_tokens": 793,
+      "cache_read_tokens": 3417,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.01255,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "reported_problem": "A porta da tesouraria não fecha sozinha por falha da mola aérea, e o pedido é trocar a mola e regulá-la.",
+        "cause": "wear_or_failure",
+        "cause_evidence": "O escopo descreve uma mola aérea que não faz a porta fechar sozinha, sem nenhum sinal de arrombamento, quebra por impacto ou evento climático nas fotos ou no texto.",
+        "category_fits": true,
+        "symptom_fits": true,
+        "suggested_category": "",
+        "suggested_symptom": "",
+        "classification_note": "Mola aérea que não fecha a porta é um problema de serralheria e de falha mecânica, e não há indício de vandalismo ou desastre natural.",
+        "solution": "Trocar a mola aérea da porta da tesouraria e regulá-la para a porta fechar sozinha (itens: mola aérea nova, instalação de mola aérea e regulagem de porta, 1 un cada).",
+        "solution_coherent": "yes",
+        "solution_note": "Trocar a mola aérea e regular o fechamento trata diretamente a causa relatada, e o orçamento não traz itens fora do pedido. Atenção: as duas fotos mostram portas diferentes, não identificam a tesouraria e não mostram o antes nem o fechamento automático, então a execução no local correto precisa ser confirmada."
+      }
+    },
+    {
+      "task": "assessment",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "2f4fd9e0df99",
+      "schema_hash": "54e4cbe91987",
+      "start": "2026-12-07T22:34:11.775478",
+      "duration_s": 7.73,
+      "input_tokens": 1695,
+      "output_tokens": 1024,
+      "cache_read_tokens": 1935,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.013824,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "summary": "Recomendo aprovar: o orçamento cobre por completo o escopo, com mola aérea nova (item 1), instalação (item 2) e regulagem (item 3), 1 un cada, para uma porta, e os preços batem com a LPU (+0% nos três itens), com valor potencial divergente de R$ 0,00 (0% do orçamento). A contagem nas fotos confere: o anexo 2 mostra 1 mola aérea instalada em uma porta fechada e alinhada, o que bate com a 1 un cobrada. A confiança é média porque o local não se confirma (a placa do anexo 2 diz \"Atendimento Itaú\", sem indicar tesouraria), o anexo 3 mostra outra porta, de madeira, com aspecto de imagem de catálogo, e não há foto do antes nem foto ou vídeo do fechamento automático. Recomendo revisar essas lacunas com atenção, pois o problema (porta da tesouraria que não fecha sozinha) afeta a segurança do ambiente e hoje não dá para ver o defeito original.",
+        "supplier_message": "Enviar foto do antes mostrando a mola aérea antiga ou danificada na porta da tesouraria; enviar fotos da mola nova fixada no batente e na folha e da porta fechada após a regulagem, com identificação visível da tesouraria; enviar vídeo curto da porta fechando sozinha; esclarecer o anexo 3, que mostra uma porta de madeira diferente e parece imagem de catálogo, e substituí-lo por foto real do serviço ou removê-lo."
+      }
+    }
+  ],
+  "duration_s": 45.83,
+  "stage_durations_s": {
+    "checklist": 2.5,
+    "scope": 4.181,
+    "related": 0.001,
+    "quote": 5.17,
+    "contract": 0.004,
+    "photos": 19.371,
+    "documents": 0.001,
+    "coherence": 6.828,
+    "score": 0.012,
+    "assessment": 7.745
+  },
+  "cost_usd": 0.084817,
+  "cost_brl": 0.458
+}

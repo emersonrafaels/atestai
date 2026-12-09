@@ -106,7 +106,9 @@ CREATE INDEX IF NOT EXISTS ix_finding_feedbacks_assessment ON finding_feedbacks(
 """
 
 # Colunas adicionadas depois da primeira versão do esquema: (tabela, coluna, tipo).
-MIGRATIONS: list[tuple[str, str, str]] = []
+MIGRATIONS: list[tuple[str, str, str]] = [
+    ("runs", "options", "TEXT"),  # configuração da execução (ex.: opções do backtest), em JSON
+]
 
 
 class FeedbackAction(StrEnum):
@@ -214,12 +216,13 @@ class Database:
         tickets: list[str],
         label: str = "",
         signature: str = "",
+        options: dict | None = None,
     ) -> None:
-        """Registra o início de uma execução."""
+        """Registra o início de uma execução (`options`: configuração extra, ex.: as opções do backtest)."""
         with self._transaction() as c:
             c.execute(
-                """INSERT INTO runs (id, created_at, status, mode, batch_mode, phase, environment, models, tickets, label, signature)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                """INSERT INTO runs (id, created_at, status, mode, batch_mode, phase, environment, models, tickets, label, signature,
+                   options) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     run_id,
                     datetime.now().isoformat(),
@@ -232,6 +235,7 @@ class Database:
                     json.dumps(tickets),
                     label,
                     signature,
+                    json.dumps(options, ensure_ascii=False) if options else None,
                 ),
             )
 
@@ -267,6 +271,48 @@ class Database:
                 ),
             )
 
+    def save_run_errors(self, run_id: str, errors: dict[str, str]) -> None:
+        """Checkpoint dos erros: grava os erros da execução a cada chamado que termina (antes só no fim)."""
+        with self._transaction() as c:
+            c.execute("UPDATE runs SET errors=? WHERE id=?", (json.dumps(errors), run_id))
+
+    def interrupt_run(self, run_id: str, *, input_tokens: int, output_tokens: int, cost_usd: float, cost_brl: float,
+                      errors: dict) -> None:
+        """Marca a execução como interrompida (parada a pedido ou por falha), com os totais até ali; dá para retomar."""
+        with self._transaction() as c:
+            c.execute(
+                """UPDATE runs SET status='interrupted', completed_at=?, input_tokens=?, output_tokens=?, cost_usd=?,
+                   cost_brl=?, errors=? WHERE id=?""",
+                (datetime.now().isoformat(), input_tokens, output_tokens, cost_usd, cost_brl, json.dumps(errors), run_id),
+            )
+
+    def reopen_run(self, run_id: str) -> None:
+        """Volta a execução para "em andamento" ao retomar do checkpoint."""
+        with self._transaction() as c:
+            c.execute("UPDATE runs SET status='running', completed_at=NULL WHERE id=?", (run_id,))
+
+    def interrupt_orphan_runs(self, keep: set[str] | frozenset[str] = frozenset()) -> list[str]:
+        """Execuções gravadas como "em andamento" sem ninguém rodando (o servidor parou no meio) viram interrompidas.
+
+        Args:
+            keep: ids que de fato estão rodando neste processo.
+
+        Returns:
+            Os ids marcados como interrompidos.
+        """
+        with self._transaction() as c:
+            ids = [r[0] for r in c.execute("SELECT id FROM runs WHERE status='running'") if r[0] not in keep]
+            c.executemany(
+                "UPDATE runs SET status='interrupted', completed_at=? WHERE id=?",
+                [(datetime.now().isoformat(), i) for i in ids],
+            )
+        return ids
+
+    def run(self, run_id: str) -> dict[str, Any] | None:
+        """Uma execução, no mesmo formato de `list_runs`."""
+        rows = self._rows("SELECT * FROM runs WHERE id=?", (run_id,))
+        return self._decode_run(rows[0]) if rows else None
+
     def save_validation(self, run_id: str, report: dict) -> None:
         """Guarda o relatório de validação (métricas contra o gabarito) da execução."""
         with self._transaction() as c:
@@ -285,11 +331,15 @@ class Database:
             "SELECT * FROM runs ORDER BY created_at DESC LIMIT ?", (limit,)
         )
         for r in rows:
-            for k in ("models", "tickets", "evaluation", "errors", "batches"):
-                r[k] = json.loads(r[k]) if r[k] else None
-            v = json.loads(r.pop("validation") or "null")
-            r["validation"] = None if v is None else self._validation_summary(v)
+            self._decode_run(r)
         return rows
+
+    def _decode_run(self, r: dict[str, Any]) -> dict[str, Any]:
+        for k in ("models", "tickets", "evaluation", "errors", "batches", "options"):
+            r[k] = json.loads(r[k]) if r[k] else None
+        v = json.loads(r.pop("validation") or "null")
+        r["validation"] = None if v is None else self._validation_summary(v)
+        return r
 
     @staticmethod
     def _validation_summary(v: dict) -> dict[str, Any]:

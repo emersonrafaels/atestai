@@ -2,8 +2,12 @@
 
 Chamados      GET /api/tickets · GET /api/tickets/{id} · GET /api/tickets/{id}/attachments/{name}
               POST /api/tickets (upload) · DELETE /api/tickets/{id} (só enviados pelo painel)
+              Lote: GET /api/imports/template · POST /api/imports · POST /api/imports/{token}/files ·
+              POST /api/imports/{token}/plan · POST /api/imports/{token}/commit · DELETE /api/imports/{token}
               GET /api/tickets/{id}/history · GET /api/tickets/{id}/reuse · GET /api/spreadsheet-template
-Execuções     POST /api/runs · GET /api/runs · GET /api/runs/{id}
+Execuções     POST /api/runs · GET /api/runs · GET /api/runs/{id} · POST /api/runs/{id}/stop · POST /api/runs/{id}/resume
+Backtest      GET /api/backtests · GET /api/runs/{id}/backtest (POST /api/runs com "backtest")
+              GET /api/runs/{id}/backtest/export?format=xlsx|json · GET /api/runs/{id}/backtest/compare/{outra}
 Pareceres     GET /api/assessments/{id} · GET|POST /api/assessments/{id}/feedback
               GET /api/assessments/{id}/findings/feedback · POST /api/assessments/{id}/findings/{posição}/feedback
 Operação      GET /api/config · GET /api/metrics
@@ -14,6 +18,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import shutil
 import tempfile
 import threading
@@ -25,7 +30,7 @@ from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadF
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
 from . import providers
 from .admin import SECTIONS, AdminError, AdminStore, catalog_usage
@@ -36,6 +41,15 @@ from .attachments import (
     exif_date,
     hashes_with_crops,
 )
+from .backtest import (
+    BacktestComparison,
+    BacktestOptions,
+    BacktestReport,
+    BacktestReporter,
+    RunMeta,
+)
+from .backtest import compare as compare_backtests
+from .backtest_export import to_json, to_xlsx
 from .batch import BatchRunner, ComponentFactory, new_run_id
 from .config import (
     KEY_ENV_VAR,
@@ -43,10 +57,12 @@ from .config import (
     BatchMode,
     Mode,
     Settings,
+    UiSettings,
     has_credentials,
     missing_keys,
     used_providers,
 )
+from .contracts import Contract, ContractError, ContractStore, extract_contract
 from .database import (
     Database,
     Feedback,
@@ -65,12 +81,13 @@ from .domain import (
     Moment,
     Quote,
     Stage,
-    Ticket,
     Workstream,
 )
 from .evaluation import Evaluation, GroundTruthEvaluator, TicketComparison
-from .formatting import error_message, pt_validation_error
+from .formatting import error_message
+from .llm import LlmSession, ProviderClient
 from .observability import configure_logging, event
+from .providers import ProviderError
 from .related import status_label
 from .repository import (
     QuoteError,
@@ -78,23 +95,26 @@ from .repository import (
     list_tickets,
     load_ground_truth,
     load_ticket,
-    read_quote,
     read_ticket_quote,
 )
 from .scenarios import catalog as scenario_catalog
 from .scenarios import tags_for
 from .spreadsheet import spreadsheet_template
+from .ticket_import import (
+    BatchImporter,
+    FileResolver,
+    ImportReport,
+    ImportStaging,
+    TicketForm,
+    TicketInputError,
+    TicketWriter,
+    manifest_template,
+    read_manifest,
+)
 from .validation import DatasetCatalog
 
 log = logging.getLogger(__name__)
 DIST = ROOT / "panel" / "dist"
-ATTACHMENT_TYPES = {
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".png": "image/png",
-    ".webp": "image/webp",
-    ".pdf": "application/pdf",
-}
 
 
 # ============================================================================ contratos
@@ -164,6 +184,10 @@ class TicketSummary(BaseModel):
     is_open: bool | None = Field(
         None, description="ainda aberto, pelas situações encerradas da régua"
     )
+    closed_at: date | None = Field(None, description="data de encerramento, quando conhecida")
+    import_batch: str = Field("", description="lote da importação em massa (vazio = enviado um a um ou do dataset)")
+    external_ref: str = Field("", description="referência no sistema de origem")
+    actual_decision: str | None = Field(None, description="decisão real informada na importação")
     expected: Expected | None
     last: LastAssessment | None
     tags: list[str] = (
@@ -287,12 +311,17 @@ class RunRequest(BaseModel):
         False,
         description="executa o agente de novo, sem reaproveitar respostas do modelo salvas no cache em disco",
     )
+    backtest: BacktestOptions | None = Field(
+        None,
+        description="roda como backtest: ordem de abertura, base de comparação e situação na data",
+    )
 
 
 class TicketState(BaseModel):
     """Progresso de um chamado dentro de uma execução."""
 
     ticket_id: str
+    opened_at: date | None = None
     status: Literal["queue", "running", "done", "error"] = "queue"
     stage: Stage | None = None
     completed_stages: list[Stage] = Field(default_factory=list)
@@ -309,7 +338,10 @@ class Run(BaseModel):
     id: str
     created_at: datetime
     completed_at: datetime | None = None
-    status: Literal["running", "completed"] = "running"
+    status: Literal["running", "completed", "interrupted"] = Field(
+        "running", description="interrupted: parou antes do fim (a pedido ou por falha); dá para retomar do checkpoint"
+    )
+    stopping: bool = Field(False, description="parada pedida: os chamados em andamento estão terminando")
     mode: Mode
     batch_mode: BatchMode
     phase: int
@@ -326,6 +358,7 @@ class Run(BaseModel):
     signature: str = ""
     simulated_noise: float = 0.0
     has_validation: bool = False
+    backtest: BacktestOptions | None = None
 
 
 class Option(BaseModel):
@@ -376,8 +409,8 @@ class DeleteAssessmentsInput(BaseModel):
 
 
 # Suba quando o painel passar a depender de rotas ou campos novos da API (panel/src/api.ts: PANEL_API).
-PANEL_API = 9
-SectionName = Literal["rubric", "checklists", "catalog"]
+PANEL_API = 11
+SectionName = Literal["rubric", "checklists", "catalog", "ui"]
 
 
 class ProviderChoice(BaseModel):
@@ -486,6 +519,8 @@ class AppSettings(BaseModel):
     panel_api: int = (
         PANEL_API  # revisão do contrato com o painel: front-end mais novo que o servidor avisa para reiniciar
     )
+    import_local_paths: bool = True  # lote: o manifesto pode citar caminhos do disco do servidor
+    ui: UiSettings = UiSettings()  # o que o painel mostra ([ui] do ambiente + ajustes do portal)
 
 
 class Dataset(BaseModel):
@@ -504,7 +539,11 @@ class RunManager:
         self.cfg_base = cfg_base
         self.database = database
         self.runs: dict[str, Run] = {}
+        self.stops: dict[str, threading.Event] = {}
         self.lock = threading.Lock()
+        # Execuções que estavam rodando quando o servidor parou: ficam interrompidas, prontas para retomar.
+        if database is not None:
+            database.interrupt_orphan_runs()
 
     def resolve_ids(self, request: RunRequest) -> list[str]:
         """Chamados da execução: os escolhidos na tela ou uma amostra reprodutível de um conjunto."""
@@ -574,17 +613,89 @@ class RunManager:
             batch_mode=batch_mode,
             phase=request.phase,
             models={"main": cfg.models.main, "fast": cfg.models.fast},
-            tickets={c: TicketState(ticket_id=c) for c in sorted(ids)},
+            tickets={c: TicketState(ticket_id=c, opened_at=self._opening(c)) for c in sorted(ids)},
             label=request.label,
             signature=cfg.signature(),
             simulated_noise=cfg.validation.simulated_noise,
+            backtest=request.backtest,
         )
-        with self.lock:
-            self.runs[ex.id] = ex
-        threading.Thread(target=self._run, args=(ex, cfg, ids), daemon=True).start()
+        # o pedido fica gravado com a execução: a retomada usa a mesma configuração (modo, provedor, modelos…)
+        req = request.model_copy(update={"tickets": sorted(ids)}).model_dump(mode="json")
+        self._launch(ex, cfg, ids, {"request": req})
         return ex
 
-    def _run(self, ex: Run, cfg: Settings, ids: list[str]) -> None:
+    def _launch(self, ex: Run, cfg: Settings, ids: list[str], options: dict, resume: bool = False) -> None:
+        with self.lock:
+            self.runs[ex.id] = ex
+            self.stops[ex.id] = threading.Event()
+        threading.Thread(target=self._run, args=(ex, cfg, ids, options, resume), daemon=True).start()
+
+    def stop(self, ex_id: str) -> Run:
+        """Pede a parada: os chamados em andamento terminam e ficam gravados; os demais ficam para a retomada."""
+        with self.lock:
+            ex, ev = self.runs.get(ex_id), self.stops.get(ex_id)
+            if ex is None or ev is None or ex.status != "running":
+                raise HTTPException(409, "Esta execução não está rodando.")
+            ev.set()
+            ex.stopping = True
+        return self.get(ex_id, light=True)
+
+    def resume(self, ex_id: str, force: bool = False) -> Run:
+        """Retoma uma execução interrompida do checkpoint: roda só os chamados sem parecer (e os que deram erro).
+
+        Args:
+            ex_id: id da execução.
+            force: retoma mesmo que a configuração (régua, prompts, modelos) tenha mudado desde o início.
+        """
+        with self.lock:
+            if (ex := self.runs.get(ex_id)) and ex.status == "running":
+                raise HTTPException(409, "Esta execução já está rodando.")
+        row = self.database.run(ex_id)
+        if row is None:
+            raise HTTPException(404, "execução não encontrada")
+        if row["status"] == "completed":
+            raise HTTPException(409, "Esta execução já terminou: não há o que retomar.")
+        options = row.get("options") or {}
+        request = self._request_of(row)
+        cfg = self.run_settings(request)
+        if not force and row.get("signature") and cfg.signature() != row["signature"]:
+            raise HTTPException(
+                409,
+                "A configuração mudou desde o início da execução (régua, prompts ou modelos): os chamados que faltam "
+                "seriam analisados com outra configuração. Confirme para retomar assim mesmo.",
+            )
+        ids = list(row["tickets"] or [])
+        prior = self.get(ex_id, light=True)
+        tickets = {t: prior.tickets.get(t) or TicketState(ticket_id=t, opened_at=self._opening(t)) for t in sorted(ids)}
+        for st in tickets.values():  # erros de antes rodam de novo
+            if st.status != "done":
+                st.status, st.error, st.stage, st.completed_stages = "queue", None, None, []
+        ex = prior.model_copy(update={"status": "running", "completed_at": None, "stopping": False, "tickets": tickets})
+        self._launch(ex, cfg, ids, {**options, "request": request.model_dump(mode="json")}, resume=True)
+        return ex
+
+    @staticmethod
+    def _request_of(row: dict) -> RunRequest:
+        """Pedido original da execução (gravado nas opções); execuções antigas são reconstruídas pelas colunas."""
+        options = row.get("options") or {}
+        if options.get("request"):
+            return RunRequest.model_validate(options["request"])
+        models = row.get("models") or {}
+        return RunRequest(
+            tickets=list(row["tickets"] or []), label=row.get("label") or "", mode=row["mode"], phase=row["phase"],
+            batch_mode=row["batch_mode"], main_model=models.get("main"), fast_model=models.get("fast"),
+            backtest=options.get("backtest"),
+        )
+
+    def _opening(self, tid: str) -> date | None:
+        """Data de abertura lida direto do ticket.json (sem listar anexos: lotes grandes)."""
+        try:
+            raw = json.loads((self.cfg_base.tickets_dir / tid / "ticket.json").read_text(encoding="utf-8"))
+            return date.fromisoformat(raw["dates"]["opening"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+
+    def _run(self, ex: Run, cfg: Settings, ids: list[str], options: dict, resume: bool = False) -> None:
         def on_progress(tid: str, stage: Stage) -> None:
             with self.lock:
                 st = ex.tickets[tid]
@@ -609,37 +720,51 @@ class RunManager:
                 else:
                     st.status, st.error = "error", error
 
+        bt = ex.backtest
         try:
+            # backtest: o que a comparação com outros chamados enxerga (base e situação na data) e a ordem
+            scope = bt.scope(ids) if bt else None
             res = BatchRunner(
-                cfg, ComponentFactory(cfg).orchestrator(), self.database
+                cfg, ComponentFactory(cfg).orchestrator(scope=scope), self.database
             ).run(
                 ids,
                 run_id=ex.id,
                 on_progress=on_progress,
                 on_complete=on_complete,
                 label=ex.label,
+                chronological=bool(bt and bt.chronological),
+                same_day_parallel=bt.same_day_parallel if bt else True,
+                options={**options, **({"backtest": bt.model_dump(mode="json")} if bt else {})},
+                resume=resume,
+                stop=self.stops.get(ex.id),
             )
             with self.lock:
+                if res.interrupted:
+                    ex.status = "interrupted"
+                    for tid in res.pending:  # não começaram: pendentes, não erro
+                        st = ex.tickets[tid]
+                        st.status, st.stage = "queue", None
                 ex.evaluation = res.evaluation
                 ex.has_validation = res.validation is not None
                 ex.input_tokens, ex.output_tokens = res.tokens
                 ex.cost_usd = res.cost_usd
                 ex.cost_brl = round(res.cost_usd * cfg.costs.usd_brl_rate, 4)
                 ex.api_batches = res.api_batches
-                ex.output_folder = (
-                    str(res.output_folder.relative_to(ROOT))
-                    if res.output_folder
-                    else None
-                )
+                ex.output_folder = BatchRunner._relative(res.output_folder)  # pasta fora do projeto: caminho completo
         except Exception as e:
             log.exception("execução %s falhou", ex.id)
             with self.lock:
+                # a execução fica interrompida no banco (checkpoint): os pendentes rodam ao retomar
+                ex.status = "interrupted"
                 for st in ex.tickets.values():
-                    if st.status in ("queue", "running"):
+                    if st.status == "running":
                         st.status, st.error = "error", error_message(e)
         finally:
             with self.lock:
-                ex.status, ex.completed_at = "completed", datetime.now()
+                if ex.status == "running":
+                    ex.status = "completed"
+                ex.completed_at, ex.stopping = datetime.now(), False
+                self.stops.pop(ex.id, None)
 
     def get(self, ex_id: str, light: bool = False) -> Run:
         """Estado da execução: da memória (em andamento) ou do banco (execuções anteriores)."""
@@ -659,13 +784,14 @@ class RunManager:
         return self._from_db(ex_id, light)
 
     def _from_db(self, ex_id: str, light: bool = False) -> Run:
-        row = next((e for e in self.database.list_runs(500) if e["id"] == ex_id), None)
+        row = self.database.run(ex_id)
         if row is None:
             raise HTTPException(404, "execução não encontrada")
         states = {}
         for p in self.database.run_assessments(ex_id):
             states[p.ticket_id] = TicketState(
                 ticket_id=p.ticket_id,
+                opened_at=self._opening(p.ticket_id),
                 status="done",
                 stage=Stage.DONE,
                 assessment=None if light else p,
@@ -676,12 +802,19 @@ class RunManager:
                 ),
             )
         for tid, error in (row["errors"] or {}).items():
-            states[tid] = TicketState(ticket_id=tid, status="error", error=error)
+            if tid not in states:
+                states[tid] = TicketState(
+                    ticket_id=tid, opened_at=self._opening(tid), status="error", error=error
+                )
+        for tid in row["tickets"] or []:  # ainda sem parecer (execução interrompida ou em andamento): pendentes
+            if tid not in states:
+                states[tid] = TicketState(ticket_id=tid, opened_at=self._opening(tid))
+        backtest = (row.get("options") or {}).get("backtest")
         return Run(
             id=ex_id,
             created_at=row["created_at"],
             completed_at=row["completed_at"],
-            status="completed" if row["status"] == "completed" else "running",
+            status=row["status"] if row["status"] in ("completed", "interrupted") else "running",
             mode=row["mode"],
             batch_mode=row["batch_mode"],
             phase=row["phase"],
@@ -697,6 +830,7 @@ class RunManager:
             label=row.get("label") or "",
             signature=row.get("signature") or "",
             has_validation=row.get("validation") is not None,
+            backtest=BacktestOptions.model_validate(backtest) if backtest else None,
         )
 
 
@@ -724,6 +858,11 @@ def create_app(cfg: Settings) -> FastAPI:
     )
     manager = RunManager(admin.apply(base_cfg), database)
     app = FastAPI(title="Atest.AI", version=cfg.version)
+    staging = ImportStaging(cfg.cache_dir / "imports")
+
+    def writer() -> TicketWriter:
+        """Cadastro de chamados com o cadastro efetivo (TOML + portal)."""
+        return TicketWriter(manager.cfg_base, manager.cfg_base.catalog)
 
     def summary(folder: Path) -> TicketSummary:
         ch = load_ticket(folder)
@@ -768,6 +907,10 @@ def create_app(cfg: Settings) -> FastAPI:
             opened_at=d.dates.opening,
             status=status_label(d.status),
             is_open=manager.cfg_base.rubric.related_tickets.is_open(d.status),
+            closed_at=d.dates.closing,
+            import_batch=d.import_batch,
+            external_ref=d.external_ref,
+            actual_decision=d.actual_decision.value if d.actual_decision else None,
             last=last,
             expected=(
                 Expected(
@@ -852,7 +995,18 @@ def create_app(cfg: Settings) -> FastAPI:
     def admin_error(_: Request, e: AdminError) -> JSONResponse:
         return JSONResponse({"detail": str(e)}, status_code=e.status)
 
+    def portal_open() -> None:
+        """[ui.sections] admin = false (só pelo arquivo): o portal some do painel e a API dele também fecha."""
+        if not base_cfg.ui.sections.admin:
+            raise HTTPException(404, "O portal de configuração está desligado neste ambiente ([ui.sections] admin).")
+
+    def ui_allows(flag: bool, what: str) -> None:
+        """Ação desligada em [ui] (arquivo ou portal): a API recusa também, não só esconde o botão."""
+        if not flag:
+            raise HTTPException(403, f"{what} está desligado neste painel (Configuração › Painel ou [ui] em config/settings.toml).")
+
     def admin_user(authorization: str | None) -> str:
+        portal_open()
         token = authorization.removeprefix("Bearer ").strip() if authorization else None
         user = admin.user_for(token)
         if not user:
@@ -933,6 +1087,7 @@ def create_app(cfg: Settings) -> FastAPI:
 
     @app.post("/api/admin/login")
     def admin_login(body: LoginInput) -> dict:
+        portal_open()
         token, expires = admin.login(body.username, body.password)
         event("admin_login", user=body.username.strip().lower())
         return {
@@ -1065,12 +1220,82 @@ def create_app(cfg: Settings) -> FastAPI:
         event("admin_password_changed", user=user)
         return Response(status_code=204)
 
+    # ------------------------------------------------------------------ contratos dos fornecedores
+    contracts = ContractStore(cfg.contracts_dir)  # data/references/contracts, versionado no git
+
+    @app.exception_handler(ContractError)
+    def contract_error(_: Request, e: ContractError) -> JSONResponse:
+        return JSONResponse({"detail": str(e)}, status_code=e.status)
+
+    @app.get("/api/admin/contracts")
+    def admin_contracts(authorization: Annotated[str | None, Header()] = None) -> list[Contract]:
+        admin_user(authorization)
+        return contracts.all()
+
+    @app.post("/api/admin/contracts", status_code=201)
+    def admin_contract_upload(
+        file: Annotated[UploadFile, File()],
+        mode: Annotated[Mode, Form()] = Mode.API,
+        authorization: Annotated[str | None, Header()] = None,
+    ) -> Contract:
+        """Lê o PDF com o modelo e cria um rascunho para revisar (o PDF fica na pasta do contrato, em data/references/contracts)."""
+        user = admin_user(authorization)
+        content = file.file.read()
+        name = Path(file.filename or "contrato.pdf").name
+        if not content.startswith(b"%PDF"):
+            raise HTTPException(400, "Envie o contrato em PDF.")
+        ecfg = manager.cfg_base.with_overrides(**{"execution.mode": mode})
+        if mode == Mode.API and (missing := missing_keys(ecfg)):
+            raise HTTPException(400, f"Modo API sem credencial para: {', '.join(missing)}.")
+        client = ComponentFactory(ecfg).client() if mode == Mode.SIMULATED else ProviderClient(ecfg)
+        session = LlmSession(client, ecfg, "contrato")
+        try:
+            draft = extract_contract(session, content, name)
+        except ProviderError as e:
+            raise HTTPException(502, f"O modelo não conseguiu ler o contrato: {e}") from e
+        created = contracts.create(draft, user, pdf=(content, name))
+        event("contract_extracted", user=user, contract_id=created.id, coverages=len(created.coverages), prices=len(created.prices))
+        return created
+
+    @app.get("/api/admin/contracts/{cid:path}")
+    def admin_contract(cid: str, authorization: Annotated[str | None, Header()] = None) -> Contract:
+        admin_user(authorization)
+        return contracts.get(cid)
+
+    @app.put("/api/admin/contracts/{cid:path}")
+    def admin_contract_save(cid: str, body: Contract, authorization: Annotated[str | None, Header()] = None) -> Contract:
+        user = admin_user(authorization)
+        return contracts.save(cid, body, user)
+
+    @app.post("/api/admin/contracts/{cid:path}/publish")
+    def admin_contract_publish(cid: str, authorization: Annotated[str | None, Header()] = None) -> Contract:
+        user = admin_user(authorization)
+        c = contracts.publish(cid, user)
+        event("contract_published", user=user, contract_id=cid, key=c.key)
+        return c
+
+    @app.delete("/api/admin/contracts/{cid:path}", status_code=204)
+    def admin_contract_delete(cid: str, authorization: Annotated[str | None, Header()] = None) -> Response:
+        admin_user(authorization)
+        contracts.delete(cid)
+        return Response(status_code=204)
+
+    @app.get("/api/contracts/pdf/{sha}")
+    def contract_pdf(sha: str) -> Response:
+        """PDF do contrato (o parecer abre na página da cláusula com #page=N)."""
+        found = contracts.pdf(sha)
+        if found is None:
+            raise HTTPException(404, "PDF do contrato não encontrado")
+        name, content = found
+        return Response(content, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{name}"'})
+
     # ------------------------------------------------------------------ configuração e métricas
     @app.get("/api/config")
     def config() -> AppSettings:
         return AppSettings(
             environment=cfg.environment,
             version=cfg.version,
+            import_local_paths=cfg.panel.import_local_paths,
             api_available=any(c.available for c in provider_choices(cfg)),
             main_model=cfg.models.main,
             fast_model=cfg.models.fast,
@@ -1124,6 +1349,7 @@ def create_app(cfg: Settings) -> FastAPI:
             models=model_options(),
             keyed_providers=sorted(p for p in KEY_ENV_VAR if has_credentials(p)),
             provider_choices=provider_choices(cfg),
+            ui=manager.cfg_base.ui,
         )
 
     @app.get("/api/datasets")
@@ -1357,148 +1583,132 @@ def create_app(cfg: Settings) -> FastAPI:
         spreadsheet: Annotated[UploadFile, File()] = ...,  # type: ignore[assignment]
         attachments: Annotated[list[UploadFile], File()] = [],  # noqa: B006
     ) -> TicketSummary:
-        catalog = manager.cfg_base.catalog
-        cat = next(
-            (e for e in catalog.categories if e.value == category and e.enabled), None
+        ui_allows(manager.cfg_base.ui.run_bar.new_ticket, "Enviar chamados pelo painel")
+        form = TicketForm(
+            workstream=workstream,
+            category=category,
+            symptom=symptom,
+            maintenance_type=maintenance_type,
+            moment=moment,
+            scope=scope,
+            branch_name=branch_name,
+            branch_code=branch_code,
+            environment=environment,
+            supplier_name=supplier_name,
+            supplier_cnpj=supplier_cnpj,
+            opened_on=opened_on,
+            blocks_opening=blocks_opening,
+            solution_description=solution_description,
         )
-        sym = next(
-            (e for e in catalog.symptoms if e.value == symptom and e.enabled), None
-        )
-        if cat is None:
-            raise HTTPException(
-                422, f"Categoria '{category}' não está cadastrada (ou está desativada)."
-            )
-        if cat.workstreams and workstream not in cat.workstreams:
-            raise HTTPException(
-                422, f"A categoria {cat.label} não é da esteira {workstream.value}."
-            )
-        if sym is None:
-            raise HTTPException(
-                422, f"Sintoma '{symptom}' não está cadastrado (ou está desativado)."
-            )
-        if sym.categories and category not in sym.categories:
-            raise HTTPException(
-                422, f"O sintoma {sym.label} não vale para a categoria {cat.label}."
-            )
-        try:  # nome e/ou código da agência (código de 0 a 9999, gravado com 4 dígitos)
-            branch = Branch(code=branch_code, name=branch_name, environment=environment)
-        except ValidationError as e:
-            raise HTTPException(
-                422, f"Agência inválida: {pt_validation_error(e.errors())}"
-            ) from e
-        loc = next(
-            (e for e in catalog.locations if e.value == environment and e.enabled), None
-        )
-        if environment and loc is None:
-            raise HTTPException(
-                422, f"Local '{environment}' não está cadastrado (ou está desativado)."
-            )
-        if loc and loc.workstreams and workstream not in loc.workstreams:
-            raise HTTPException(
-                422, f"O local {loc.label} não é da esteira {workstream.value}."
-            )
-        prefix = cfg.paths.upload_id_prefix
-        existing = [
-            int(p.name)
-            for p in cfg.tickets_dir.iterdir()
-            if p.name.startswith(prefix) and p.name.isdigit()
-        ]
-        tid = str(max(existing, default=int(prefix + "0000000")) + 1).zfill(8)
+        w = writer()
         with tempfile.TemporaryDirectory() as tmp:
-            tmp_dir = Path(tmp) / "attachments"
-            tmp_dir.mkdir()
-            spreadsheet_name = Path(spreadsheet.filename or "quote.xlsx").name
-            if not spreadsheet_name.lower().endswith((".xlsx", ".xlsm")):
-                raise HTTPException(
-                    422, "O orçamento precisa ser a planilha Excel padrão (.xlsx)."
-                )
-            spreadsheet_path = tmp_dir / spreadsheet_name
+            tmp_dir = Path(tmp)
+            spreadsheet_path = tmp_dir / Path(spreadsheet.filename or "quote.xlsx").name
             spreadsheet_path.write_bytes(spreadsheet.file.read())
-            # o que a planilha não trouxer (ou a aba Chamado inteira) vem deste formulário: basta cadastrar os itens
-            defaults = {
-                "ticket_id": tid,
-                "category": category,
-                "symptom": symptom,
-                "scope": scope,
-                "number": "",
-                "supplier": supplier_name.strip(),
-                "supplier_cnpj": supplier_cnpj.strip(),
-            }
-            try:
-                quote = read_quote(spreadsheet_path, defaults)
-            except QuoteError as e:
-                raise HTTPException(
-                    422, f"Planilha fora do padrão: {e}. Baixe o modelo no painel."
-                ) from e
-            goals = [
-                {
-                    "file_name": spreadsheet_name,
-                    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    "size_bytes": spreadsheet_path.stat().st_size,
-                    "data_upload": date.today(),
-                }
-            ]
+            files = []
             for up in attachments:
                 name = Path(up.filename or "").name
-                kind = ATTACHMENT_TYPES.get(Path(name).suffix.lower())
-                if not name or kind is None:
-                    raise HTTPException(
-                        422,
-                        f"Anexo '{name}' não suportado: envie JPG, PNG, WEBP ou PDF.",
-                    )
-                target = tmp_dir / name
+                if not name:
+                    raise HTTPException(422, "Anexo sem nome.")
+                target = tmp_dir / "attachments" / name
+                target.parent.mkdir(exist_ok=True)
                 target.write_bytes(up.file.read())
-                goals.append(
-                    {
-                        "file_name": name,
-                        "content_type": kind,
-                        "size_bytes": target.stat().st_size,
-                        "data_upload": date.today(),
-                    }
-                )
+                files.append(target)
             try:
-                data = Ticket(
-                    ticket_id=tid,
-                    workstream=workstream,
-                    maintenance_type=maintenance_type,
-                    moment=moment,
-                    category=category,
-                    symptom=symptom,
-                    requested_scope=scope,
-                    branch=branch,
-                    supplier={
-                        "name": supplier_name.strip()
-                        or quote.supplier
-                        or "Fornecedor não informado",
-                        "cnpj": supplier_cnpj
-                        or quote.supplier_cnpj,  # o painel não pede CNPJ: vem da planilha
-                    },
-                    blocks_opening=blocks_opening,
-                    solution_description=solution_description.strip(),
-                    quoted_value=quote.total_value,
-                    origin="upload",
-                    dataset="uploaded",
-                    dates={
-                        "opening": opened_on or date.today(),
-                        "supplier_submission": date.today(),
-                    },
-                    attachments=goals,
-                )
-            except ValidationError as e:
-                raise HTTPException(
-                    422,
-                    f"Dados do chamado inválidos: {pt_validation_error(e.errors())}",
-                ) from e
-            final_target = cfg.tickets_dir / tid
-            shutil.copytree(tmp_dir, final_target / "attachments")
-            (final_target / "ticket.json").write_text(
-                data.model_dump_json(indent=2), encoding="utf-8"
-            )
-        event("ticket_uploaded", ticket=tid, category=category, attachments=len(goals))
+                with w.ids_lock:
+                    tid = w.allocate_ids(1)[0]
+                    ticket, _ = w.build(form, tid, spreadsheet_path, files)
+                    final_target = w.write(ticket, spreadsheet_path, files)
+            except TicketInputError as e:
+                raise HTTPException(422, str(e)) from e
+        event("ticket_uploaded", ticket=tid, category=category, attachments=len(files) + 1)
         return summary(final_target)
+
+    # ------------------------------------------------------------------ chamados em lote (manifesto + arquivos)
+    @app.exception_handler(TicketInputError)
+    def ticket_input_error(_: Request, e: TicketInputError) -> JSONResponse:
+        return JSONResponse({"detail": str(e)}, status_code=422)
+
+    @app.get("/api/imports/template")
+    def import_template() -> Response:
+        """Modelo do manifesto do lote: aba Chamados, Instruções e Listas (cadastro ativo)."""
+        return Response(
+            manifest_template(manager.cfg_base.catalog),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": 'attachment; filename="modelo_lote_chamados_atest.xlsx"'},
+        )
+
+    @app.post("/api/imports", status_code=201)
+    def import_start(
+        manifest: Annotated[UploadFile, File()],
+        base_dir: Annotated[str, Form(max_length=500)] = "",
+        batch: Annotated[str, Form(max_length=80)] = "",
+    ) -> dict:
+        """Abre uma importação: guarda o manifesto e as opções numa área temporária; devolve o token."""
+        ui = manager.cfg_base.ui.run_bar
+        ui_allows(ui.new_ticket and ui.batch_import, "Cadastrar chamados em lote")
+        name = batch.strip() or f"Lote {datetime.now():%d/%m/%Y %H:%M}"
+        token = staging.create(manifest.filename or "", manifest.file.read(), base_dir=base_dir, batch=name)
+        rows, unknown = read_manifest(staging.manifest(token))  # recusa já um manifesto ilegível
+        return {"token": token, "batch": name, "rows": len(rows), "unknown_columns": unknown}
+
+    @app.post("/api/imports/{token}/files")
+    def import_files(
+        token: str,
+        files: Annotated[list[UploadFile], File()],
+        paths: Annotated[list[str], Form()] = [],  # noqa: B006 — caminho relativo de cada arquivo (mesma ordem)
+    ) -> dict:
+        """Recebe uma parte dos arquivos da pasta do lote (o painel envia em blocos), com o caminho relativo."""
+        for i, up in enumerate(files):
+            rel = paths[i] if i < len(paths) and paths[i] else (up.filename or "")
+            staging.add_file(token, rel, up.file.read())
+        return {"received": len(files), "total": len(staging.uploads(token))}
+
+    def import_plan(token: str):
+        meta = staging.meta(token)
+        rows, unknown = read_manifest(staging.manifest(token))
+        base = meta.get("base_dir") or ""
+        resolver = FileResolver(
+            uploads=staging.uploads(token),
+            base_dir=Path(base).expanduser() if base else None,
+            allow_local=manager.cfg_base.panel.import_local_paths,
+            roots=list(manager.cfg_base.panel.import_roots),
+        )
+        importer = BatchImporter(writer())
+        report, planned = importer.plan(rows, resolver, meta["batch"], token)
+        report.unknown_columns = unknown
+        return importer, report, planned
+
+    @app.post("/api/imports/{token}/plan")
+    def import_preview(token: str) -> ImportReport:
+        """Prévia: valida cada linha (dados, cadastro, arquivos, orçamento) sem gravar nada."""
+        return import_plan(token)[1]
+
+    @app.post("/api/imports/{token}/commit")
+    def import_commit(token: str, only_valid: bool = True) -> ImportReport:
+        """Cria os chamados válidos (ids em ordem de abertura) e apaga a área temporária.
+
+        Args:
+            only_valid: False recusa a importação inteira se alguma linha tiver erro.
+        """
+        importer, report, planned = import_plan(token)
+        if not only_valid and len(planned) < len(report.rows):
+            raise HTTPException(422, f"{len(report.rows) - len(planned)} linha(s) com erro: corrija o manifesto ou importe só as válidas.")
+        if not planned:
+            raise HTTPException(422, "Nenhuma linha válida para importar.")
+        importer.commit(report, planned)
+        staging.drop(token)
+        event("tickets_imported", batch=report.batch, tickets=len(report.created), rows=len(report.rows))
+        return report
+
+    @app.delete("/api/imports/{token}", status_code=204)
+    def import_cancel(token: str) -> Response:
+        staging.drop(token)
+        return Response(status_code=204)
 
     @app.delete("/api/tickets/{tid}", status_code=204)
     def delete_ticket(tid: str) -> Response:
+        ui_allows(manager.cfg_base.ui.actions.delete_uploaded, "Apagar chamados enviados")
         folder = folder_of(tid)
         if load_ticket(folder).data.origin != "upload":
             raise HTTPException(
@@ -1513,6 +1723,16 @@ def create_app(cfg: Settings) -> FastAPI:
     def start(request: RunRequest) -> Run:
         """Valida o pedido, cria a execução e roda em uma thread; devolve o estado inicial."""
         return manager.start(request)
+
+    @app.post("/api/runs/{ex_id}/stop")
+    def stop_run(ex_id: str) -> Run:
+        """Para a execução no próximo checkpoint: os chamados em andamento terminam e ficam gravados."""
+        return manager.stop(ex_id)
+
+    @app.post("/api/runs/{ex_id}/resume")
+    def resume_run(ex_id: str, force: bool = False) -> Run:
+        """Retoma a execução interrompida de onde parou (só os chamados sem parecer e os que deram erro)."""
+        return manager.resume(ex_id, force)
 
     @app.get("/api/runs")
     def list_runs() -> list[dict]:
@@ -1535,6 +1755,57 @@ def create_app(cfg: Settings) -> FastAPI:
     @app.get("/api/validations")
     def validations() -> list[dict]:
         return [e for e in database.list_runs(100) if e["validation"]]
+
+    @app.get("/api/backtests")
+    def backtests() -> list[dict]:
+        return [e for e in database.list_runs(200) if (e.get("options") or {}).get("backtest")]
+
+    def build_backtest(ex_id: str) -> tuple[BacktestReport, list[Assessment]]:
+        """Relatório completo do backtest e os pareceres da rodada."""
+        ex = manager.get(ex_id, light=True)
+        row = database.run(ex_id)
+        ids = (row["tickets"] if row and row["tickets"] else None) or list(ex.tickets)
+        errors = {k: v.error or "" for k, v in ex.tickets.items() if v.status == "error"}
+        assessments = database.run_assessments(ex_id)
+        labels = {k: t.description for k, t in manager.cfg_base.rubric.finding_types.items()}
+        meta = RunMeta(
+            label=ex.label, mode=ex.mode.value, batch_mode=ex.batch_mode.value, models=ex.models, signature=ex.signature,
+            phase=ex.phase, created_at=ex.created_at, completed_at=ex.completed_at, status=ex.status,
+        )  # fmt: skip
+        report = BacktestReporter(cfg.tickets_dir, cfg.ground_truth_dir, labels).build(
+            ex_id, ids, assessments, errors, ex.backtest, meta
+        )
+        return report, assessments
+
+    @app.get("/api/runs/{ex_id}/backtest")
+    def backtest_report(ex_id: str) -> BacktestReport:
+        """Relatório do backtest: por chamado (score, notas, apontamentos com os textos, itens do orçamento) e agregados
+        (score, tipos de apontamento, recortes, orçamento, matrizes, operação e concordância)."""
+        return build_backtest(ex_id)[0]
+
+    @app.get("/api/runs/{ex_id}/backtest/compare/{other_id}")
+    def backtest_compare(ex_id: str, other_id: str) -> BacktestComparison:
+        """Compara esta rodada (B) com outra (A) nos chamados em comum."""
+        return compare_backtests(build_backtest(other_id)[0], build_backtest(ex_id)[0])
+
+    @app.get("/api/runs/{ex_id}/backtest/export")
+    def backtest_export(ex_id: str, format: Literal["xlsx", "json"] = "xlsx", compare: str | None = None) -> Response:
+        """Baixa o backtest em Excel (uma aba por recorte) ou JSON (relatório + pareceres completos).
+
+        Args:
+            compare: id de outra rodada: acrescenta a comparação (aba Comparação no Excel).
+        """
+        report, assessments = build_backtest(ex_id)
+        comparison = compare_backtests(build_backtest(compare)[0], report) if compare else None
+        slug = re.sub(r"[^A-Za-z0-9_-]+", "_", report.meta.label or "backtest").strip("_")[:50] or "backtest"
+        name = f"backtest_{slug}_{ex_id}.{format}"
+        if format == "json":
+            content, media = to_json(report, assessments, comparison), "application/json"
+        else:
+            labels = {k: t.description for k, t in manager.cfg_base.rubric.finding_types.items()}
+            content = to_xlsx(report, assessments, labels, comparison)
+            media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        return Response(content, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
     # ------------------------------------------------------------------ pareceres e feedback
     @app.get("/api/assessments/{pid}")

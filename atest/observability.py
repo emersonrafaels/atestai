@@ -73,6 +73,7 @@ STAGE_PT = {
     "scope": "Escopo",
     "related": "Chamados da agência",
     "quote": "Orçamento",
+    "contract": "Contrato",
     "photos": "Fotos",
     "documents": "Documentos",
     "coherence": "Categoria e solução",

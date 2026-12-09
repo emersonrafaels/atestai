@@ -130,6 +130,10 @@ upload_id_prefix = "9"   # chamados enviados pelo painel recebem ids 9xxxxxxx
 host = "0.0.0.0"
 port = 8000
 simulated_delay_s = 0.45   # só para o progresso ficar visível na demonstração
+# Novo lote de chamados: o manifesto pode citar caminhos do disco DESTA máquina (onde o servidor roda), além dos arquivos
+# que o navegador envia. Painel exposto na rede: desligue, ou limite às pastas de import_roots (ex.: ["D:/lotes"]).
+import_local_paths = true
+import_roots = []
 
 # Provedores que aparecem no seletor "Provedor" do painel, nesta ordem. Ao escolher um, o painel preenche os
 # modelos principal e rápido abaixo (dá para trocar o modelo no próprio painel). Provedor sem credencial aparece
@@ -157,6 +161,50 @@ label = "Google Gemini"
 main = "google:gemini-2.5-pro"
 fast = "google:gemini-2.5-flash"
 enabled = false            # mude para true para oferecer no painel (requer gemini_api_key)
+
+# O que o painel web mostra. Vale por ambiente: desligue em [production.ui...] (fim do arquivo) o que não deve
+# aparecer em produção, ou pontualmente por variável de ambiente, ex.: ATEST_UI__SECTIONS__SCENARIOS=false.
+# O portal (Configuração › Painel) também ajusta estas chaves; ele guarda só o que mudou, e o resto segue este arquivo.
+# "Restaurar padrão" no portal volta ao que está aqui. Esconder não apaga nada: os dados continuam no banco e nas pastas.
+[default.ui]
+default_view = "analysis"   # seção aberta ao entrar: analysis | scenarios | validation | metrics (Operação) | admin
+notice = ""                 # aviso fixo no topo (ex.: "Homologação: use só chamados de teste"); vazio = sem aviso
+
+[default.ui.sections]       # seções do topo (a Análise sempre aparece)
+scenarios = false            # Cenários
+validation = true           # Validação
+backtest = true             # sub-aba Backtest, dentro de Validação
+metrics = true              # Operação
+admin = true                # Configuração: só este arquivo desliga; desligada, a API do portal (/api/admin) também fecha
+
+[default.ui.ticket_tabs]    # abas do chamado (Entrada do chamado e Parecer sempre aparecem)
+scope = true                # Escopo
+related = true              # Agência
+quote = true                # Orçamento
+photos = true               # Fotos
+documents = true            # Documentos
+calls = true                # Chamadas ao modelo (tokens, custo e JSON de cada chamada)
+
+[default.ui.run_bar]        # barra de execução
+provider = true             # seletor de provedor (desligado, vale o provedor de [models])
+models = true               # campos dos modelos principal e rápido (desligado, valem os do provedor)
+send_mode = true            # Síncrono × Lote (desligado, vale [batch].kind)
+new_ticket = true           # botão Novo chamado (desligado, a API também recusa o envio)
+batch_import = true         # Cadastrar em lote, dentro do Novo chamado (desligado, a API também recusa)
+
+[default.ui.ticket_list]    # lista de chamados da Análise
+default_dataset = "scenarios"   # conjunto aberto ao entrar ("all" = todos); oculto ou vazio, abre o primeiro visível
+hidden_datasets = []            # conjuntos que somem do painel, ex.: ["scenarios", "validation"]
+
+[default.ui.actions]
+export = true               # menu Exportar do parecer
+delete_uploaded = true      # apagar chamado enviado pelo painel (desligado, a API também recusa)
+
+[default.ui.help]
+environment_badge = true    # selo do ambiente no topo
+api_badge = true            # selo "API conectada"
+help_menu = true            # menu Ajuda (boas-vindas, tour guiado, glossário)
+onboarding = true           # boas-vindas automáticas na primeira visita
 
 [default.admin]
 # Portal de configuração (aba Configuração do painel). Os usuários abaixo são criados no banco no primeiro uso;
@@ -292,3 +340,12 @@ kind = "batch"
 simulated_delay_s = 0
 [production.observability]
 log_console = false
+# O que o painel mostra em produção. Descomente o que quiser esconder (o resto segue [default.ui]):
+# [production.ui.sections]
+# scenarios = false
+# validation = false
+# [production.ui.ticket_tabs]
+# calls = false
+# [production.ui.ticket_list]
+# default_dataset = "all"
+# hidden_datasets = ["scenarios", "validation"]

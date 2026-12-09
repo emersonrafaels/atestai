@@ -1,0 +1,1012 @@
+{
+  "ticket_id": "02000004",
+  "workstream": "SETA",
+  "category": "air_conditioning",
+  "symptom": "preventive_maintenance",
+  "maintenance_type": "preventive",
+  "moment": "execution",
+  "branch": {
+    "code": "5531",
+    "name": "Itaú Ag. Moema",
+    "environment": "salão de atendimento"
+  },
+  "supplier": "Fornecedor Épsilon Climatização Ltda.",
+  "quoted_value": 1710.0,
+  "requested_scope": "Manutenção preventiva (PMOC) dos 6 aparelhos split do salão de atendimento: limpeza, higienização e verificação.",
+  "generated_at": "2026-12-07T22:33:33.656565",
+  "rubric_version": "2026-12-v15",
+  "prompts_version": "2026-12-v25",
+  "config_signature": "74f7642a07a6",
+  "phase": 2,
+  "mode": "api",
+  "batch_mode": "sync",
+  "models": {
+    "main": "anthropic:claude-sonnet-5-5",
+    "fast": "anthropic:claude-sonnet-5-5"
+  },
+  "run_id": "20261207-223136-e0ca",
+  "record_id": 120,
+  "checklist": {
+    "category": "air_conditioning",
+    "maintenance": "preventive",
+    "moment": "execution",
+    "complete": true,
+    "uploaded": 2,
+    "total": 2,
+    "requirements": [
+      {
+        "id": "quote",
+        "description": "Orçamento na planilha Excel padrão",
+        "met": true,
+        "attachments": [
+          "Orcamento_EPS-V0004.xlsx"
+        ]
+      },
+      {
+        "id": "equipment_photos",
+        "description": "Fotos dos aparelhos ou filtros após a limpeza",
+        "met": true,
+        "attachments": [
+          "IMG_20261030_095911.jpg",
+          "IMG_20261030_101430.jpg"
+        ]
+      }
+    ],
+    "missing": []
+  },
+  "attachments": [
+    {
+      "index": 1,
+      "name": "Orcamento_EPS-V0004.xlsx",
+      "category": "quote_doc",
+      "moment": "undetermined",
+      "readable": true,
+      "short_description": "Orçamento EPS-V0004: 3 itens, R$ 1,710.00"
+    },
+    {
+      "index": 2,
+      "name": "IMG_20261027_085648.jpg",
+      "category": "room_before_photo",
+      "moment": "before",
+      "readable": true,
+      "short_description": "Filtro de split muito sujo, coberto de poeira, segurado na mão no salão"
+    },
+    {
+      "index": 3,
+      "name": "IMG_20261030_095911.jpg",
+      "category": "equipment_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Evaporadora split inverter branca instalada na parede, próxima ao forro"
+    },
+    {
+      "index": 4,
+      "name": "IMG_20261030_101430.jpg",
+      "category": "equipment_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Filtro de split limpo, segurado na mão, com agência ao fundo"
+    }
+  ],
+  "recommendation": "return_to_supplier",
+  "recommendation_reason": "53% do orçamento está em questão (a partir de 30% volta ao fornecedor): o fornecedor precisa ajustar",
+  "score": 68,
+  "grades": {
+    "scope": 100,
+    "quote": 47,
+    "photos": 73
+  },
+  "confidence": "medium",
+  "confidence_reducers": [
+    "after_photo_unconfirmed_location"
+  ],
+  "findings": [
+    {
+      "kind": "after_photo_unconfirmed_location",
+      "validation": "photos",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Foto do depois sem local confirmado",
+      "evidence": "A foto 3 mostra uma evaporadora com aparência limpa e a foto 4 um filtro limpo, mas nenhuma foto mostra o aparelho em funcionamento (display ou saída de ar), as condensadoras, as medições de pressão, temperatura e corrente, nem o PMOC assinado. As fotos cobrem no máximo um aparelho e não comprovam os 6 pedidos. A foto 4 tem aspecto artificial e o filtro difere do da foto 2, o que enfraquece a prova. O resultado pedido não é comprovado de forma suficiente.",
+      "reference": "",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": true,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "item_without_photo",
+      "validation": "photos",
+      "severity": "medium",
+      "discount": 12,
+      "description": "Item cobrado sem evidência fotográfica",
+      "evidence": "Nenhuma foto evidencia: 2. Higienização com bactericida (6 un); 3. Verificação de pressões (6 un)",
+      "reference": "itens 2, 3",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.667,
+      "extent_label": "2 de 3 itens"
+    },
+    {
+      "kind": "quantity_above_photos",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 11,
+      "description": "Quantidade cobrada acima do que as fotos mostram",
+      "evidence": "Cobrado 6 un; as fotos somam 1 (Aparelhos split com limpeza (evaporadora e condensadora) evidenciada), cerca de 1 un (Anexo 2: 1 filtro sujo (antes); Anexo 3: 1 evaporadora limpa; Anexo 4: 1 filtro limpo; nenhuma condensadora aparece). Só se vê no máximo 1 aparelho, e apenas a evaporadora e o filtro. Não dá para saber se as fotos são do mesmo aparelho nem se são de aparelhos diferentes. Cobrados 6 un, sem condensadora em foto.",
+      "reference": "item 1: Limpeza preventiva de split (evap. + cond.)",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 900.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.526,
+      "extent_label": "53% do orçamento"
+    },
+    {
+      "kind": "solution_partially_coherent",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Solução resolve só parte do problema relatado",
+      "evidence": "A limpeza e a higienização (itens 1 e 2, 6 un) tratam o que o escopo pede, e a verificação de pressões (item 3) é compatível com preventiva. Faltam no orçamento a medição de temperatura e corrente e o registro no PMOC, e as fotos não comprovam os 6 aparelhos: só há um filtro antes e um depois, e a foto 4 parece gerada digitalmente.",
+      "reference": "solução",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": true,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "relevant_amount_at_issue",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 27,
+      "description": "Teto da nota: parte relevante do orçamento em questão",
+      "evidence": "53% do orçamento em questão (R$ 900,00 de R$ 1.710,00): a nota de Orçamento fica limitada a 47",
+      "reference": "orçamento",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.526,
+      "extent_label": "53% do orçamento em questão"
+    }
+  ],
+  "amount_at_issue": 900.0,
+  "amount_at_issue_pct": 52.6,
+  "scope": {
+    "local": "Itaú Ag. Moema (ponto 5531) – Salão de atendimento",
+    "environment": "Salão de atendimento, aparelhos de ar condicionado tipo split",
+    "equipment": "6 aparelhos de ar condicionado split",
+    "requested_services": [
+      "Realizar manutenção preventiva (PMOC) dos 6 aparelhos split do salão de atendimento",
+      "Limpar os aparelhos split",
+      "Higienizar os aparelhos split",
+      "Verificar o funcionamento dos aparelhos split",
+      "Limpar e higienizar os filtros",
+      "Limpar e higienizar as evaporadoras",
+      "Limpar e higienizar as condensadoras",
+      "Medir a temperatura",
+      "Medir a corrente elétrica",
+      "Registrar a manutenção no PMOC"
+    ],
+    "mentioned_quantities": [
+      {
+        "description": "Aparelhos split do salão de atendimento",
+        "quantity": 6.0,
+        "unit": "aparelhos"
+      }
+    ],
+    "acceptance_criteria": [
+      "O serviço cobre os 6 aparelhos split do salão de atendimento, nem mais nem menos",
+      "Cada aparelho recebeu limpeza e higienização de filtros, evaporadora e condensadora",
+      "Houve medição de temperatura e de corrente em cada aparelho",
+      "O PMOC foi preenchido com o registro da manutenção dos 6 aparelhos",
+      "Os aparelhos estão funcionando após a manutenção",
+      "Não há serviços de corretiva ou troca de peças que não foram pedidos"
+    ],
+    "expected_evidence": [
+      "Fotos das 6 unidades evaporadoras limpas e higienizadas no salão de atendimento",
+      "Fotos das condensadoras limpas e higienizadas",
+      "Fotos dos filtros limpos",
+      "Foto ou registro das medições de temperatura e corrente de cada aparelho",
+      "Documento do PMOC preenchido e assinado com o registro da manutenção dos 6 aparelhos",
+      "Foto do aparelho em funcionamento, como display ou saída de ar",
+      "Foto do antes da limpeza, conforme o checklist"
+    ],
+    "before_evidence_applicable": true,
+    "consistent_with_category_symptom": true,
+    "coherence_note": "",
+    "vague_scope": false,
+    "vague_reason": ""
+  },
+  "items": [
+    {
+      "n": 1,
+      "description": "Limpeza preventiva de split (evap. + cond.)",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 6.0,
+      "unit_value": 180.0,
+      "total_value": 1080.0,
+      "classification": "compliant",
+      "reason": "Limpeza preventiva de evaporadora e condensadora dos 6 splits do salão, como pede o escopo da manutenção preventiva (PMOC).",
+      "lpu_code": "HVAC-001",
+      "reference_price": 180.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 6.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 900.0,
+      "findings": [
+        {
+          "kind": "quantity_above_photos",
+          "validation": "quote",
+          "severity": "medium",
+          "discount": 15,
+          "description": "Quantidade cobrada acima do que as fotos mostram",
+          "evidence": "Cobrado 6 un; as fotos somam 1 (Aparelhos split com limpeza (evaporadora e condensadora) evidenciada), cerca de 1 un (Anexo 2: 1 filtro sujo (antes); Anexo 3: 1 evaporadora limpa; Anexo 4: 1 filtro limpo; nenhuma condensadora aparece). Só se vê no máximo 1 aparelho, e apenas a evaporadora e o filtro. Não dá para saber se as fotos são do mesmo aparelho nem se são de aparelhos diferentes. Cobrados 6 un, sem condensadora em foto.",
+          "reference": "item 1: Limpeza preventiva de split (evap. + cond.)",
+          "headline": "",
+          "lock": false,
+          "reduces_confidence": false,
+          "phase": 1,
+          "amount_at_issue": 900.0,
+          "absorbed_by": "",
+          "returns": false,
+          "review": false,
+          "caveats": false,
+          "extent": 1.0,
+          "extent_label": ""
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "description": "Higienização com bactericida",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 6.0,
+      "unit_value": 45.0,
+      "total_value": 270.0,
+      "classification": "compliant",
+      "reason": "Higienização com bactericida dos 6 aparelhos, serviço pedido de forma expressa no escopo.",
+      "lpu_code": "HVAC-002",
+      "reference_price": 45.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 6.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    },
+    {
+      "n": 3,
+      "description": "Verificação de pressões",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 6.0,
+      "unit_value": 60.0,
+      "total_value": 360.0,
+      "classification": "compliant",
+      "reason": "Verificação de pressões por aparelho faz parte da verificação de funcionamento pedida na manutenção preventiva dos 6 splits; não se trata de carga de gás nem de peça trocada.",
+      "lpu_code": "HVAC-003",
+      "reference_price": 60.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 6.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    }
+  ],
+  "quote_notes": [
+    "Coberto só em parte: Medir a temperatura (Não há item específico de medição de temperatura; ela é feita na verificação do item 3, mas a medição de cada aparelho precisa estar registrada no PMOC.)",
+    "Coberto só em parte: Medir a corrente elétrica (Nenhum item cita a medição de corrente; só se admite como parte da verificação do item 3 se houver registro por aparelho.)",
+    "Coberto só em parte: Registrar a manutenção no PMOC (O registro é parte da manutenção preventiva e está incluído nos itens, mas o PMOC preenchido e assinado dos 6 aparelhos precisa constar nos documentos de conclusão.)",
+    "Os três itens constam na LPU e estão de acordo com o escopo, com 6 unidades cada, igual ao número de aparelhos do salão. Não há troca de peças, corretiva nem item fora do pedido. Não há deslocamento nem visita técnica cobrados à parte. As medições de temperatura e de corrente e o PMOC assinado devem ser comprovados nos documentos e fotos de conclusão."
+  ],
+  "service_coverage": [
+    {
+      "n": 1,
+      "service": "Realizar manutenção preventiva (PMOC) dos 6 aparelhos split do salão de atendimento",
+      "items": [
+        1,
+        2,
+        3
+      ],
+      "covered": "yes",
+      "note": "Os itens 1, 2 e 3 têm quantidade 6 e cobrem limpeza, higienização e verificação dos 6 aparelhos, sem item corretivo ou troca de peça."
+    },
+    {
+      "n": 2,
+      "service": "Limpar os aparelhos split",
+      "items": [
+        1
+      ],
+      "covered": "yes",
+      "note": "O item 1 é a limpeza preventiva de evaporadora e condensadora dos 6 aparelhos."
+    },
+    {
+      "n": 3,
+      "service": "Higienizar os aparelhos split",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 2 é a higienização com bactericida dos 6 aparelhos."
+    },
+    {
+      "n": 4,
+      "service": "Verificar o funcionamento dos aparelhos split",
+      "items": [
+        3
+      ],
+      "covered": "yes",
+      "note": "O item 3 verifica as pressões de cada aparelho, o que atesta o funcionamento."
+    },
+    {
+      "n": 5,
+      "service": "Limpar e higienizar os filtros",
+      "items": [
+        1,
+        2
+      ],
+      "covered": "yes",
+      "note": "A limpeza do item 1 e a higienização do item 2 incluem os filtros dos 6 aparelhos; a foto dos filtros deve comprovar."
+    },
+    {
+      "n": 6,
+      "service": "Limpar e higienizar as evaporadoras",
+      "items": [
+        1,
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 1 limpa e o item 2 higieniza as evaporadoras dos 6 aparelhos."
+    },
+    {
+      "n": 7,
+      "service": "Limpar e higienizar as condensadoras",
+      "items": [
+        1,
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 1 inclui a condensadora na limpeza e o item 2 higieniza cada aparelho."
+    },
+    {
+      "n": 8,
+      "service": "Medir a temperatura",
+      "items": [
+        3
+      ],
+      "covered": "partial",
+      "note": "Não há item específico de medição de temperatura; ela é feita na verificação do item 3, mas a medição de cada aparelho precisa estar registrada no PMOC."
+    },
+    {
+      "n": 9,
+      "service": "Medir a corrente elétrica",
+      "items": [
+        3
+      ],
+      "covered": "partial",
+      "note": "Nenhum item cita a medição de corrente; só se admite como parte da verificação do item 3 se houver registro por aparelho."
+    },
+    {
+      "n": 10,
+      "service": "Registrar a manutenção no PMOC",
+      "items": [
+        1,
+        2,
+        3
+      ],
+      "covered": "partial",
+      "note": "O registro é parte da manutenção preventiva e está incluído nos itens, mas o PMOC preenchido e assinado dos 6 aparelhos precisa constar nos documentos de conclusão."
+    }
+  ],
+  "photos": [
+    {
+      "file": "IMG_20261027_085648.jpg",
+      "environment": "Salão de atendimento da agência (ao fundo, piso cerâmico, caixas eletrônicos e divisórias laranja e azul)",
+      "what_it_shows": "Filtro de ar de um split segurado na mão, totalmente coberto por poeira e sujeira acumulada, com uma pequena rasgadura/dobra na malha na parte inferior central",
+      "moment": "before",
+      "readable": true,
+      "matches_scope": "yes",
+      "reason": "Mostra o filtro sujo antes da limpeza, em ambiente compatível com o salão de atendimento. É foto do antes de um único filtro; não identifica qual aparelho e não comprova os 6.",
+      "covered_items": [
+        1
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-27T08:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261030_095911.jpg",
+      "environment": "Parede interna com forro mineral e painel azul e laranja do banco, compatível com o salão de atendimento",
+      "what_it_shows": "Unidade evaporadora split inverter instalada na parede, fechada, aparentemente limpa, sem display aceso nem saída de ar visível",
+      "moment": "after",
+      "readable": true,
+      "matches_scope": "yes",
+      "reason": "Mostra uma evaporadora split de aparência limpa no ambiente da agência. Não mostra o aparelho em funcionamento nem medições, e não dá para saber se é um dos 6 aparelhos do salão.",
+      "covered_items": [
+        1
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-30T09:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261030_101430.jpg",
+      "environment": "Salão de atendimento da agência (ao fundo, logotipo Itaú, equipamento bancário e piso)",
+      "what_it_shows": "Filtro de ar de split limpo, com a malha visível e sem poeira, segurado na mão. O fundo parece desfocado e a imagem tem aspecto artificial.",
+      "moment": "after",
+      "readable": true,
+      "matches_scope": "partial",
+      "reason": "O filtro aparece limpo, o que sugere o resultado da limpeza. Porém é um único filtro, o formato da malha difere do filtro da foto 2 (curvo, com 6 divisões, contra um filtro com 9 divisões), e a imagem tem aspecto de geração digital, o que reduz a confiança como evidência. Não comprova o antes e o depois do mesmo aparelho.",
+      "covered_items": [
+        1
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-30T10:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    }
+  ],
+  "photo_summary": {
+    "has_before_photo": true,
+    "problem_assessment": "As fotos mostram só um filtro muito sujo (foto 2), o que justifica a manutenção preventiva, sem sinal de dano grave além de uma pequena rasgadura na malha. O orçamento (limpeza, higienização e verificação de pressões para 6 aparelhos) é coerente com o escopo, mas as fotos não cobrem os 6 aparelhos. O item 3 (verificação de pressões) não aparece em nenhuma foto, e o escopo pede também medição de temperatura e corrente, que o orçamento não lista.",
+    "done_justification": "A foto 3 mostra uma evaporadora com aparência limpa e a foto 4 um filtro limpo, mas nenhuma foto mostra o aparelho em funcionamento (display ou saída de ar), as condensadoras, as medições de pressão, temperatura e corrente, nem o PMOC assinado. As fotos cobrem no máximo um aparelho e não comprovam os 6 pedidos. A foto 4 tem aspecto artificial e o filtro difere do da foto 2, o que enfraquece a prova. O resultado pedido não é comprovado de forma suficiente.",
+    "done_service": "partial",
+    "items_without_photo": [
+      2,
+      3
+    ],
+    "quantity_checks": [
+      {
+        "item": 1,
+        "what_was_counted": "Aparelhos split com limpeza (evaporadora e condensadora) evidenciada",
+        "per_photo": "Anexo 2: 1 filtro sujo (antes); Anexo 3: 1 evaporadora limpa; Anexo 4: 1 filtro limpo; nenhuma condensadora aparece",
+        "count_seen": 1.0,
+        "estimated_quantity": 1.0,
+        "reasoning": "Só se vê no máximo 1 aparelho, e apenas a evaporadora e o filtro. Não dá para saber se as fotos são do mesmo aparelho nem se são de aparelhos diferentes. Cobrados 6 un, sem condensadora em foto."
+      },
+      {
+        "item": 2,
+        "what_was_counted": "Aparelhos com higienização com bactericida evidenciada",
+        "per_photo": "Anexo 2: 0; Anexo 3: 0; Anexo 4: 0",
+        "count_seen": 0.0,
+        "estimated_quantity": -1.0,
+        "reasoning": "Nenhuma foto mostra aplicação de bactericida nem o produto; a aparência limpa não comprova a higienização, então não dá para contar."
+      },
+      {
+        "item": 3,
+        "what_was_counted": "Aparelhos com verificação de pressões evidenciada (manômetro ou registro)",
+        "per_photo": "Anexo 2: 0; Anexo 3: 0; Anexo 4: 0",
+        "count_seen": 0.0,
+        "estimated_quantity": -1.0,
+        "reasoning": "Nenhuma foto mostra manômetro, medição ou registro de pressões; não dá para contar."
+      }
+    ],
+    "notes": "As datas das fotos (27/10 e 30/10) são posteriores à abertura do chamado (26/10) e anteriores ao envio (31/10). A foto 2 (27/10) é do antes e as fotos 3 e 4 (30/10) são do depois. Faltam fotos das 6 evaporadoras, das condensadoras, das medições de temperatura e corrente, do aparelho em funcionamento e o PMOC preenchido e assinado. A foto 4 tem aspecto de imagem gerada digitalmente e o filtro difere do da foto 2; recomenda-se pedir ao fornecedor novas fotos de cada aparelho."
+  },
+  "documents": [],
+  "related": {
+    "window_days": 60,
+    "include_still_open": true,
+    "min_probability": 70,
+    "show_probability": 40,
+    "candidates_found": 0,
+    "tickets": [],
+    "skipped": "o conjunto itau fica fora da comparação (agência e data sorteadas pelo gerador)"
+  },
+  "coherence": {
+    "reported_problem": "Manutenção preventiva (PMOC) de rotina dos 6 aparelhos split do salão de atendimento, com limpeza, higienização, verificação e registro, sem defeito relatado.",
+    "cause": "wear_or_failure",
+    "cause_evidence": "Foto 2 mostra filtro de split muito sujo, com poeira acumulada, compatível com sujeira de uso normal que a preventiva resolve; não há sinal de vandalismo nem de desastre natural.",
+    "category_fits": true,
+    "symptom_fits": true,
+    "suggested_category": "",
+    "suggested_symptom": "",
+    "classification_note": "Limpeza e higienização periódica de splits é serviço de ar condicionado, e o sintoma \"Manutenção preventiva\" descreve a queixa.",
+    "solution": "Limpeza e higienização de filtros, evaporadoras e condensadoras dos 6 splits, medição de temperatura e corrente e registro no PMOC; o orçamento traz limpeza preventiva (evap. + cond.), higienização com bactericida e verificação de pressões, 6 un cada.",
+    "solution_coherent": "partial",
+    "solution_note": "A limpeza e a higienização (itens 1 e 2, 6 un) tratam o que o escopo pede, e a verificação de pressões (item 3) é compatível com preventiva. Faltam no orçamento a medição de temperatura e corrente e o registro no PMOC, e as fotos não comprovam os 6 aparelhos: só há um filtro antes e um depois, e a foto 4 parece gerada digitalmente.",
+    "ticket_cause": ""
+  },
+  "contract": {
+    "found": false,
+    "note": "Sem contrato publicado de Fornecedor Épsilon Climatização Ltda. para Ar condicionado vigente em 26/10/2026",
+    "contract_id": null,
+    "key": "",
+    "version": "",
+    "supplier_name": "",
+    "categories": [],
+    "valid_from": null,
+    "valid_to": null,
+    "object": "",
+    "object_fits": "",
+    "pdf_sha": "",
+    "pdf_name": ""
+  },
+  "summary": "Recomendo devolver ao fornecedor: R$ 900,00 (53% dos R$ 1.710,00) do orçamento está em questão, pois as fotos mostram no máximo 1 dos 6 aparelhos (foto 2 com filtro sujo antes; fotos 3 e 4 com evaporadora e filtro limpos depois), sem nenhuma condensadora. Os itens 1, 2 e 3 (6 un cada) cobrem o escopo e estão no preço da LPU (R$ 180,00, R$ 45,00 e R$ 60,00, +0%), mas nenhuma foto evidencia a higienização com bactericida (item 2) nem a verificação de pressões (item 3). Medição de temperatura e de corrente e registro no PMOC ficam cobertos só em parte, sem registro por aparelho nem PMOC assinado, e a foto 4 tem aspecto de imagem gerada digitalmente, com filtro diferente do da foto 2.",
+  "supplier_message": "Enviar fotos de cada um dos 6 aparelhos, com evaporadora e condensadora limpas e filtros de cada um (antes e depois); comprovar a higienização com bactericida (item 2) com fotos da aplicação ou do produto; comprovar a verificação de pressões (item 3) com fotos do manômetro ou registro por aparelho; enviar fotos de cada aparelho em funcionamento (display ou saída de ar); enviar o registro das medições de temperatura e de corrente de cada aparelho e o PMOC preenchido e assinado dos 6 aparelhos; substituir a foto 4, que aparenta ser imagem gerada digitalmente e mostra filtro diferente do da foto 2, por foto real do filtro de cada aparelho; caso não seja possível comprovar os 6 aparelhos, ajustar as quantidades cobradas dos itens 1, 2 e 3 ao que foi efetivamente comprovado.",
+  "llm_calls": [
+    {
+      "task": "identify_attachments",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "dee683a11802",
+      "schema_hash": "cc0bb58f3035",
+      "start": "2026-12-07T22:32:52.212548",
+      "duration_s": 2.99,
+      "input_tokens": 5858,
+      "output_tokens": 199,
+      "cache_read_tokens": 2325,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.013938,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "attachments": [
+          {
+            "index": 2,
+            "category": "room_before_photo",
+            "moment": "before",
+            "readable": true,
+            "short_description": "Filtro de split muito sujo, coberto de poeira, segurado na mão no salão"
+          },
+          {
+            "index": 3,
+            "category": "equipment_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Evaporadora split inverter branca instalada na parede, próxima ao forro"
+          },
+          {
+            "index": 4,
+            "category": "equipment_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Filtro de split limpo, segurado na mão, com agência ao fundo"
+          }
+        ]
+      }
+    },
+    {
+      "task": "scope",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "9588834ce161",
+      "schema_hash": "6e0cef5ecc36",
+      "start": "2026-12-07T22:32:55.217510",
+      "duration_s": 4.97,
+      "input_tokens": 400,
+      "output_tokens": 733,
+      "cache_read_tokens": 3305,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.00846,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "local": "Itaú Ag. Moema (ponto 5531) – Salão de atendimento",
+        "environment": "Salão de atendimento, aparelhos de ar condicionado tipo split",
+        "equipment": "6 aparelhos de ar condicionado split",
+        "requested_services": [
+          "Realizar manutenção preventiva (PMOC) dos 6 aparelhos split do salão de atendimento",
+          "Limpar os aparelhos split",
+          "Higienizar os aparelhos split",
+          "Verificar o funcionamento dos aparelhos split",
+          "Limpar e higienizar os filtros",
+          "Limpar e higienizar as evaporadoras",
+          "Limpar e higienizar as condensadoras",
+          "Medir a temperatura",
+          "Medir a corrente elétrica",
+          "Registrar a manutenção no PMOC"
+        ],
+        "mentioned_quantities": [
+          {
+            "description": "Aparelhos split do salão de atendimento",
+            "quantity": 6.0,
+            "unit": "aparelhos"
+          }
+        ],
+        "acceptance_criteria": [
+          "O serviço cobre os 6 aparelhos split do salão de atendimento, nem mais nem menos",
+          "Cada aparelho recebeu limpeza e higienização de filtros, evaporadora e condensadora",
+          "Houve medição de temperatura e de corrente em cada aparelho",
+          "O PMOC foi preenchido com o registro da manutenção dos 6 aparelhos",
+          "Os aparelhos estão funcionando após a manutenção",
+          "Não há serviços de corretiva ou troca de peças que não foram pedidos"
+        ],
+        "expected_evidence": [
+          "Fotos das 6 unidades evaporadoras limpas e higienizadas no salão de atendimento",
+          "Fotos das condensadoras limpas e higienizadas",
+          "Fotos dos filtros limpos",
+          "Foto ou registro das medições de temperatura e corrente de cada aparelho",
+          "Documento do PMOC preenchido e assinado com o registro da manutenção dos 6 aparelhos",
+          "Foto do aparelho em funcionamento, como display ou saída de ar",
+          "Foto do antes da limpeza, conforme o checklist"
+        ],
+        "before_evidence_applicable": true,
+        "consistent_with_category_symptom": true,
+        "coherence_note": "",
+        "vague_scope": false,
+        "vague_reason": ""
+      }
+    },
+    {
+      "task": "quote_review",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "365141022c49",
+      "schema_hash": "ced1d77792bc",
+      "start": "2026-12-07T22:33:00.220520",
+      "duration_s": 9.6,
+      "input_tokens": 1496,
+      "output_tokens": 1481,
+      "cache_read_tokens": 4982,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.0183,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "items": [
+          {
+            "n": 1,
+            "classification": "compliant",
+            "reason": "Limpeza preventiva de evaporadora e condensadora dos 6 splits do salão, como pede o escopo da manutenção preventiva (PMOC).",
+            "expected_quantity_max": 6.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "HVAC-001",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 2,
+            "classification": "compliant",
+            "reason": "Higienização com bactericida dos 6 aparelhos, serviço pedido de forma expressa no escopo.",
+            "expected_quantity_max": 6.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "HVAC-002",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 3,
+            "classification": "compliant",
+            "reason": "Verificação de pressões por aparelho faz parte da verificação de funcionamento pedida na manutenção preventiva dos 6 splits; não se trata de carga de gás nem de peça trocada.",
+            "expected_quantity_max": 6.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "HVAC-003",
+            "similar_lpu_code": "NO_REFERENCE"
+          }
+        ],
+        "service_coverage": [
+          {
+            "n": 1,
+            "service": "Realizar manutenção preventiva (PMOC) dos 6 aparelhos split do salão de atendimento",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "covered": "yes",
+            "note": "Os itens 1, 2 e 3 têm quantidade 6 e cobrem limpeza, higienização e verificação dos 6 aparelhos, sem item corretivo ou troca de peça."
+          },
+          {
+            "n": 2,
+            "service": "Limpar os aparelhos split",
+            "items": [
+              1
+            ],
+            "covered": "yes",
+            "note": "O item 1 é a limpeza preventiva de evaporadora e condensadora dos 6 aparelhos."
+          },
+          {
+            "n": 3,
+            "service": "Higienizar os aparelhos split",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 2 é a higienização com bactericida dos 6 aparelhos."
+          },
+          {
+            "n": 4,
+            "service": "Verificar o funcionamento dos aparelhos split",
+            "items": [
+              3
+            ],
+            "covered": "yes",
+            "note": "O item 3 verifica as pressões de cada aparelho, o que atesta o funcionamento."
+          },
+          {
+            "n": 5,
+            "service": "Limpar e higienizar os filtros",
+            "items": [
+              1,
+              2
+            ],
+            "covered": "yes",
+            "note": "A limpeza do item 1 e a higienização do item 2 incluem os filtros dos 6 aparelhos; a foto dos filtros deve comprovar."
+          },
+          {
+            "n": 6,
+            "service": "Limpar e higienizar as evaporadoras",
+            "items": [
+              1,
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 1 limpa e o item 2 higieniza as evaporadoras dos 6 aparelhos."
+          },
+          {
+            "n": 7,
+            "service": "Limpar e higienizar as condensadoras",
+            "items": [
+              1,
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 1 inclui a condensadora na limpeza e o item 2 higieniza cada aparelho."
+          },
+          {
+            "n": 8,
+            "service": "Medir a temperatura",
+            "items": [
+              3
+            ],
+            "covered": "partial",
+            "note": "Não há item específico de medição de temperatura; ela é feita na verificação do item 3, mas a medição de cada aparelho precisa estar registrada no PMOC."
+          },
+          {
+            "n": 9,
+            "service": "Medir a corrente elétrica",
+            "items": [
+              3
+            ],
+            "covered": "partial",
+            "note": "Nenhum item cita a medição de corrente; só se admite como parte da verificação do item 3 se houver registro por aparelho."
+          },
+          {
+            "n": 10,
+            "service": "Registrar a manutenção no PMOC",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "covered": "partial",
+            "note": "O registro é parte da manutenção preventiva e está incluído nos itens, mas o PMOC preenchido e assinado dos 6 aparelhos precisa constar nos documentos de conclusão."
+          }
+        ],
+        "notes": "Os três itens constam na LPU e estão de acordo com o escopo, com 6 unidades cada, igual ao número de aparelhos do salão. Não há troca de peças, corretiva nem item fora do pedido. Não há deslocamento nem visita técnica cobrados à parte. As medições de temperatura e de corrente e o PMOC assinado devem ser comprovados nos documentos e fotos de conclusão."
+      }
+    },
+    {
+      "task": "photos",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "20255f150db2",
+      "schema_hash": "e812f8e18dff",
+      "start": "2026-12-07T22:33:09.963677",
+      "duration_s": 14.99,
+      "input_tokens": 6416,
+      "output_tokens": 1964,
+      "cache_read_tokens": 5556,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.033028,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "photos": [
+          {
+            "index": 2,
+            "environment": "Salão de atendimento da agência (ao fundo, piso cerâmico, caixas eletrônicos e divisórias laranja e azul)",
+            "what_it_shows": "Filtro de ar de um split segurado na mão, totalmente coberto por poeira e sujeira acumulada, com uma pequena rasgadura/dobra na malha na parte inferior central",
+            "moment": "before",
+            "readable": true,
+            "matches_scope": "yes",
+            "reason": "Mostra o filtro sujo antes da limpeza, em ambiente compatível com o salão de atendimento. É foto do antes de um único filtro; não identifica qual aparelho e não comprova os 6.",
+            "covered_items": [
+              1
+            ],
+            "contradicts_report": ""
+          },
+          {
+            "index": 3,
+            "environment": "Parede interna com forro mineral e painel azul e laranja do banco, compatível com o salão de atendimento",
+            "what_it_shows": "Unidade evaporadora split inverter instalada na parede, fechada, aparentemente limpa, sem display aceso nem saída de ar visível",
+            "moment": "after",
+            "readable": true,
+            "matches_scope": "yes",
+            "reason": "Mostra uma evaporadora split de aparência limpa no ambiente da agência. Não mostra o aparelho em funcionamento nem medições, e não dá para saber se é um dos 6 aparelhos do salão.",
+            "covered_items": [
+              1
+            ],
+            "contradicts_report": ""
+          },
+          {
+            "index": 4,
+            "environment": "Salão de atendimento da agência (ao fundo, logotipo Itaú, equipamento bancário e piso)",
+            "what_it_shows": "Filtro de ar de split limpo, com a malha visível e sem poeira, segurado na mão. O fundo parece desfocado e a imagem tem aspecto artificial.",
+            "moment": "after",
+            "readable": true,
+            "matches_scope": "partial",
+            "reason": "O filtro aparece limpo, o que sugere o resultado da limpeza. Porém é um único filtro, o formato da malha difere do filtro da foto 2 (curvo, com 6 divisões, contra um filtro com 9 divisões), e a imagem tem aspecto de geração digital, o que reduz a confiança como evidência. Não comprova o antes e o depois do mesmo aparelho.",
+            "covered_items": [
+              1
+            ],
+            "contradicts_report": ""
+          }
+        ],
+        "has_before_photo": true,
+        "problem_assessment": "As fotos mostram só um filtro muito sujo (foto 2), o que justifica a manutenção preventiva, sem sinal de dano grave além de uma pequena rasgadura na malha. O orçamento (limpeza, higienização e verificação de pressões para 6 aparelhos) é coerente com o escopo, mas as fotos não cobrem os 6 aparelhos. O item 3 (verificação de pressões) não aparece em nenhuma foto, e o escopo pede também medição de temperatura e corrente, que o orçamento não lista.",
+        "done_justification": "A foto 3 mostra uma evaporadora com aparência limpa e a foto 4 um filtro limpo, mas nenhuma foto mostra o aparelho em funcionamento (display ou saída de ar), as condensadoras, as medições de pressão, temperatura e corrente, nem o PMOC assinado. As fotos cobrem no máximo um aparelho e não comprovam os 6 pedidos. A foto 4 tem aspecto artificial e o filtro difere do da foto 2, o que enfraquece a prova. O resultado pedido não é comprovado de forma suficiente.",
+        "done_service": "partial",
+        "items_without_photo": [
+          2,
+          3
+        ],
+        "quantity_checks": [
+          {
+            "item": 1,
+            "what_was_counted": "Aparelhos split com limpeza (evaporadora e condensadora) evidenciada",
+            "per_photo": "Anexo 2: 1 filtro sujo (antes); Anexo 3: 1 evaporadora limpa; Anexo 4: 1 filtro limpo; nenhuma condensadora aparece",
+            "count_seen": 1.0,
+            "estimated_quantity": 1.0,
+            "reasoning": "Só se vê no máximo 1 aparelho, e apenas a evaporadora e o filtro. Não dá para saber se as fotos são do mesmo aparelho nem se são de aparelhos diferentes. Cobrados 6 un, sem condensadora em foto."
+          },
+          {
+            "item": 2,
+            "what_was_counted": "Aparelhos com higienização com bactericida evidenciada",
+            "per_photo": "Anexo 2: 0; Anexo 3: 0; Anexo 4: 0",
+            "count_seen": 0.0,
+            "estimated_quantity": -1.0,
+            "reasoning": "Nenhuma foto mostra aplicação de bactericida nem o produto; a aparência limpa não comprova a higienização, então não dá para contar."
+          },
+          {
+            "item": 3,
+            "what_was_counted": "Aparelhos com verificação de pressões evidenciada (manômetro ou registro)",
+            "per_photo": "Anexo 2: 0; Anexo 3: 0; Anexo 4: 0",
+            "count_seen": 0.0,
+            "estimated_quantity": -1.0,
+            "reasoning": "Nenhuma foto mostra manômetro, medição ou registro de pressões; não dá para contar."
+          }
+        ],
+        "notes": "As datas das fotos (27/10 e 30/10) são posteriores à abertura do chamado (26/10) e anteriores ao envio (31/10). A foto 2 (27/10) é do antes e as fotos 3 e 4 (30/10) são do depois. Faltam fotos das 6 evaporadoras, das condensadoras, das medições de temperatura e corrente, do aparelho em funcionamento e o PMOC preenchido e assinado. A foto 4 tem aspecto de imagem gerada digitalmente e o filtro difere do da foto 2; recomenda-se pedir ao fornecedor novas fotos de cada aparelho."
+      }
+    },
+    {
+      "task": "coherence",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "3e024ad8c774",
+      "schema_hash": "59b133b00691",
+      "start": "2026-12-07T22:33:25.262624",
+      "duration_s": 3.88,
+      "input_tokens": 2658,
+      "output_tokens": 535,
+      "cache_read_tokens": 3417,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.011008,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "reported_problem": "Manutenção preventiva (PMOC) de rotina dos 6 aparelhos split do salão de atendimento, com limpeza, higienização, verificação e registro, sem defeito relatado.",
+        "cause": "wear_or_failure",
+        "cause_evidence": "Foto 2 mostra filtro de split muito sujo, com poeira acumulada, compatível com sujeira de uso normal que a preventiva resolve; não há sinal de vandalismo nem de desastre natural.",
+        "category_fits": true,
+        "symptom_fits": true,
+        "suggested_category": "",
+        "suggested_symptom": "",
+        "classification_note": "Limpeza e higienização periódica de splits é serviço de ar condicionado, e o sintoma \"Manutenção preventiva\" descreve a queixa.",
+        "solution": "Limpeza e higienização de filtros, evaporadoras e condensadoras dos 6 splits, medição de temperatura e corrente e registro no PMOC; o orçamento traz limpeza preventiva (evap. + cond.), higienização com bactericida e verificação de pressões, 6 un cada.",
+        "solution_coherent": "partial",
+        "solution_note": "A limpeza e a higienização (itens 1 e 2, 6 un) tratam o que o escopo pede, e a verificação de pressões (item 3) é compatível com preventiva. Faltam no orçamento a medição de temperatura e corrente e o registro no PMOC, e as fotos não comprovam os 6 aparelhos: só há um filtro antes e um depois, e a foto 4 parece gerada digitalmente."
+      }
+    },
+    {
+      "task": "assessment",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "2f4fd9e0df99",
+      "schema_hash": "54e4cbe91987",
+      "start": "2026-12-07T22:33:29.162503",
+      "duration_s": 4.49,
+      "input_tokens": 3682,
+      "output_tokens": 672,
+      "cache_read_tokens": 1935,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.014278,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "summary": "Recomendo devolver ao fornecedor: R$ 900,00 (53% dos R$ 1.710,00) do orçamento está em questão, pois as fotos mostram no máximo 1 dos 6 aparelhos (foto 2 com filtro sujo antes; fotos 3 e 4 com evaporadora e filtro limpos depois), sem nenhuma condensadora. Os itens 1, 2 e 3 (6 un cada) cobrem o escopo e estão no preço da LPU (R$ 180,00, R$ 45,00 e R$ 60,00, +0%), mas nenhuma foto evidencia a higienização com bactericida (item 2) nem a verificação de pressões (item 3). Medição de temperatura e de corrente e registro no PMOC ficam cobertos só em parte, sem registro por aparelho nem PMOC assinado, e a foto 4 tem aspecto de imagem gerada digitalmente, com filtro diferente do da foto 2.",
+        "supplier_message": "Enviar fotos de cada um dos 6 aparelhos, com evaporadora e condensadora limpas e filtros de cada um (antes e depois); comprovar a higienização com bactericida (item 2) com fotos da aplicação ou do produto; comprovar a verificação de pressões (item 3) com fotos do manômetro ou registro por aparelho; enviar fotos de cada aparelho em funcionamento (display ou saída de ar); enviar o registro das medições de temperatura e de corrente de cada aparelho e o PMOC preenchido e assinado dos 6 aparelhos; substituir a foto 4, que aparenta ser imagem gerada digitalmente e mostra filtro diferente do da foto 2, por foto real do filtro de cada aparelho; caso não seja possível comprovar os 6 aparelhos, ajustar as quantidades cobradas dos itens 1, 2 e 3 ao que foi efetivamente comprovado."
+      }
+    }
+  ],
+  "duration_s": 41.71,
+  "stage_durations_s": {
+    "checklist": 3.259,
+    "scope": 4.983,
+    "related": 0.001,
+    "quote": 9.629,
+    "contract": 0.004,
+    "photos": 15.424,
+    "documents": 0.001,
+    "coherence": 3.893,
+    "score": 0.003,
+    "assessment": 4.499
+  },
+  "cost_usd": 0.099012,
+  "cost_brl": 0.5347
+}

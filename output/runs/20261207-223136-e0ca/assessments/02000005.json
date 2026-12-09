@@ -1,0 +1,790 @@
+{
+  "ticket_id": "02000005",
+  "workstream": "SETA",
+  "category": "electrical",
+  "symptom": "electrical_failure",
+  "maintenance_type": "corrective",
+  "moment": "execution",
+  "branch": {
+    "code": "8356",
+    "name": "Itaú Ag. Brooklin",
+    "environment": "salão de atendimento"
+  },
+  "supplier": "Fornecedor Eta Elétrica e Manutenção Ltda.",
+  "quoted_value": 441.0,
+  "requested_scope": "Substituir 7 tomadas danificadas no salão de atendimento, uma com sinais de queima.",
+  "generated_at": "2026-12-07T22:33:29.766867",
+  "rubric_version": "2026-12-v15",
+  "prompts_version": "2026-12-v25",
+  "config_signature": "74f7642a07a6",
+  "phase": 2,
+  "mode": "api",
+  "batch_mode": "sync",
+  "models": {
+    "main": "anthropic:claude-sonnet-5-5",
+    "fast": "anthropic:claude-sonnet-5-5"
+  },
+  "run_id": "20261207-223136-e0ca",
+  "record_id": 119,
+  "checklist": {
+    "category": "electrical",
+    "maintenance": "corrective",
+    "moment": "execution",
+    "complete": true,
+    "uploaded": 3,
+    "total": 3,
+    "requirements": [
+      {
+        "id": "quote",
+        "description": "Orçamento na planilha Excel padrão",
+        "met": true,
+        "attachments": [
+          "Orcamento_ETA-V0005.xlsx"
+        ]
+      },
+      {
+        "id": "before_photo",
+        "description": "Foto do defeito antes do serviço",
+        "met": true,
+        "attachments": [
+          "IMG_20261027_081720.jpg"
+        ]
+      },
+      {
+        "id": "after_photo",
+        "description": "Foto do serviço concluído",
+        "met": true,
+        "attachments": [
+          "IMG_20261029_091857.jpg"
+        ]
+      }
+    ],
+    "missing": []
+  },
+  "attachments": [
+    {
+      "index": 1,
+      "name": "Orcamento_ETA-V0005.xlsx",
+      "category": "quote_doc",
+      "moment": "undetermined",
+      "readable": true,
+      "short_description": "Orçamento ETA-V0005: 2 itens, R$ 441.00"
+    },
+    {
+      "index": 2,
+      "name": "IMG_20261027_081720.jpg",
+      "category": "room_before_photo",
+      "moment": "before",
+      "readable": true,
+      "short_description": "Tomada com espelho branco visivelmente queimada, com marcas de carbonização ao redor dos furos"
+    },
+    {
+      "index": 3,
+      "name": "IMG_20261029_091857.jpg",
+      "category": "room_after_photo",
+      "moment": "after",
+      "readable": true,
+      "short_description": "Duas tomadas novas brancas instaladas na parede, acima do rodapé"
+    }
+  ],
+  "recommendation": "return_to_supplier",
+  "recommendation_reason": "32% do orçamento está em questão (a partir de 30% volta ao fornecedor): o fornecedor precisa ajustar",
+  "score": 72,
+  "grades": {
+    "scope": 85,
+    "quote": 68,
+    "photos": 70
+  },
+  "confidence": "medium",
+  "confidence_reducers": [
+    "after_photo_unconfirmed_location"
+  ],
+  "findings": [
+    {
+      "kind": "after_photo_unconfirmed_location",
+      "validation": "photos",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Foto do depois sem local confirmado",
+      "evidence": "A foto 3 (29/10/2026) mostra duas tomadas novas e limpas, no padrão de três pinos, mas não comprova as 7 trocas. Nenhuma foto mostra a tomada queimada já substituída, o teste com multímetro ou as conexões revisadas. O local também não pode ser confirmado como o salão de atendimento, embora nada o contradiga. O resultado é parcial: só 2 das 7 tomadas aparecem trocadas.",
+      "reference": "",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": true,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "item_without_photo",
+      "validation": "photos",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Item cobrado sem evidência fotográfica",
+      "evidence": "Nenhuma foto evidencia: 1. Tomada 2P+T 10A com placa (7 un); 2. Mão de obra substituição de tomada (7 un)",
+      "reference": "itens 1, 2",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 1.0,
+      "extent_label": "1 de 1 item"
+    },
+    {
+      "kind": "quantity_above_photos",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 10,
+      "description": "Quantidade cobrada acima do que as fotos mostram",
+      "evidence": "Cobrado 7 un; as fotos somam 2 (tomadas novas instaladas), cerca de 2 un (Anexo 2: 0 novas (1 tomada queimada, estado anterior); Anexo 3: 2 novas). Só a foto 3 mostra tomadas novas, 2 unidades. Cobrado 7 un, então 5 não aparecem em foto. A tomada queimada da foto 2 é do antes e não conta como instalada.",
+      "reference": "item 1: Tomada 2P+T 10A com placa",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 140.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.317,
+      "extent_label": "32% do orçamento"
+    },
+    {
+      "kind": "miscategorized_ticket",
+      "validation": "scope",
+      "severity": "medium",
+      "discount": 15,
+      "description": "Categoria ou sintoma não correspondem ao problema",
+      "evidence": "Aberto como \"Elétrica / Falha elétrica\". O problema são tomadas danificadas e uma queimada; a categoria \"Elétrica\" serve, mas o sintoma \"Falha elétrica\" é genérico e existe o sintoma específico \"Tomada ou interruptor danificado\". O correto seria o sintoma \"Tomada ou interruptor danificado\"",
+      "reference": "Elétrica / Falha elétrica",
+      "headline": "Aberto como Elétrica / Falha elétrica → correto: Elétrica / Tomada ou interruptor danificado",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": true,
+      "extent": 1.0,
+      "extent_label": ""
+    },
+    {
+      "kind": "relevant_amount_at_issue",
+      "validation": "quote",
+      "severity": "medium",
+      "discount": 22,
+      "description": "Teto da nota: parte relevante do orçamento em questão",
+      "evidence": "32% do orçamento em questão (R$ 140,00 de R$ 441,00): a nota de Orçamento fica limitada a 68",
+      "reference": "orçamento",
+      "headline": "",
+      "lock": false,
+      "reduces_confidence": false,
+      "phase": 1,
+      "amount_at_issue": 0.0,
+      "absorbed_by": "",
+      "returns": false,
+      "review": false,
+      "caveats": false,
+      "extent": 0.317,
+      "extent_label": "32% do orçamento em questão"
+    }
+  ],
+  "amount_at_issue": 140.0,
+  "amount_at_issue_pct": 31.7,
+  "scope": {
+    "local": "Salão de atendimento da Itaú Ag. Brooklin (ponto 8356)",
+    "environment": "Salão de atendimento, tomadas elétricas danificadas, uma delas com sinais de queima",
+    "equipment": "Tomadas elétricas",
+    "requested_services": [
+      "substituir 7 tomadas danificadas no salão de atendimento",
+      "trocar as tomadas danificadas por modelos no padrão NBR 14136",
+      "revisar as conexões do circuito",
+      "testar com multímetro"
+    ],
+    "mentioned_quantities": [
+      {
+        "description": "tomadas danificadas a substituir no salão de atendimento",
+        "quantity": 7.0,
+        "unit": "unidade"
+      },
+      {
+        "description": "tomada com sinais de queima (entre as 7)",
+        "quantity": 1.0,
+        "unit": "unidade"
+      }
+    ],
+    "acceptance_criteria": [
+      "As 7 tomadas danificadas do salão de atendimento foram substituídas por tomadas novas",
+      "As tomadas novas seguem o padrão NBR 14136",
+      "A tomada que apresentava sinais de queima foi trocada e a nova não apresenta marcas de queima ou aquecimento",
+      "As conexões do circuito foram revisadas",
+      "O funcionamento foi testado com multímetro (por exemplo, tensão medida nas tomadas)",
+      "As tomadas novas estão bem fixadas, funcionando e o serviço foi feito no salão de atendimento",
+      "Se houver item de orçamento além de tomadas, revisão de conexões e teste, ele deve ter justificativa no escopo"
+    ],
+    "expected_evidence": [
+      "Foto das 7 tomadas novas instaladas no salão de atendimento, mostrando que são do padrão NBR 14136",
+      "Foto da tomada que tinha sinais de queima já substituída, sem marcas de queima",
+      "Foto do teste com multímetro mostrando a medição nas tomadas",
+      "Foto das conexões revisadas, quando verificável",
+      "Foto do antes mostrando as tomadas danificadas e a queimada",
+      "Documento de conclusão do serviço conforme o checklist"
+    ],
+    "before_evidence_applicable": true,
+    "consistent_with_category_symptom": true,
+    "coherence_note": "",
+    "vague_scope": false,
+    "vague_reason": ""
+  },
+  "items": [
+    {
+      "n": 1,
+      "description": "Tomada 2P+T 10A com placa",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 7.0,
+      "unit_value": 28.0,
+      "total_value": 196.0,
+      "classification": "compliant",
+      "reason": "As 7 tomadas novas com placa são o material necessário para substituir as 7 tomadas danificadas do salão de atendimento, conforme o escopo.",
+      "lpu_code": "ELE-004",
+      "reference_price": 28.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 7.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 140.0,
+      "findings": [
+        {
+          "kind": "quantity_above_photos",
+          "validation": "quote",
+          "severity": "medium",
+          "discount": 15,
+          "description": "Quantidade cobrada acima do que as fotos mostram",
+          "evidence": "Cobrado 7 un; as fotos somam 2 (tomadas novas instaladas), cerca de 2 un (Anexo 2: 0 novas (1 tomada queimada, estado anterior); Anexo 3: 2 novas). Só a foto 3 mostra tomadas novas, 2 unidades. Cobrado 7 un, então 5 não aparecem em foto. A tomada queimada da foto 2 é do antes e não conta como instalada.",
+          "reference": "item 1: Tomada 2P+T 10A com placa",
+          "headline": "",
+          "lock": false,
+          "reduces_confidence": false,
+          "phase": 1,
+          "amount_at_issue": 140.0,
+          "absorbed_by": "",
+          "returns": false,
+          "review": false,
+          "caveats": false,
+          "extent": 1.0,
+          "extent_label": ""
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "description": "Mão de obra substituição de tomada",
+      "unit": "un",
+      "lpu": true,
+      "quantity": 7.0,
+      "unit_value": 35.0,
+      "total_value": 245.0,
+      "classification": "compliant",
+      "reason": "A mão de obra de substituição de 7 tomadas corresponde à troca pedida e à quantidade do escopo, sem duplicar o item 1, que é só material.",
+      "lpu_code": "ELE-005",
+      "reference_price": 35.0,
+      "similar_lpu": null,
+      "expected_quantity_max": 7.0,
+      "contract_price": null,
+      "contract_clause": "",
+      "amount_at_issue": 0.0,
+      "findings": []
+    }
+  ],
+  "quote_notes": [
+    "Os dois itens são da LPU e batem com o escopo: 7 tomadas e 7 mão de obra, sem item a mais. Não há item fora do pedido, duplicidade nem divergência de quantidade. Na atestação, confira nas fotos que as 7 tomadas novas estão instaladas no salão de atendimento, que a tomada queimada foi trocada e que há registro do teste com multímetro."
+  ],
+  "service_coverage": [
+    {
+      "n": 1,
+      "service": "substituir 7 tomadas danificadas no salão de atendimento",
+      "items": [
+        1,
+        2
+      ],
+      "covered": "yes",
+      "note": "O item 1 fornece as 7 tomadas e o item 2 cobra a mão de obra de troca das 7 unidades, o que cobre a substituição por completo."
+    },
+    {
+      "n": 2,
+      "service": "trocar as tomadas danificadas por modelos no padrão NBR 14136",
+      "items": [
+        1
+      ],
+      "covered": "yes",
+      "note": "O item 1 é tomada 2P+T 10 A com placa, modelo do padrão NBR 14136. A conformidade deve ser confirmada na foto das tomadas instaladas."
+    },
+    {
+      "n": 3,
+      "service": "revisar as conexões do circuito",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "A revisão das conexões é feita durante a troca das tomadas e fica incluída na mão de obra de substituição do item 2, sem necessidade de item à parte."
+    },
+    {
+      "n": 4,
+      "service": "testar com multímetro",
+      "items": [
+        2
+      ],
+      "covered": "yes",
+      "note": "O teste de funcionamento com multímetro faz parte da execução da troca e está incluído na mão de obra do item 2. Não exige item separado."
+    }
+  ],
+  "photos": [
+    {
+      "file": "IMG_20261027_081720.jpg",
+      "environment": "Parede interna com tomada embutida, sem referência que confirme o salão de atendimento",
+      "what_it_shows": "Uma tomada 2P+T com placa branca, com o espelho interno visivelmente queimado: fuligem e carbonização ao redor dos três furos.",
+      "moment": "before",
+      "readable": true,
+      "matches_scope": "yes",
+      "reason": "Mostra a tomada com sinais de queima citada no escopo, tirada em 27/10/2026, depois da abertura do chamado (26/10) e antes da execução. É o estado anterior ao serviço. O cômodo não pode ser confirmado, mas nada o contradiz.",
+      "covered_items": [
+        1,
+        2
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-27T08:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    },
+    {
+      "file": "IMG_20261029_091857.jpg",
+      "environment": "Parede interna com rodapé branco e carpete escuro no piso, compatível com salão de atendimento",
+      "what_it_shows": "Duas tomadas 2P+T novas, limpas, com placa branca, instaladas lado a lado na parede, sem marcas de queima. O formato dos furos é o do padrão de três pinos da NBR 14136.",
+      "moment": "after",
+      "readable": true,
+      "matches_scope": "partial",
+      "reason": "Mostra tomadas novas e limpas, de acordo com o resultado pedido, mas só 2 das 7 trocas. Não dá para confirmar que é o salão de atendimento nem que uma delas substituiu a queimada. Não há teste com multímetro nem revisão das conexões.",
+      "covered_items": [
+        1,
+        2
+      ],
+      "contradicts_report": "",
+      "exif_date": "2026-10-29T09:15:00",
+      "reused_from": null,
+      "integrity_signals": [],
+      "source": "",
+      "page": 0,
+      "context": ""
+    }
+  ],
+  "photo_summary": {
+    "has_before_photo": true,
+    "problem_assessment": "A foto 2 mostra uma tomada com carbonização forte ao redor dos furos, sinal de aquecimento e de risco de incêndio. Justifica a troca e a revisão das conexões do circuito, porque a queima costuma vir de mau contato ou sobrecarga. O orçamento (7 tomadas com placa e mão de obra de troca) é compatível com o escopo. Só uma tomada danificada aparece nas fotos; as outras 6 não foram mostradas.",
+    "done_justification": "A foto 3 (29/10/2026) mostra duas tomadas novas e limpas, no padrão de três pinos, mas não comprova as 7 trocas. Nenhuma foto mostra a tomada queimada já substituída, o teste com multímetro ou as conexões revisadas. O local também não pode ser confirmado como o salão de atendimento, embora nada o contradiga. O resultado é parcial: só 2 das 7 tomadas aparecem trocadas.",
+    "done_service": "partial",
+    "items_without_photo": [
+      1,
+      2
+    ],
+    "quantity_checks": [
+      {
+        "item": 1,
+        "what_was_counted": "tomadas novas instaladas",
+        "per_photo": "Anexo 2: 0 novas (1 tomada queimada, estado anterior); Anexo 3: 2 novas",
+        "count_seen": 2.0,
+        "estimated_quantity": 2.0,
+        "reasoning": "Só a foto 3 mostra tomadas novas, 2 unidades. Cobrado 7 un, então 5 não aparecem em foto. A tomada queimada da foto 2 é do antes e não conta como instalada."
+      }
+    ],
+    "notes": "Foram enviadas só 2 fotos: uma do antes (a tomada queimada) e uma do depois com 2 tomadas novas, contra 7 cobradas. Faltam fotos das outras 5 tomadas novas, da substituição da tomada queimada (mesmo ponto da foto 2), do teste com multímetro, das conexões revisadas e do documento de conclusão conforme o checklist. Não dá para atestar o serviço completo só com estas fotos. Convém pedir ao fornecedor as evidências que faltam."
+  },
+  "documents": [],
+  "related": {
+    "window_days": 60,
+    "include_still_open": true,
+    "min_probability": 70,
+    "show_probability": 40,
+    "candidates_found": 0,
+    "tickets": [],
+    "skipped": "o conjunto itau fica fora da comparação (agência e data sorteadas pelo gerador)"
+  },
+  "coherence": {
+    "reported_problem": "Sete tomadas danificadas no salão de atendimento, uma delas com sinais de queima (carbonização ao redor dos furos).",
+    "cause": "wear_or_failure",
+    "cause_evidence": "A foto 1 (IMG_20261027_081720.jpg) mostra fuligem e carbonização ao redor dos furos, compatível com aquecimento por mau contato ou sobrecarga. Não há indício de ato intencional nem de evento da natureza no escopo ou nas fotos.",
+    "category_fits": true,
+    "symptom_fits": false,
+    "suggested_category": "",
+    "suggested_symptom": "tomada_danificada",
+    "classification_note": "O problema são tomadas danificadas e uma queimada; a categoria \"Elétrica\" serve, mas o sintoma \"Falha elétrica\" é genérico e existe o sintoma específico \"Tomada ou interruptor danificado\".",
+    "solution": "Troca de 7 tomadas 2P+T 10A com placa no padrão NBR 14136, revisão das conexões do circuito e teste com multímetro, com mão de obra de substituição de 7 unidades.",
+    "solution_coherent": "yes",
+    "solution_note": "Trocar as 7 tomadas, revisar as conexões e testar com multímetro trata o dano e também a provável origem da queima (mau contato ou sobrecarga). Os itens 1 e 2 do orçamento cobrem a troca. A revisão das conexões e o teste não têm item próprio, mas cabem na mão de obra. Falta comprovar na atestação: só 2 fotos foram enviadas, uma do antes e uma do depois com 2 tomadas novas, sem foto do teste nem das conexões.",
+    "ticket_cause": ""
+  },
+  "contract": {
+    "found": false,
+    "note": "Sem contrato publicado de Fornecedor Eta Elétrica e Manutenção Ltda. para Elétrica vigente em 26/10/2026",
+    "contract_id": null,
+    "key": "",
+    "version": "",
+    "supplier_name": "",
+    "categories": [],
+    "valid_from": null,
+    "valid_to": null,
+    "object": "",
+    "object_fits": "",
+    "pdf_sha": "",
+    "pdf_name": ""
+  },
+  "summary": "Recomendo devolver ao fornecedor: 32% do orçamento está em questão (R$ 140,00 de R$ 441,00), porque as fotos comprovam só 2 das 7 tomadas cobradas no item 1 e nenhuma foto mostra as outras 5. Os itens 1 e 2 cobrem o escopo e batem com a LPU (R$ 28,00 e R$ 35,00, +0%), e a foto 2 mostra tomada com carbonização forte que justifica a troca, mas a foto 3 mostra apenas 2 tomadas novas. Faltam a foto da tomada queimada já substituída, do teste com multímetro, das conexões revisadas e o documento de conclusão conforme o checklist, e o local não pode ser confirmado como salão de atendimento, embora nada o contradiga. O sintoma \"Falha elétrica\" é genérico, pois existe o sintoma \"Tomada ou interruptor danificado\".",
+  "supplier_message": "Enviar fotos das outras 5 tomadas novas instaladas, de modo que apareçam as 7 trocas cobradas nos itens 1 e 2, ou ajustar a quantidade cobrada ao que foi comprovado; enviar foto da tomada queimada já substituída, no mesmo ponto da foto 2; enviar foto ou registro do teste com multímetro; enviar foto das conexões do circuito revisadas; enviar o documento de conclusão conforme o checklist; enviar foto que permita confirmar que as tomadas estão no salão de atendimento.",
+  "llm_calls": [
+    {
+      "task": "identify_attachments",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "dee683a11802",
+      "schema_hash": "cc0bb58f3035",
+      "start": "2026-12-07T22:32:52.154497",
+      "duration_s": 3.0,
+      "input_tokens": 4184,
+      "output_tokens": 146,
+      "cache_read_tokens": 2325,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.01006,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "attachments": [
+          {
+            "index": 2,
+            "category": "room_before_photo",
+            "moment": "before",
+            "readable": true,
+            "short_description": "Tomada com espelho branco visivelmente queimada, com marcas de carbonização ao redor dos furos"
+          },
+          {
+            "index": 3,
+            "category": "room_after_photo",
+            "moment": "after",
+            "readable": true,
+            "short_description": "Duas tomadas novas brancas instaladas na parede, acima do rodapé"
+          }
+        ]
+      }
+    },
+    {
+      "task": "scope",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "9588834ce161",
+      "schema_hash": "6e0cef5ecc36",
+      "start": "2026-12-07T22:32:55.163171",
+      "duration_s": 5.42,
+      "input_tokens": 389,
+      "output_tokens": 728,
+      "cache_read_tokens": 3305,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.008389,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "local": "Salão de atendimento da Itaú Ag. Brooklin (ponto 8356)",
+        "environment": "Salão de atendimento, tomadas elétricas danificadas, uma delas com sinais de queima",
+        "equipment": "Tomadas elétricas",
+        "requested_services": [
+          "substituir 7 tomadas danificadas no salão de atendimento",
+          "trocar as tomadas danificadas por modelos no padrão NBR 14136",
+          "revisar as conexões do circuito",
+          "testar com multímetro"
+        ],
+        "mentioned_quantities": [
+          {
+            "description": "tomadas danificadas a substituir no salão de atendimento",
+            "quantity": 7.0,
+            "unit": "unidade"
+          },
+          {
+            "description": "tomada com sinais de queima (entre as 7)",
+            "quantity": 1.0,
+            "unit": "unidade"
+          }
+        ],
+        "acceptance_criteria": [
+          "As 7 tomadas danificadas do salão de atendimento foram substituídas por tomadas novas",
+          "As tomadas novas seguem o padrão NBR 14136",
+          "A tomada que apresentava sinais de queima foi trocada e a nova não apresenta marcas de queima ou aquecimento",
+          "As conexões do circuito foram revisadas",
+          "O funcionamento foi testado com multímetro (por exemplo, tensão medida nas tomadas)",
+          "As tomadas novas estão bem fixadas, funcionando e o serviço foi feito no salão de atendimento",
+          "Se houver item de orçamento além de tomadas, revisão de conexões e teste, ele deve ter justificativa no escopo"
+        ],
+        "expected_evidence": [
+          "Foto das 7 tomadas novas instaladas no salão de atendimento, mostrando que são do padrão NBR 14136",
+          "Foto da tomada que tinha sinais de queima já substituída, sem marcas de queima",
+          "Foto do teste com multímetro mostrando a medição nas tomadas",
+          "Foto das conexões revisadas, quando verificável",
+          "Foto do antes mostrando as tomadas danificadas e a queimada",
+          "Documento de conclusão do serviço conforme o checklist"
+        ],
+        "before_evidence_applicable": true,
+        "consistent_with_category_symptom": true,
+        "coherence_note": "",
+        "vague_scope": false,
+        "vague_reason": ""
+      }
+    },
+    {
+      "task": "quote_review",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "365141022c49",
+      "schema_hash": "ced1d77792bc",
+      "start": "2026-12-07T22:33:00.611788",
+      "duration_s": 6.03,
+      "input_tokens": 1318,
+      "output_tokens": 840,
+      "cache_read_tokens": 4982,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.011534,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "items": [
+          {
+            "n": 1,
+            "classification": "compliant",
+            "reason": "As 7 tomadas novas com placa são o material necessário para substituir as 7 tomadas danificadas do salão de atendimento, conforme o escopo.",
+            "expected_quantity_max": 7.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "ELE-004",
+            "similar_lpu_code": "NO_REFERENCE"
+          },
+          {
+            "n": 2,
+            "classification": "compliant",
+            "reason": "A mão de obra de substituição de 7 tomadas corresponde à troca pedida e à quantidade do escopo, sem duplicar o item 1, que é só material.",
+            "expected_quantity_max": 7.0,
+            "plausible_quantity": true,
+            "duplicate_of": 0,
+            "lpu_code": "ELE-005",
+            "similar_lpu_code": "NO_REFERENCE"
+          }
+        ],
+        "service_coverage": [
+          {
+            "n": 1,
+            "service": "substituir 7 tomadas danificadas no salão de atendimento",
+            "items": [
+              1,
+              2
+            ],
+            "covered": "yes",
+            "note": "O item 1 fornece as 7 tomadas e o item 2 cobra a mão de obra de troca das 7 unidades, o que cobre a substituição por completo."
+          },
+          {
+            "n": 2,
+            "service": "trocar as tomadas danificadas por modelos no padrão NBR 14136",
+            "items": [
+              1
+            ],
+            "covered": "yes",
+            "note": "O item 1 é tomada 2P+T 10 A com placa, modelo do padrão NBR 14136. A conformidade deve ser confirmada na foto das tomadas instaladas."
+          },
+          {
+            "n": 3,
+            "service": "revisar as conexões do circuito",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "A revisão das conexões é feita durante a troca das tomadas e fica incluída na mão de obra de substituição do item 2, sem necessidade de item à parte."
+          },
+          {
+            "n": 4,
+            "service": "testar com multímetro",
+            "items": [
+              2
+            ],
+            "covered": "yes",
+            "note": "O teste de funcionamento com multímetro faz parte da execução da troca e está incluído na mão de obra do item 2. Não exige item separado."
+          }
+        ],
+        "notes": "Os dois itens são da LPU e batem com o escopo: 7 tomadas e 7 mão de obra, sem item a mais. Não há item fora do pedido, duplicidade nem divergência de quantidade. Na atestação, confira nas fotos que as 7 tomadas novas estão instaladas no salão de atendimento, que a tomada queimada foi trocada e que há registro do teste com multímetro."
+      }
+    },
+    {
+      "task": "photos",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "20255f150db2",
+      "schema_hash": "e812f8e18dff",
+      "start": "2026-12-07T22:33:06.748019",
+      "duration_s": 10.23,
+      "input_tokens": 4659,
+      "output_tokens": 1241,
+      "cache_read_tokens": 5556,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.022284,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "photos": [
+          {
+            "index": 2,
+            "environment": "Parede interna com tomada embutida, sem referência que confirme o salão de atendimento",
+            "what_it_shows": "Uma tomada 2P+T com placa branca, com o espelho interno visivelmente queimado: fuligem e carbonização ao redor dos três furos.",
+            "moment": "before",
+            "readable": true,
+            "matches_scope": "yes",
+            "reason": "Mostra a tomada com sinais de queima citada no escopo, tirada em 27/10/2026, depois da abertura do chamado (26/10) e antes da execução. É o estado anterior ao serviço. O cômodo não pode ser confirmado, mas nada o contradiz.",
+            "covered_items": [
+              1,
+              2
+            ],
+            "contradicts_report": ""
+          },
+          {
+            "index": 3,
+            "environment": "Parede interna com rodapé branco e carpete escuro no piso, compatível com salão de atendimento",
+            "what_it_shows": "Duas tomadas 2P+T novas, limpas, com placa branca, instaladas lado a lado na parede, sem marcas de queima. O formato dos furos é o do padrão de três pinos da NBR 14136.",
+            "moment": "after",
+            "readable": true,
+            "matches_scope": "partial",
+            "reason": "Mostra tomadas novas e limpas, de acordo com o resultado pedido, mas só 2 das 7 trocas. Não dá para confirmar que é o salão de atendimento nem que uma delas substituiu a queimada. Não há teste com multímetro nem revisão das conexões.",
+            "covered_items": [
+              1,
+              2
+            ],
+            "contradicts_report": ""
+          }
+        ],
+        "has_before_photo": true,
+        "problem_assessment": "A foto 2 mostra uma tomada com carbonização forte ao redor dos furos, sinal de aquecimento e de risco de incêndio. Justifica a troca e a revisão das conexões do circuito, porque a queima costuma vir de mau contato ou sobrecarga. O orçamento (7 tomadas com placa e mão de obra de troca) é compatível com o escopo. Só uma tomada danificada aparece nas fotos; as outras 6 não foram mostradas.",
+        "done_justification": "A foto 3 (29/10/2026) mostra duas tomadas novas e limpas, no padrão de três pinos, mas não comprova as 7 trocas. Nenhuma foto mostra a tomada queimada já substituída, o teste com multímetro ou as conexões revisadas. O local também não pode ser confirmado como o salão de atendimento, embora nada o contradiga. O resultado é parcial: só 2 das 7 tomadas aparecem trocadas.",
+        "done_service": "partial",
+        "items_without_photo": [
+          1,
+          2
+        ],
+        "quantity_checks": [
+          {
+            "item": 1,
+            "what_was_counted": "tomadas novas instaladas",
+            "per_photo": "Anexo 2: 0 novas (1 tomada queimada, estado anterior); Anexo 3: 2 novas",
+            "count_seen": 2.0,
+            "estimated_quantity": 2.0,
+            "reasoning": "Só a foto 3 mostra tomadas novas, 2 unidades. Cobrado 7 un, então 5 não aparecem em foto. A tomada queimada da foto 2 é do antes e não conta como instalada."
+          }
+        ],
+        "notes": "Foram enviadas só 2 fotos: uma do antes (a tomada queimada) e uma do depois com 2 tomadas novas, contra 7 cobradas. Faltam fotos das outras 5 tomadas novas, da substituição da tomada queimada (mesmo ponto da foto 2), do teste com multímetro, das conexões revisadas e do documento de conclusão conforme o checklist. Não dá para atestar o serviço completo só com estas fotos. Convém pedir ao fornecedor as evidências que faltam."
+      }
+    },
+    {
+      "task": "coherence",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "3e024ad8c774",
+      "schema_hash": "59b133b00691",
+      "start": "2026-12-07T22:33:17.186184",
+      "duration_s": 4.39,
+      "input_tokens": 2443,
+      "output_tokens": 579,
+      "cache_read_tokens": 3417,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.011018,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "reported_problem": "Sete tomadas danificadas no salão de atendimento, uma delas com sinais de queima (carbonização ao redor dos furos).",
+        "cause": "wear_or_failure",
+        "cause_evidence": "A foto 1 (IMG_20261027_081720.jpg) mostra fuligem e carbonização ao redor dos furos, compatível com aquecimento por mau contato ou sobrecarga. Não há indício de ato intencional nem de evento da natureza no escopo ou nas fotos.",
+        "category_fits": true,
+        "symptom_fits": false,
+        "suggested_category": "",
+        "suggested_symptom": "tomada_danificada",
+        "classification_note": "O problema são tomadas danificadas e uma queimada; a categoria \"Elétrica\" serve, mas o sintoma \"Falha elétrica\" é genérico e existe o sintoma específico \"Tomada ou interruptor danificado\".",
+        "solution": "Troca de 7 tomadas 2P+T 10A com placa no padrão NBR 14136, revisão das conexões do circuito e teste com multímetro, com mão de obra de substituição de 7 unidades.",
+        "solution_coherent": "yes",
+        "solution_note": "Trocar as 7 tomadas, revisar as conexões e testar com multímetro trata o dano e também a provável origem da queima (mau contato ou sobrecarga). Os itens 1 e 2 do orçamento cobrem a troca. A revisão das conexões e o teste não têm item próprio, mas cabem na mão de obra. Falta comprovar na atestação: só 2 fotos foram enviadas, uma do antes e uma do depois com 2 tomadas novas, sem foto do teste nem das conexões."
+      }
+    },
+    {
+      "task": "assessment",
+      "provider": "anthropic",
+      "model": "anthropic:claude-sonnet-5-5",
+      "resolved_model": "claude-sonnet-5-5",
+      "prompt_version": "2026-12-v25",
+      "prompt_hash": "2f4fd9e0df99",
+      "schema_hash": "54e4cbe91987",
+      "start": "2026-12-07T22:33:21.588373",
+      "duration_s": 8.17,
+      "input_tokens": 2456,
+      "output_tokens": 1104,
+      "cache_read_tokens": 1935,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.016146,
+      "from_cache": false,
+      "simulated": false,
+      "via_batch": false,
+      "batch_id": null,
+      "response": {
+        "summary": "Recomendo devolver ao fornecedor: 32% do orçamento está em questão (R$ 140,00 de R$ 441,00), porque as fotos comprovam só 2 das 7 tomadas cobradas no item 1 e nenhuma foto mostra as outras 5. Os itens 1 e 2 cobrem o escopo e batem com a LPU (R$ 28,00 e R$ 35,00, +0%), e a foto 2 mostra tomada com carbonização forte que justifica a troca, mas a foto 3 mostra apenas 2 tomadas novas. Faltam a foto da tomada queimada já substituída, do teste com multímetro, das conexões revisadas e o documento de conclusão conforme o checklist, e o local não pode ser confirmado como salão de atendimento, embora nada o contradiga. O sintoma \"Falha elétrica\" é genérico, pois existe o sintoma \"Tomada ou interruptor danificado\".",
+        "supplier_message": "Enviar fotos das outras 5 tomadas novas instaladas, de modo que apareçam as 7 trocas cobradas nos itens 1 e 2, ou ajustar a quantidade cobrada ao que foi comprovado; enviar foto da tomada queimada já substituída, no mesmo ponto da foto 2; enviar foto ou registro do teste com multímetro; enviar foto das conexões do circuito revisadas; enviar o documento de conclusão conforme o checklist; enviar foto que permita confirmar que as tomadas estão no salão de atendimento."
+      }
+    }
+  ],
+  "duration_s": 37.82,
+  "stage_durations_s": {
+    "checklist": 3.203,
+    "scope": 5.43,
+    "related": 0.001,
+    "quote": 6.057,
+    "contract": 0.004,
+    "photos": 10.525,
+    "documents": 0.001,
+    "coherence": 4.398,
+    "score": 0.002,
+    "assessment": 8.184
+  },
+  "cost_usd": 0.079431,
+  "cost_brl": 0.4289
+}
