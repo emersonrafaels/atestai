@@ -439,7 +439,8 @@ class BatchRunner:
     ) -> None:
         """Analisa os chamados, onda a onda (cada onda em paralelo), e acumula pareceres e erros em `result`.
 
-        No modo síncrono usa [pipeline.parallel] threads. Na Message Batches API, uma thread por chamado da onda: todos
+        No modo síncrono (e no lote, se o provedor não tem lote nativo) usa [pipeline.parallel] threads.
+        Na Message Batches API, uma thread por chamado da onda: todos
         os pipelines precisam estar ativos ao mesmo tempo para que cada rodada de chamadas vire um único lote.
 
         Args:
@@ -478,10 +479,16 @@ class BatchRunner:
 
         Com `stop` acionado, os chamados que ainda não começaram são pulados (ficam pendentes); os em andamento terminam.
         """
-        # no modo batch, todos os pipelines rodam juntos para que cada rodada de chamadas vire um único lote
+        # no modo batch, todos os pipelines rodam juntos para que cada rodada de chamadas vire um único lote; provedor sem
+        # lote nativo (ex.: IARA) sai síncrono, e aí vale o paralelismo normal (senão iria uma chamada por chamado de uma vez)
         client = self.client
         via_batch_api = isinstance(client, BatchClient)
-        workers = max(1, len(folders)) if via_batch_api else self.cfg.pipeline.parallel
+        models = self.cfg.models
+        native_batch = via_batch_api and any(
+            client.sends_batch(m)
+            for m in {models.main, models.fast, *models.tasks.values()}
+        )
+        workers = max(1, len(folders)) if native_batch else self.cfg.pipeline.parallel
 
         def analyze(folder: Path) -> Assessment | None:
             if stop and stop.is_set():  # parada pedida: não começa (fica para a retomada)

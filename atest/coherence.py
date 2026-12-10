@@ -76,11 +76,15 @@ class CoherenceStage(AnalysisStage):
                 )
                 break
             except ProviderError as e:
+                # sem cota, o provedor já esperou: repetir agora só gastaria mais
+                last = attempt == 2 or e.rate_limited
                 event(
-                    "coherence_retry" if attempt == 1 else "coherence_degraded",
+                    "coherence_degraded" if last else "coherence_retry",
                     logging.WARNING,
                     error=str(e)[:300],
                 )
+                if last:
+                    break
         if review is None:
             ctx.confidence_reducers.append("coherence_not_checked")
             return

@@ -65,6 +65,9 @@ provider = "azure_openai"    # backend padrão da IARA: azure_openai | bedrock |
 json_mode = "json_schema"    # se o backend recusar response_format com schema: "json_object" ou "prompt"
 pdf_mode = "file"            # se o backend recusar PDF como arquivo: "text" (extrai o texto localmente; requer pypdf)
 enable_polling = true
+# Limite de uso (erro 429 / RateLimitError): a cota é da aplicação, somada entre todos os chamados e execuções.
+max_concurrent = 2           # chamadas ao mesmo tempo por modelo (o resto espera na fila); se ainda der limite, use 1
+rate_limit_max_wait_s = 300  # quanto cada chamada espera a cota voltar antes de desistir; a cota costuma ser por minuto
 # modelos do catálogo que não leem imagem: servem para tarefas só de texto (scope, quote_review, assessment em
 # [models.tasks]); como principal ou rápido eles falham nas fotos e nos anexos, e o painel os marca como "só texto"
 text_only = [

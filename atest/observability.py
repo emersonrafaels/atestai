@@ -185,6 +185,11 @@ def humanize(name: str, f: dict[str, Any]) -> str:
         )
     if name == "llm_fallback":
         return f"{_task(f.get('task'))}: {model} falhou ({f.get('error')}); tentando {str(f.get('fallback', '')).split(':')[-1]}"
+    if name == "iara_rate_limited":
+        return (
+            f"{_task(f.get('task'))}: limite de uso da IARA atingido em {model}; as chamadas deste modelo esperam "
+            f"{_num(f.get('wait_s'), 0)} s (recusa nº {f.get('attempt')})"
+        )
     if name == "iara_json_mode_fallback":
         return f"{_task(f.get('task'))}: resposta da IARA fora do formato ({f.get('reason')}); repetindo em modo {f.get('to_mode')}"
     if name == "iara_bad_output":

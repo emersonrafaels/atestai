@@ -101,12 +101,16 @@ class DocumentStage(AnalysisStage):
                 )
                 break
             except ProviderError as e:
+                # sem cota, o provedor já esperou: repetir agora só gastaria mais
+                last = attempt == 2 or e.rate_limited
                 event(
-                    "documents_retry" if attempt == 1 else "documents_degraded",
+                    "documents_degraded" if last else "documents_retry",
                     logging.WARNING,
                     error=str(e)[:300],
                     documents=len(docs),
                 )
+                if last:
+                    break
         if (
             analysis is None
         ):  # segue sem a leitura dos documentos, com redutor de confiança

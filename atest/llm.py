@@ -31,6 +31,7 @@ from .domain import LlmCall
 from .formatting import plain_language
 from .observability import event, waiting
 from .providers import Part, Provider, ProviderError, ProviderResponse, Request
+from .providers.ratelimit import WaitClock, wait_clock
 
 log = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
@@ -77,7 +78,8 @@ def call_timeout(
 def run_with_deadline(fn: Any, deadline_s: float, what: str) -> Any:
     """Roda `fn` numa thread e desiste em `deadline_s`: a análise não fica presa se a API travar sem responder.
 
-    A thread presa segue até o tempo limite do próprio SDK (é daemon e não segura o processo).
+    A thread presa segue até o tempo limite do próprio SDK (é daemon e não segura o processo). O tempo que a chamada passa
+    esperando vaga ou cota do provedor (`WaitClock`) não conta: só conta o modelo demorando a responder.
 
     Args:
         fn: função sem argumentos a executar (roda com uma cópia do contextvars atual, para manter o contexto do log).
@@ -97,6 +99,8 @@ def run_with_deadline(fn: Any, deadline_s: float, what: str) -> Any:
     box: dict[str, Any] = {}
     # Copia o contexto atual (id da execução e do chamado no log) para dentro da thread.
     ctx = contextvars.copy_context()
+    clock = WaitClock()
+    ctx.run(wait_clock.set, clock)
 
     def target() -> None:
         try:
@@ -106,14 +110,18 @@ def run_with_deadline(fn: Any, deadline_s: float, what: str) -> Any:
 
     # Thread daemon: se a chamada travar, ela não impede o processo de terminar.
     thread = threading.Thread(target=target, daemon=True, name="atest-llm-call")
+    t0 = time.monotonic()
     thread.start()
-    # Espera no máximo `deadline_s`; se a thread ainda estiver viva, a API travou.
-    thread.join(deadline_s)
-    if thread.is_alive():
-        raise LlmTimeout(
-            f"{what} não respondeu em {deadline_s:.0f} s; a API do modelo pode estar fora do ar ou travada",
-            transient=True,
-        )
+    # Espera `deadline_s` de chamada de verdade; se a thread ainda estiver viva, a API travou.
+    while thread.is_alive():
+        left = deadline_s + clock.total() - (time.monotonic() - t0)
+        if left <= 0:
+            clock.abandon()
+            raise LlmTimeout(
+                f"{what} não respondeu em {deadline_s:.0f} s; a API do modelo pode estar fora do ar ou travada",
+                transient=True,
+            )
+        thread.join(max(left, 0.05))
     if "error" in box:
         raise box["error"]
     return box["value"]
@@ -413,6 +421,14 @@ class BatchClient(ProviderClient):
         threading.Thread(
             target=self._coordinate, name="coordenador-lote", daemon=True
         ).start()
+
+    def sends_batch(self, model: str) -> bool:
+        """True se as chamadas deste modelo vão em lote; False se o provedor não tem lote nativo (saem síncronas)."""
+        prov = providers.split_model(model, self.cfg.llm.default_provider)[0]
+        try:
+            return self.provider(prov).supports_batch
+        except Exception:  # SDK ou credencial ausente: o erro aparece em cada chamada, não derruba a execução
+            return False
 
     def register_pipeline(self) -> None:
         """Avisa que um pipeline começou (o coordenador espera todos antes de fechar uma rodada)."""
@@ -744,7 +760,12 @@ class LlmSession:
         # limite pelo tamanho do pedido; o vigia dá uma nova tentativa de folga e não vale no envio em lote (que leva horas)
         limit = call_timeout(self.cfg, images, docs, max_tokens)
         deadline = 2 * limit + min(15, limit)
-        watched = not self.client.simulated and not self.client.via_batch
+        batched = (
+            self.client.sends_batch(model)
+            if isinstance(self.client, BatchClient)
+            else self.client.via_batch
+        )
+        watched = not self.client.simulated and not batched
         stalled = (
             max(3, int(0.6 * deadline / beat) + 1) if beat > 0 else 3
         )  # "possível travamento" perto do limite, não antes

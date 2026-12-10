@@ -323,6 +323,14 @@ class PhotoStage(AnalysisStage):
         try:
             return self.analyze(session, ticket, scope, items, photos)
         except ProviderError as e:
+            if e.rate_limited:  # o provedor já esperou a cota: repetir ou dividir só gastaria mais
+                event(
+                    "photos_degraded",
+                    logging.WARNING,
+                    error=str(e)[:300],
+                    photos=len(photos),
+                )
+                return None
             event(
                 "photos_retry", logging.WARNING, error=str(e)[:300], photos=len(photos)
             )
@@ -400,7 +408,12 @@ class PhotoStage(AnalysisStage):
                 )
                 continue
             except ProviderError as e:
-                if not resplit or len(chunk) <= self.CHUNK or isinstance(e, LlmTimeout):
+                if (
+                    not resplit
+                    or len(chunk) <= self.CHUNK
+                    or isinstance(e, LlmTimeout)
+                    or e.rate_limited
+                ):
                     event(
                         "photos_degraded",
                         logging.WARNING,

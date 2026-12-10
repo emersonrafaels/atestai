@@ -150,12 +150,16 @@ Modelos: o catálogo da IARA fica em `[default.llm.provider_options.iara.models]
 | `json_mode` | `"json_schema"` (schema estrito no `response_format`) | `"json_object"` (JSON livre e schema no prompt) · `"prompt"` (sem `response_format`) |
 | `pdf_mode` | `"file"` (PDF enviado como arquivo) | `"text"` (texto extraído localmente com `pypdf`) |
 | `enable_polling` | `true` | `false` |
+| `max_concurrent` | `2` (chamadas ao mesmo tempo por modelo, somando todos os chamados e execuções do processo) | `1` se a cota for baixa; mais, se houver folga |
+| `rate_limit_max_wait_s` | `300` (quanto cada chamada espera a cota voltar) | mais, para lotes sem pressa |
+
+Limite de uso (erro 429, `RateLimitError`): quando a IARA recusa uma chamada, todas as chamadas daquele modelo param até a cota voltar (o tempo que a IARA pedir, ou 5, 10, 20, 40, 60... s) e depois seguem, no máximo `max_concurrent` por vez. Cada recusa gera o evento `iara_rate_limited`. Esse tempo de espera não conta no tempo limite da chamada. Se a cota não voltar em `rate_limit_max_wait_s`, a etapa falha com a mensagem original da IARA no detalhe; rodar de novo aproveita do cache as chamadas que já deram certo.
 
 Alguns modelos pela IARA (ex.: Claude via Bedrock) devolvem campos lista/objeto como string com JSON dentro, às vezes com o objeto inteiro repetido (`{"attachments": "{\"attachments\": [...]}"}`). O adaptador corrige isso antes de validar, só onde o schema pede lista/objeto, e registra o evento `iara_json_repaired` (nível INFO, só no `output/logs/atest.jsonl`, sem aviso no terminal). Texto livre que não é JSON continua sendo erro.
 
 Resposta cortada no limite de saída (`finish_reason = "length"`): o erro e o evento `iara_truncated` dizem quantos tokens o modelo gerou de fato. Se foi bem menos que o pedido, quem corta é a IARA/backend (o evento sobe para AVISO); aí não adianta pedir mais tokens, só dividir o pedido ou trocar o modelo. Para não estourar, a conferência do orçamento (`quote_review`) vai em lotes de 20 itens quando o orçamento é maior que isso (a cobertura dos serviços pedidos sai do primeiro lote, que vê o orçamento inteiro), e um lote cortado é refeito em duas metades, como já acontecia com fotos, documentos e identificação dos anexos.
 
-A Batch API da IARA ainda não está integrada: no modo Lote, as chamadas para `iara:` saem síncronas e sem o desconto de lote. Os preços em `[default.costs.prices."iara:gpt-4.1"]` são os de lista da OpenAI, só como referência.
+A Batch API da IARA ainda não está integrada: no modo Lote, as chamadas para `iara:` saem síncronas, com o paralelismo de `[pipeline].parallel`, e sem o desconto de lote. Os preços em `[default.costs.prices."iara:gpt-4.1"]` são os de lista da OpenAI, só como referência.
 
 ## LangChain e LangGraph: onde (não) usar
 

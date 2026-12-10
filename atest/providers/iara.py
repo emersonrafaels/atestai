@@ -11,6 +11,8 @@ Opções em [default.llm.provider_options.iara] (settings.toml):
   ou "prompt" (sem response_format, só o schema no prompt) — use os dois últimos se o backend recusar o primeiro
 - pdf_mode: "file" (envia o PDF como arquivo) ou "text" (extrai o texto localmente com pypdf)
 - enable_polling: repassado à IARA (aguarda a resposta quando a inferência é enfileirada)
+- max_concurrent: chamadas ao mesmo tempo por modelo, somando todos os chamados e execuções do processo
+- rate_limit_max_wait_s: quanto cada chamada espera, somando as tentativas, quando a IARA recusa por limite de uso (429)
 - models: catálogo {backend: [modelos]}; define o backend de cada modelo e as opções do painel
 - text_only: modelos do catálogo que não leem imagem (recusados com erro claro em tarefas com anexos)
 """
@@ -23,6 +25,7 @@ import logging
 import os
 import random
 import re
+import threading
 import time
 import types
 import typing
@@ -42,6 +45,7 @@ from .base import (
     TextPart,
     Usage,
 )
+from .ratelimit import RateGate, is_rate_limit, rate_limit_delay
 
 BACKENDS = ("azure_openai", "bedrock", "vertex")
 JSON_MODES = ("json_schema", "json_object", "prompt")
@@ -621,6 +625,8 @@ class IaraProvider(Provider):
         enable_polling: bool = True,
         models: dict[str, list[str]] | None = None,
         text_only: list[str] | None = None,
+        max_concurrent: int = 2,
+        rate_limit_max_wait_s: float = 300,
     ):
         if json_mode not in JSON_MODES:
             raise ValueError(
@@ -630,6 +636,8 @@ class IaraProvider(Provider):
             raise ValueError(
                 f"iara.pdf_mode inválido: {pdf_mode!r} (use {', '.join(PDF_MODES)})"
             )
+        if max_concurrent < 1:
+            raise ValueError("iara.max_concurrent precisa ser pelo menos 1")
         self.timeout_s = timeout_s
         self.max_retries = max_retries
         self.environment = environment
@@ -641,6 +649,12 @@ class IaraProvider(Provider):
             models
         )  # modelo → backend (azure_openai, bedrock, vertex)
         self.text_only = set(text_only or ())  # modelos que não leem imagem
+        self.max_concurrent = max_concurrent
+        self.rate_limit_max_wait_s = rate_limit_max_wait_s
+        self._gates: dict[tuple[str, str], RateGate] = {}
+        self._gates_lock = threading.Lock()
+        # (modelo, schema) → quantas vezes seguidas json_schema voltou fora do formato e qual modo resolveu
+        self._schema_misses: dict[tuple[str, str], tuple[int, str]] = {}
         self._injected = client
         self._clients: dict[str, Any] = {}
 
@@ -694,12 +708,55 @@ class IaraProvider(Provider):
             kwargs["enable_polling"] = True
         return kwargs
 
-    def _create(self, client: Any, kwargs: dict[str, Any], task: str) -> Any:
-        """Chama a IARA repetindo erros transitórios com espera exponencial; esgotado, sinaliza contingência."""
-        attempt = 0
+    def _gate(self, backend: str, model: str) -> RateGate:
+        """Fila do modelo, compartilhada por todas as chamadas do processo (a cota da IARA também é uma só)."""
+        with self._gates_lock:
+            return self._gates.setdefault(
+                (backend, model), RateGate(self.max_concurrent)
+            )
+
+    def _create(self, backend: str, kwargs: dict[str, Any], task: str) -> Any:
+        """Chama a IARA repetindo erros transitórios; esgotado, sinaliza contingência.
+
+        Limite de uso (429): segura todas as chamadas do modelo até a cota voltar e tenta de novo, por até
+        `rate_limit_max_wait_s`. Outros erros transitórios: até `max_retries` tentativas com espera exponencial.
+        """
+        client, model = self.client(backend), kwargs["model"]
+        gate = self._gate(backend, model)
+        attempt = limited = 0
+        waited = 0.0
         while True:
             try:
-                return client.chat.completions.create(**kwargs)
+                with gate.slot(task):
+                    try:
+                        return client.chat.completions.create(**kwargs)
+                    except Exception as e:
+                        if not is_rate_limit(e):
+                            raise
+                        delay = rate_limit_delay(e, limited)
+                        if waited + delay > self.rate_limit_max_wait_s:
+                            raise ProviderError(
+                                f"[{task}] a IARA recusou por limite de uso (rate limit) do modelo {model}, mesmo após "
+                                f"{waited:.0f} s de espera. Tente de novo em alguns minutos; se repetir, peça mais cota "
+                                f"ou reduza max_concurrent. Detalhe: {type(e).__name__}: {e}",
+                                transient=True,
+                                rate_limited=True,
+                            ) from e
+                        limited += 1
+                        waited += delay
+                        event(
+                            "iara_rate_limited",
+                            logging.WARNING,
+                            task=task,
+                            model=model,
+                            backend=backend,
+                            wait_s=round(delay, 1),
+                            attempt=limited,
+                            error=f"{type(e).__name__}: {e}"[:300],
+                        )
+                        # liga a pausa ainda com a vaga ocupada: senão a próxima da fila sai e também é recusada
+                        gate.block(delay)
+                        continue
             except ProviderError:
                 raise
             except Exception as e:
@@ -728,25 +785,32 @@ class IaraProvider(Provider):
         modes = [self.json_mode] + (
             ["json_object"] if self.json_mode == "json_schema" else []
         )
+        # o mesmo schema já falhou 2 vezes seguidas neste modelo: começa pelo modo que resolveu, em vez de pagar duas chamadas
+        key = (model, output.__name__)
+        misses, solved_by = self._schema_misses.get(key, (0, ""))
+        if self.json_mode == "json_schema" and misses >= 2:
+            modes = [solved_by, "json_schema"]
         bad: _BadOutput | None = None
         for i, mode in enumerate(modes):
             try:
                 resp = self._create(
-                    self.client(backend),
-                    self._kwargs(req, model, output, mode),
-                    req.task,
+                    backend, self._kwargs(req, model, output, mode), req.task
                 )
             except ProviderError as e:
                 if i == 0 or e.transient or mode != "json_object":
                     raise
                 mode = "prompt"
                 resp = self._create(
-                    self.client(backend),
-                    self._kwargs(req, model, output, mode),
-                    req.task,
+                    backend, self._kwargs(req, model, output, mode), req.task
                 )
             try:
-                return self._read(resp, req, output, model, backend)
+                result = self._read(resp, req, output, model, backend)
+                if modes[0] == "json_schema":
+                    if bad is not None:
+                        self._schema_misses[key] = (misses + 1, mode)
+                    else:  # falha isolada: só conta se for seguida
+                        self._schema_misses.pop(key, None)
+                return result
             except _BadOutput as e:
                 bad = e
                 if i + 1 < len(modes):

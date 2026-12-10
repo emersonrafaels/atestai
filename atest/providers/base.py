@@ -132,13 +132,22 @@ class ProviderResponse(Generic[T]):
 
 class ProviderError(RuntimeError):
     """Erro do provedor; `transient=True` indica que vale tentar o modelo de contingência e `truncated=True`, que a
-    resposta foi cortada no limite de tokens de saída (vale tentar de novo com um limite maior).
+    resposta foi cortada no limite de tokens de saída (vale tentar de novo com um limite maior). `rate_limited=True`
+    indica limite de uso que não liberou nem depois da espera do provedor: repetir ou dividir o pedido na hora só gasta
+    mais cota.
     """
 
-    def __init__(self, msg: str, transient: bool = False, truncated: bool = False):
+    def __init__(
+        self,
+        msg: str,
+        transient: bool = False,
+        truncated: bool = False,
+        rate_limited: bool = False,
+    ):
         super().__init__(msg)
         self.transient = transient
         self.truncated = truncated
+        self.rate_limited = rate_limited
 
 
 # --------------------------------------------------------------------------- contrato

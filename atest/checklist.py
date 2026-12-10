@@ -166,8 +166,12 @@ class ChecklistStage(AnalysisStage):
         try:
             return self._identify_chunk(session, ticket, chunk, batch)
         except ProviderError as e:
-            # Lote pequeno ou API travada: dividir não resolve (só multiplicaria a espera).
-            if len(chunk) <= self.MIN_CHUNK or isinstance(e, LlmTimeout):
+            # Lote pequeno, API travada ou sem cota: dividir não resolve (só multiplicaria a espera).
+            if (
+                len(chunk) <= self.MIN_CHUNK
+                or isinstance(e, LlmTimeout)
+                or e.rate_limited
+            ):
                 raise
             event(
                 "attachments_split",

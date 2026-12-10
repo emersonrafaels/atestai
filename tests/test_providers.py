@@ -328,6 +328,7 @@ def test_iara_errors_and_retries(monkeypatch):
     from atest.providers import iara
 
     monkeypatch.setattr(iara.time, "sleep", lambda s: None)
+    monkeypatch.setattr(iara, "rate_limit_delay", lambda e, attempt: 0.01)
     with pytest.raises(ProviderError, match="max_tokens") as e:
         iara.IaraProvider(
             client=FakeIara(_completion('{"resp', finish="length"))
@@ -349,9 +350,9 @@ def test_iara_errors_and_retries(monkeypatch):
     )
     with pytest.raises(ProviderError) as e:
         iara.IaraProvider(
-            client=FakeIara(HttpError(429), HttpError(429)), max_retries=1
+            client=FakeIara(HttpError(503), HttpError(503)), max_retries=1
         ).generate(_req(TextPart("x")), Output)
-    assert e.value.transient
+    assert e.value.transient and not e.value.rate_limited
     with pytest.raises(ProviderError) as e:
         iara.IaraProvider(client=FakeIara(HttpError(400))).generate(
             _req(TextPart("x")), Output
